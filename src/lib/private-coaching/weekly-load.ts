@@ -32,6 +32,23 @@ export type WeeklyLoadEntry = {
   actualDurationS: number | null;
   /** YYYY-MM-DD, compared against `today` passed to computeWeeklyLoad -- the one piece of date awareness this otherwise date-agnostic module needs, solely to tell "missed" apart from "still ahead." */
   scheduledDate: string;
+  /**
+   * True when the workout has real, hand-authored WARMUP/MAIN/INTERVAL/
+   * COOLDOWN structure (see steps.ts) even though distanceM/durationS are
+   * both null -- the post-race recovery program's percent-of-marathon-pace
+   * main sets are the current real example (post-race.ts's PACE_DEPENDENT:
+   * "no single number would be right for every athlete," so the day-level
+   * distance stays permanently null by design, never estimated). Without
+   * this flag, hasScheduledVolume below can't tell that day apart from a
+   * genuine Off day -- both have distanceM/durationS null -- so it silently
+   * dropped out of scheduledWorkoutCount and the Scheduled mileage figure
+   * read low with no indication why. This flag fixes the workout count
+   * (unstatableWorkoutCount below) without fabricating a mileage number for
+   * it, which stays correctly excluded. Optional/defaults to false so
+   * self-serve callers (self-serve-weekly-load.ts, which has no concept of
+   * steps) don't need to supply it.
+   */
+  hasSteps?: boolean;
 };
 
 export type WeeklyLoadResult = {
@@ -67,6 +84,8 @@ export type WeeklyLoadResult = {
   scheduledWorkoutCount: number;
   /** "X" -- scheduled (non-Off) workouts with a completion credited to them. */
   completedWorkoutCount: number;
+  /** Scheduled (non-Off) workouts counted via hasSteps alone -- real work with no statable distance/duration, so they're inside scheduledWorkoutCount but contribute nothing to scheduledMileageM/scheduledDurationS. Surfaced so a footer can say why the mileage figure looks lower than "every card's own range, summed" would suggest, instead of looking like a miscalculation. */
+  unstatableWorkoutCount: number;
 };
 
 // Scheduled totals count EVERY entry regardless of publish status. For
@@ -105,6 +124,7 @@ export function computeWeeklyLoad(entries: WeeklyLoadEntry[], easyPaceSPerMi: nu
   let remainingDurationS = 0;
   let scheduledWorkoutCount = 0;
   let completedWorkoutCount = 0;
+  let unstatableWorkoutCount = 0;
 
   for (const entry of entries) {
     const { base } = splitDayLabel(entry.dayLabel ?? "");
@@ -113,8 +133,12 @@ export function computeWeeklyLoad(entries: WeeklyLoadEntry[], easyPaceSPerMi: nu
     // Nothing scheduled at all (an Off day, or any day with no planned
     // distance/duration) has no real workout to credit a completion
     // against -- the governing distinction this whole function reconciles
-    // around, not a day-label text match.
-    const hasScheduledVolume = isXt ? entry.durationS != null : entry.distanceM != null || entry.durationS != null;
+    // around, not a day-label text match. hasSteps covers the one real
+    // exception: a day with genuine structure but a permanently
+    // unstatable distance (see WeeklyLoadEntry.hasSteps).
+    const isUnstatable = !isXt && entry.distanceM == null && entry.durationS == null && entry.hasSteps === true;
+    const hasScheduledVolume = isXt ? entry.durationS != null : entry.distanceM != null || entry.durationS != null || isUnstatable;
+    if (isUnstatable) unstatableWorkoutCount += 1;
     const hasCompletion = entry.actualDistanceM != null || entry.actualDurationS != null;
     const isMissed = !hasCompletion && entry.scheduledDate < today;
 
@@ -186,6 +210,7 @@ export function computeWeeklyLoad(entries: WeeklyLoadEntry[], easyPaceSPerMi: nu
     remainingDurationS,
     scheduledWorkoutCount,
     completedWorkoutCount,
+    unstatableWorkoutCount,
   };
 }
 

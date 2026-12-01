@@ -39,6 +39,7 @@ function result(overrides: Partial<WeeklyLoadResult> = {}): WeeklyLoadResult {
     remainingDurationS: 0,
     scheduledWorkoutCount: 0,
     completedWorkoutCount: 0,
+    unstatableWorkoutCount: 0,
     ...overrides,
   };
 }
@@ -91,6 +92,54 @@ describe("computeWeeklyLoad", () => {
     expect(result.scheduledMileageM).toBe(Math.round(15 * MILE_METERS));
     expect(result.scheduledXtDurationS).toBe(3600);
     expect(result.estimatedCount).toBe(1);
+  });
+
+  // hasSteps -- a day with real WARMUP/MAIN/INTERVAL/COOLDOWN structure
+  // but a permanently null day-level distance (a time/percent-based main
+  // set, e.g. post-race.ts's PACE_DEPENDENT days). Without this flag such
+  // a day is indistinguishable from a genuine Off day (both have
+  // distanceM/durationS null), so it silently vanished from
+  // scheduledWorkoutCount -- these tests pin down the fix.
+  describe("hasSteps (structured, permanently unstatable days)", () => {
+    it("counts a steps-only day toward scheduledWorkoutCount without adding to scheduledMileageM", () => {
+      const result = computeWeeklyLoad(
+        [entry({ dayLabel: "Intervals", hasSteps: true }), entry({ dayLabel: "Long Run", distanceM: 10 * MILE_METERS })],
+        null,
+        TODAY,
+      );
+      expect(result.scheduledWorkoutCount).toBe(2);
+      expect(result.scheduledMileageM).toBe(Math.round(10 * MILE_METERS));
+      expect(result.unstatableWorkoutCount).toBe(1);
+    });
+
+    it("still treats a genuine Off day (no steps, no distance, no duration) as nothing scheduled", () => {
+      const result = computeWeeklyLoad([entry({ dayLabel: "Off" })], null, TODAY);
+      expect(result.scheduledWorkoutCount).toBe(0);
+      expect(result.unstatableWorkoutCount).toBe(0);
+    });
+
+    it("never counts an XT day as unstatable even without durationS", () => {
+      const result = computeWeeklyLoad([entry({ dayLabel: "XT", hasSteps: true })], null, TODAY);
+      expect(result.scheduledWorkoutCount).toBe(0);
+      expect(result.unstatableWorkoutCount).toBe(0);
+    });
+
+    it("prefers a real stated distance over hasSteps -- hasSteps never masks a real number", () => {
+      const result = computeWeeklyLoad([entry({ dayLabel: "Tempo", distanceM: 6 * MILE_METERS, hasSteps: true })], null, TODAY);
+      expect(result.scheduledMileageM).toBe(Math.round(6 * MILE_METERS));
+      expect(result.unstatableWorkoutCount).toBe(0);
+    });
+
+    it("credits a completion logged against a steps-only day toward completedWorkoutCount", () => {
+      const result = computeWeeklyLoad(
+        [entry({ dayLabel: "Intervals", hasSteps: true, actualDistanceM: 7 * MILE_METERS })],
+        null,
+        TODAY,
+      );
+      expect(result.scheduledWorkoutCount).toBe(1);
+      expect(result.completedWorkoutCount).toBe(1);
+      expect(result.completedMileageM).toBe(Math.round(7 * MILE_METERS));
+    });
   });
 
   // This module's one caller (week-calendar.tsx, the coach-facing

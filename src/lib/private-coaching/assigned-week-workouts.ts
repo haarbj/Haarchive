@@ -37,6 +37,7 @@ export function weeklyLoadEntriesFromAssignedWorkouts(workouts: CalendarWorkout[
       actualDistanceM: workout.completion?.actualDistanceM ?? null,
       actualDurationS: workout.completion?.actualDurationS ?? null,
       scheduledDate: workout.scheduledDate,
+      hasSteps: workout.steps.length > 0,
     };
   });
 }

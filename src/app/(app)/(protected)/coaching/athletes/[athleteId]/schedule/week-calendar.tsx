@@ -164,6 +164,7 @@ export function WeekCalendar({
       actualDistanceM: w.completion?.actualDistanceM ?? null,
       actualDurationS: w.completion?.actualDurationS ?? null,
       scheduledDate: w.scheduledDate,
+      hasSteps: w.steps.length > 0,
     };
   });
   const weeklyLoad = computeWeeklyLoad(weeklyLoadEntries, easyPaceSPerMi, today);
@@ -334,6 +335,9 @@ export function WeekCalendar({
           {countText}
           {weeklyLoad.estimatedCount > 0
             ? ` · ${weeklyLoad.estimatedCount} duration-only ${weeklyLoad.estimatedCount === 1 ? "day" : "days"} estimated from easy pace`
+            : ""}
+          {weeklyLoad.unstatableWorkoutCount > 0
+            ? ` · ${weeklyLoad.unstatableWorkoutCount} effort-based ${weeklyLoad.unstatableWorkoutCount === 1 ? "day" : "days"} (no stated distance) not counted toward mileage`
             : ""}
         </p>
       </div>
