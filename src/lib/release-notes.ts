@@ -53,6 +53,12 @@ export type ReleaseNote = {
 export const releaseNotes: ReleaseNote[] = [
   {
     date: "2026-12-05",
+    headline: "Fixed: password-reset requests silently failed to send an email",
+    detail:
+      "Requesting a password reset always showed the \"we've sent a link\" confirmation, but the email itself could fail to send without that ever surfacing anywhere, including in our own server logs. The underlying cause is now logged instead of discarded, and the reset link's address is built from the request's own routing instead of a header that isn't always present. The on-screen wording is unchanged.",
+  },
+  {
+    date: "2026-12-05",
     headline: "Race Preparation is now a workspace, and Responding to Adversity a quick-reference toolkit",
     detail:
       "Race Preparation no longer reads as one long article: it's eight independently openable pieces (purpose, visualization, segment strategy, cue words, contingencies, managing race anxiety, the night before, race morning) that read from and save to the same artifacts already saved on their own skill pages, plus one assembled view of everything you've saved for a quick check before a race. Responding to Adversity is now built for quick retrieval mid-run: four plainly named categories of what a hard moment might actually be, a one-glance decision framework, and a few optional two-minute scenarios to think through before you need them, never during a run.",
