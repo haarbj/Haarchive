@@ -53,6 +53,12 @@ export type ReleaseNote = {
 export const releaseNotes: ReleaseNote[] = [
   {
     date: "2026-12-05",
+    headline: "Race Preparation is now a workspace, and Responding to Adversity a quick-reference toolkit",
+    detail:
+      "Race Preparation no longer reads as one long article: it's eight independently openable pieces (purpose, visualization, segment strategy, cue words, contingencies, managing race anxiety, the night before, race morning) that read from and save to the same artifacts already saved on their own skill pages, plus one assembled view of everything you've saved for a quick check before a race. Responding to Adversity is now built for quick retrieval mid-run: four plainly named categories of what a hard moment might actually be, a one-glance decision framework, and a few optional two-minute scenarios to think through before you need them, never during a run.",
+  },
+  {
+    date: "2026-12-05",
     headline: "Mental Training practices are now guided, step-by-step experiences",
     detail:
       "Visualization, Self-Talk & Cue Development, Thought Regulation & If-Then Planning, Attentional Control, and Consistency now open as a short guided practice (an intro, a few steps, a natural finish) instead of a long article to read through. Goal Setting & Motivation can now be worked through in three shorter, independently saveable sittings instead of one long sitting, and Segment Strategy is now a visual early/middle/late timeline you fill in rather than a text-only explanation. The Mental Training home page also now shows a plain \"Your assigned routines\" section whenever a coach has assigned something.",

@@ -18,6 +18,8 @@ import { MarkCompleteButton } from "./mark-complete-button";
 import { GuidedPracticeLauncher } from "./guided-practice-launcher";
 import { GoalSettingSittings } from "./goal-setting-sittings";
 import { SegmentScaffoldForm } from "./segment-scaffold-form";
+import { RacePreparationWorkspace } from "./race-preparation-workspace";
+import { AdversityToolkit } from "./adversity-toolkit";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { BackLink } from "@/components/ui/back-link";
@@ -29,12 +31,6 @@ export async function generateMetadata({ params }: { params: Promise<{ routine: 
   const routine = getMentalRoutine(routineKey);
   return { title: routine?.name ?? "Mental Training", robots: { index: false, follow: false } };
 }
-
-const ARTIFACT_LABELS: Record<string, { label: string; href: string; placeholder: string }> = {
-  purpose_statement: { label: "Your Statement of Purpose", href: "/mental-training/goal-purpose-setting", placeholder: "Add your Statement of Purpose in Goal Setting & Motivation first." },
-  cue_words: { label: "Your cue words", href: "/mental-training/self-talk-cue-development", placeholder: "Add your cue words in Self-Talk & Cue Development first." },
-  segment_strategy: { label: "Your segment strategy", href: "/mental-training/segment-strategy", placeholder: "Add a segment strategy in Segment Strategy first." },
-};
 
 export default async function MentalRoutinePage({ params }: { params: Promise<{ routine: string }> }) {
   const session = await getAppSession();
@@ -66,6 +62,16 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
   const usesPracticeShell = isGoalSetting || isSegmentStrategy || isGuidedPractice;
   const guidedSaveAction =
     routine.artifactType === "cue_words" ? saveCueWords : routine.artifactType === "if_then_plan" ? saveIfThenPlan : undefined;
+  // Prompt 5: Race Preparation and Responding to Adversity are neither a
+  // single linear Guided Practice (usesPracticeShell) nor the plain flat
+  // Learn/Rehearse/Use/Reflect page -- each gets its own dedicated
+  // workspace/toolkit component instead, so both the generic flat block
+  // and the manual Mark Complete fallback are suppressed for them (their
+  // own components are what reads/writes artifacts and records practice
+  // events now).
+  const isRacePreparation = routine.key === "race-preparation";
+  const isAdversityToolkit = routine.key === "responding-to-adversity";
+  const hasDedicatedExperience = isRacePreparation || isAdversityToolkit;
 
   return (
     <Container variant="dashboard">
@@ -87,27 +93,18 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
           <p className="mt-2 text-sm text-zinc-600 italic dark:text-zinc-300">{"“"}{status.coachNote}{"”"}</p>
         ) : null}
 
-        {routine.key === "race-preparation" ? (
-          <div className="mt-6 space-y-2 rounded-control border border-black/10 p-4 dark:border-white/10">
-            <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">
-              What you&rsquo;ve already saved
-            </p>
-            {(["purpose_statement", "cue_words", "segment_strategy"] as const).map((type) => {
-              const artifact = myArtifacts[type];
-              const meta = ARTIFACT_LABELS[type];
-              return (
-                <div key={type}>
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{meta.label}</p>
-                  {artifact ? (
-                    <p className="text-sm whitespace-pre-wrap text-zinc-700 dark:text-zinc-300">{artifact.content}</p>
-                  ) : (
-                    <Link href={meta.href} className={`text-sm ${textLinkClass}`}>
-                      {meta.placeholder}
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
+        {isRacePreparation ? (
+          <div className="mt-6">
+            <RacePreparationWorkspace
+              artifacts={myArtifacts}
+              savePurposeStatementAction={savePurposeStatement}
+              saveCueWordsAction={saveCueWords}
+              saveIfThenPlanAction={saveIfThenPlan}
+            />
+          </div>
+        ) : isAdversityToolkit ? (
+          <div className="mt-6">
+            <AdversityToolkit />
           </div>
         ) : null}
 
@@ -139,72 +136,74 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
           </div>
         ) : null}
 
-        <details className="mt-8" open={!usesPracticeShell}>
-          {usesPracticeShell ? (
-            <summary className="cursor-pointer text-sm font-semibold text-zinc-600 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-300 dark:decoration-white/20 dark:hover:decoration-white">
-              Learn, rehearse, use, reflect
-            </summary>
-          ) : null}
-          <div className={usesPracticeShell ? "mt-4" : ""}>
-            <section>
-              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Learn it</h2>
-              <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.learn}</p>
-              {routine.evidenceClaims.length > 0 ? (
-                <div className="mt-3 space-y-2 rounded-control border border-black/10 p-3 dark:border-white/10">
-                  <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">What the evidence says</p>
-                  {routine.evidenceClaims.map((claim, index) => (
-                    <div key={index}>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone={claim.tier === "strong" || claim.tier === "promising" ? "research" : "neutral"}>
-                          {EVIDENCE_TIER_LABELS[claim.tier]}
-                        </Badge>
+        {hasDedicatedExperience ? null : (
+          <details className="mt-8" open={!usesPracticeShell}>
+            {usesPracticeShell ? (
+              <summary className="cursor-pointer text-sm font-semibold text-zinc-600 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-300 dark:decoration-white/20 dark:hover:decoration-white">
+                Learn, rehearse, use, reflect
+              </summary>
+            ) : null}
+            <div className={usesPracticeShell ? "mt-4" : ""}>
+              <section>
+                <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Learn it</h2>
+                <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.learn}</p>
+                {routine.evidenceClaims.length > 0 ? (
+                  <div className="mt-3 space-y-2 rounded-control border border-black/10 p-3 dark:border-white/10">
+                    <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">What the evidence says</p>
+                    {routine.evidenceClaims.map((claim, index) => (
+                      <div key={index}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge tone={claim.tier === "strong" || claim.tier === "promising" ? "research" : "neutral"}>
+                            {EVIDENCE_TIER_LABELS[claim.tier]}
+                          </Badge>
+                        </div>
+                        <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{claim.claim}</p>
+                        {claim.source ? <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{claim.source}</p> : null}
                       </div>
-                      <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{claim.claim}</p>
-                      {claim.source ? <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{claim.source}</p> : null}
+                    ))}
+                  </div>
+                ) : null}
+              </section>
+
+              <section className="mt-6">
+                <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Rehearse it</h2>
+                <div className="mt-3 space-y-4">
+                  {routine.rehearse.map((exercise) => (
+                    <div key={exercise.title}>
+                      <h3 className="font-semibold text-zinc-900 dark:text-white">
+                        {exercise.title}
+                        {exercise.durationLabel ? <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{exercise.durationLabel}</span> : null}
+                      </h3>
+                      <p className="mt-1 text-zinc-700 dark:text-zinc-300">{exercise.body}</p>
+                      {exercise.source ? <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{exercise.source}</p> : null}
                     </div>
                   ))}
                 </div>
+              </section>
+
+              {routine.normalization ? (
+                <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.normalization}</p>
               ) : null}
-            </section>
 
-            <section className="mt-6">
-              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Rehearse it</h2>
-              <div className="mt-3 space-y-4">
-                {routine.rehearse.map((exercise) => (
-                  <div key={exercise.title}>
-                    <h3 className="font-semibold text-zinc-900 dark:text-white">
-                      {exercise.title}
-                      {exercise.durationLabel ? <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{exercise.durationLabel}</span> : null}
-                    </h3>
-                    <p className="mt-1 text-zinc-700 dark:text-zinc-300">{exercise.body}</p>
-                    {exercise.source ? <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{exercise.source}</p> : null}
-                  </div>
-                ))}
+              <section className="mt-6">
+                <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Use it</h2>
+                <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.use}</p>
+              </section>
+
+              <section className="mt-6">
+                <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Reflect</h2>
+                <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.reflectExercise}</p>
+              </section>
+
+              {routine.minimumVersion ? <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.minimumVersion}</p> : null}
+
+              <div className="mt-6 rounded-control border border-black/10 p-4 dark:border-white/10">
+                <p className="text-sm text-zinc-700 italic dark:text-zinc-300">{routine.guidance}</p>
+                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{routine.guidanceSource}</p>
               </div>
-            </section>
-
-            {routine.normalization ? (
-              <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.normalization}</p>
-            ) : null}
-
-            <section className="mt-6">
-              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Use it</h2>
-              <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.use}</p>
-            </section>
-
-            <section className="mt-6">
-              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Reflect</h2>
-              <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.reflectExercise}</p>
-            </section>
-
-            {routine.minimumVersion ? <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.minimumVersion}</p> : null}
-
-            <div className="mt-6 rounded-control border border-black/10 p-4 dark:border-white/10">
-              <p className="text-sm text-zinc-700 italic dark:text-zinc-300">{routine.guidance}</p>
-              <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{routine.guidanceSource}</p>
             </div>
-          </div>
-        </details>
+          </details>
+        )}
 
         {routine.advanced ? (
           <details className="mt-6">
@@ -243,13 +242,15 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
         {/*
           usesPracticeShell routines (Goal Setting, Segment Strategy, and
           every routine with a guidedPractice script) already save through
-          the shell rendered above -- this fallback is left only for
-          Race Preparation and Responding to Adversity, the two routines
-          deliberately kept as reference/assembly pages rather than a
-          guided practice (see this prompt's own reasoning: they're used
-          for quick scanning in the moment, not a slow walkthrough).
+          the shell rendered above. Race Preparation and Responding to
+          Adversity (hasDedicatedExperience) have no single completion of
+          their own either -- each piece of their workspace/toolkit
+          records its own practice event against its own real routine
+          (Visualization, Segment Strategy, cue words, a scenario
+          practice), so there's nothing left for a manual fallback button
+          to mark complete on this page.
         */}
-        {!usesPracticeShell ? (
+        {!usesPracticeShell && !hasDedicatedExperience ? (
           <div className="mt-8">
             <MarkCompleteButton routineKey={routine.key} alreadyPracticedToday={alreadyPracticedToday} />
           </div>

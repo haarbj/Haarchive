@@ -333,6 +333,12 @@ async function saveArtifactInternal(
 
   revalidatePath("/mental-training");
   revalidatePath(`/mental-training/${routineKey}`);
+  // Purpose statement, cue words, segment strategy, and if-then plans
+  // (every artifact type this function ever writes) are all also read
+  // and saved from inside the Race Preparation workspace (Prompt 5) --
+  // revalidated here too so a save made from that page shows fresh data
+  // on return, without a second write path.
+  revalidatePath("/mental-training/race-preparation");
   revalidatePath("/coaching/your-plan");
   return { practiceEventId: practiceResult.practiceEventId };
 }
