@@ -396,3 +396,48 @@ per the draft's own "start with 2 core routines" instruction:
 
 No schema changes, no migrations, no UI code, no production steps, per
 the task's explicit constraints. This document is the only artifact.
+
+---
+
+## Build Prompt 1 (2026-12-05) -- data layer, tab shell, Routines 0 + 1
+
+Built: the `mental_routine_assignments`/`mental_routine_completions`
+migration (deny-all RLS, service-role Server Actions only, `coach_id`
+nullable per decision 2); `src/lib/mental-training/routines.ts` (typed
+content for Goal & Purpose Setting and Visualization Practice, with the
+four content fixes from decision 4 applied -- see that file's own header
+comment); the `/mental-training` route (index + `[routine]` detail,
+sibling to `coaching/`) with a self-assignment completion flow; the
+"Mental Training" entry in the account menu (`src/lib/auth/workspaces.ts`),
+shown to every signed-in session regardless of other capabilities.
+
+**Migration not applied anywhere yet.** This sandbox has no outbound path
+to Postgres at all (confirmed: the Supabase REST API is reachable over
+HTTPS, but a raw TCP connection to port 5432 on either the direct host or
+through `supabase db push` times out every time, independent of whether
+staging is paused) -- so `supabase db push` could not be run from here.
+The migration file (`supabase/migrations/20261205010000_mental_training.sql`)
+is written, reviewed, and ready; it needs to be applied from an
+environment with real Postgres egress (staging first, `yaicnjupruusqctwyxqp`,
+per the task's instruction) before the completion flow can be exercised
+against a real database. Type-check, lint, and the full test suite
+(pure-logic + mocked-client tests, following this repo's existing
+convention of never hitting a real database in a unit test) are all
+green without it.
+
+### Carry-forward requirements for Prompt 3 (Routines 2, 5, 6) -- do not build yet
+
+Recorded here per decision 4/Step 4, so a future prompt doesn't have to
+re-derive them:
+
+- **Implementation intentions (Routine 2):** cite Gollwitzer & Sheeran
+  (2006), 94 studies, 8,461 participants, d = 0.65 on goal achievement,
+  but soften the effect-size wording to reflect the 2024 bias-corrected
+  estimate (d = 0.15) rather than presenting 0.65 as the current best
+  estimate. Do not use "roughly doubling follow-through" (unverified).
+- **Attentional focus (Routine 6):** Wulf's external-focus direction is
+  verified, but soften the magnitude language ("beats," not a specific
+  multiplier). Do not use "internal cues worse than no cue" (unverified).
+- **Premortem (Routines 2 and 5):** write "what we're calling a
+  premortem" every time it appears -- it's this draft's own label, not
+  the live Haarchive page's term for the technique.

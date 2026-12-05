@@ -32,18 +32,23 @@ describe("buildAccountWorkspaces", () => {
     // no longer gated on team membership, only the Training Plan sub-link is.
     expect(buildAccountWorkspaces(baseSession())).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
     ]);
   });
 
   it("shows Dashboard with the Training Plan sub-link enabled for a real team athlete", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ isAthlete: true, approved: true }));
-    expect(workspaces).toEqual([{ label: "Dashboard", href: "/dashboard", showTrainingPlanLink: true }]);
+    expect(workspaces).toEqual([
+      { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: true },
+      { label: "Mental Training", href: "/mental-training" },
+    ]);
   });
 
   it("shows Dashboard and Coach Dashboard for a coach-only user, with the Training Plan sub-link disabled", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ isCoach: true, approved: true }));
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Coach Dashboard", href: "/coach" },
     ]);
   });
@@ -54,6 +59,7 @@ describe("buildAccountWorkspaces", () => {
     );
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: true },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Coach Dashboard", href: "/coach" },
     ]);
   });
@@ -62,6 +68,7 @@ describe("buildAccountWorkspaces", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ permissions: ["content_contributor"] }));
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Contributor Workspace", href: "/contribute" },
     ]);
   });
@@ -70,6 +77,7 @@ describe("buildAccountWorkspaces", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ permissions: ["reviewer"] }));
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Contributor Workspace", href: "/contribute" },
     ]);
   });
@@ -80,9 +88,25 @@ describe("buildAccountWorkspaces", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ isAdmin: true }));
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Contributor Workspace", href: "/contribute" },
       { label: "Admin", href: "/admin" },
     ]);
+  });
+
+  it("shows Mental Training right after Dashboard for every signed-in session, regardless of other capabilities", () => {
+    const sessions = [
+      baseSession(),
+      baseSession({ isAthlete: true, approved: true }),
+      baseSession({ isCoach: true, approved: true }),
+      baseSession({ isPrivateCoach: true }),
+      baseSession({ isCoachedAthlete: true }),
+      baseSession({ isAdmin: true }),
+    ];
+    for (const session of sessions) {
+      const workspaces = buildAccountWorkspaces(session);
+      expect(workspaces[1]).toEqual({ label: "Mental Training", href: "/mental-training" });
+    }
   });
 
   it("does not duplicate Contributor Workspace for an admin who also holds a content permission", () => {
@@ -96,6 +120,7 @@ describe("buildAccountWorkspaces", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ isPrivateCoach: true }));
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Coaching", href: "/coaching" },
     ]);
   });
@@ -104,6 +129,7 @@ describe("buildAccountWorkspaces", () => {
     const workspaces = buildAccountWorkspaces(baseSession({ isCoachedAthlete: true }));
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: false },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "My Coaching", href: "/coaching" },
     ]);
   });
@@ -130,6 +156,7 @@ describe("buildAccountWorkspaces", () => {
     );
     expect(workspaces).toEqual([
       { label: "Dashboard", href: "/dashboard", showTrainingPlanLink: true },
+      { label: "Mental Training", href: "/mental-training" },
       { label: "Coach Dashboard", href: "/coach" },
       { label: "Contributor Workspace", href: "/contribute" },
       { label: "Admin", href: "/admin" },

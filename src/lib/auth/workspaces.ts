@@ -25,6 +25,11 @@ export function buildAccountWorkspaces(session: AppSession): Workspace[] {
 
   const workspaces: Workspace[] = [];
   workspaces.push({ label: "Dashboard", href: "/dashboard", showTrainingPlanLink: session.isAthlete });
+  // Mental Training is open to any signed-in account, unlike every
+  // workspace below it here -- it's a sibling to the coaching tab (same
+  // menu, same "do I have a coaching relationship" independence), not a
+  // capability some accounts lack.
+  workspaces.push({ label: "Mental Training", href: "/mental-training" });
   if (session.isCoach) workspaces.push({ label: "Coach Dashboard", href: "/coach" });
   // Private 1-on-1 coaching -- shown for either side of the relationship:
   // a coach managing their roster, or an athlete who's been accepted by
