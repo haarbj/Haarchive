@@ -398,7 +398,7 @@ export default async function CoachingAthleteDetailPage({
           AssignToAthleteButton), just calling the server action directly
           instead of navigating, since there's no further configuration
           step a routine needs. */}
-      <div className="mt-8">
+      <div id="mental-training" className="mt-8 scroll-mt-20">
         <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Mental Training</p>
         <div className="mt-3 space-y-2">
           {MENTAL_ROUTINES.map((routine) => {

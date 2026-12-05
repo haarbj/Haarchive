@@ -42,6 +42,13 @@ describe("WORK_ON_OPTIONS", () => {
       for (const key of option.skillKeys) expect(getMentalSkill(key)).not.toBeNull();
     }
   });
+
+  it("every one of the nine skills is reachable from at least one discovery choice (fix: four skills were previously unreachable because the index only ever linked to skillKeys[0])", () => {
+    const reachable = new Set(WORK_ON_OPTIONS.flatMap((o) => o.skillKeys));
+    for (const skill of MENTAL_SKILLS) {
+      expect(reachable.has(skill.key)).toBe(true);
+    }
+  });
 });
 
 describe("SITUATION_LIBRARY", () => {

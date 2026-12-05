@@ -35,13 +35,16 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
   if (!routine) notFound();
 
   const skill = getMentalSkill(routine.skillKey);
-  const statuses = await loadMentalRoutineStatuses();
+  // Independent reads (status and artifacts are two different tables,
+  // neither depends on the other's result) -- fetched in parallel rather
+  // than as two sequential round trips, since this runs on every single
+  // skill-page navigation.
+  const [statuses, myArtifacts] = await Promise.all([loadMentalRoutineStatuses(), loadMyMentalArtifacts()]);
   const status = statuses.find((s) => s.routineKey === routine.key);
   const lastPracticedAt = status?.lastCompletedAt ?? null;
   const today = new Date().toISOString().slice(0, 10);
   const alreadyPracticedToday = lastPracticedAt != null && lastPracticedAt.slice(0, 10) === today;
 
-  const myArtifacts = await loadMyMentalArtifacts();
   const existingArtifact = routine.artifactType ? myArtifacts[routine.artifactType] : null;
 
   return (

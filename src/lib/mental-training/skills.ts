@@ -165,6 +165,16 @@ export const SITUATION_LIBRARY: MentalSituation[] = [
 // into one permanent category.
 export type MentalWorkOnOption = { label: string; skillKeys: MentalSkillKey[] };
 
+// Every one of the nine skills must be reachable from at least one
+// choice below (fix: four skills -- Visualization, Self-Talk & Cue
+// Development, Thought Regulation & If-Then Planning, Segment Strategy --
+// were previously unreachable, because the index only ever linked to
+// skillKeys[0] and rendered the rest as inert data. The index now renders
+// every skill in an option's own array as its own link, so an option
+// genuinely pointing at more than one skill actually offers all of them.
+// Thought Regulation & If-Then Planning (previously absent from every
+// option) is added here, matching the needs map's own situation mapping
+// ("I had a bad workout and I'm spiraling" -> Thought Regulation).
 export const WORK_ON_OPTIONS: MentalWorkOnOption[] = [
   { label: "Building consistency", skillKeys: ["consistency-long-term-development", "goal-setting-motivation"] },
   { label: "Feeling more confident", skillKeys: ["goal-setting-motivation"] },
@@ -172,6 +182,6 @@ export const WORK_ON_OPTIONS: MentalWorkOnOption[] = [
   { label: "Staying focused", skillKeys: ["attentional-control", "segment-strategy"] },
   { label: "Enjoying running more", skillKeys: ["consistency-long-term-development"] },
   { label: "Preparing for competition", skillKeys: ["race-preparation", "visualization-imagery"] },
-  { label: "Recovering mentally from setbacks", skillKeys: ["responding-to-adversity", "consistency-long-term-development"] },
+  { label: "Recovering mentally from setbacks", skillKeys: ["responding-to-adversity", "thought-regulation-if-then-planning", "consistency-long-term-development"] },
   { label: "Exploring the mental side of running", skillKeys: MENTAL_SKILLS.map((s) => s.key) },
 ];

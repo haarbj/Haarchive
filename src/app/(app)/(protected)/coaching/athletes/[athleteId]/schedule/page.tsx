@@ -330,7 +330,20 @@ export default async function AthleteSchedulePage({
             </Link>
           ))}
         </nav>
-        <AthleteSwitcher currentAthleteId={athleteId} queryString={switcherQueryString} roster={roster} />
+        <div className="flex items-center gap-3">
+          {/* The schedule view is where a coach lands most often, and
+              previously had nothing pointing at Mental Training at all --
+              a coach had to already know to click the athlete's name
+              above to reach it. One explicit, labeled link, not a second
+              full section duplicating the athlete overview's own. */}
+          <Link
+            href={`/coaching/athletes/${athleteId}#mental-training`}
+            className="text-xs font-semibold text-zinc-600 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-300 dark:decoration-white/20 dark:hover:decoration-white"
+          >
+            Mental Training
+          </Link>
+          <AthleteSwitcher currentAthleteId={athleteId} queryString={switcherQueryString} roster={roster} />
+        </div>
       </div>
 
       {view === "week" ? (

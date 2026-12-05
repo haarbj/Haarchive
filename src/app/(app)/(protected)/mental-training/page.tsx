@@ -75,15 +75,32 @@ export default async function MentalTrainingPage() {
 
         <section className="mt-8">
           <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">What would you like to work on?</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          {/* Every skill an option maps to gets its own link, not just the
+              first -- a choice that genuinely points at more than one
+              skill (e.g. "Handling difficult workouts") actually offers
+              all of them, so a skill listed second or third in the data
+              is still reachable, not just present for show. Real
+              Next.js Links throughout, including the hash targets, so
+              this page's own client router handles every internal
+              navigation consistently (see the back-navigation fix). */}
+          <div className="mt-3 space-y-2">
             {WORK_ON_OPTIONS.map((option) => (
-              <a
-                key={option.label}
-                href={`#${option.skillKeys[0]}`}
-                className="rounded-pill border border-black/10 px-3 py-1.5 text-sm text-zinc-700 transition hover:border-black/20 dark:border-white/10 dark:text-zinc-200 dark:hover:border-white/20"
-              >
-                {option.label}
-              </a>
+              <div key={option.label} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-sm text-zinc-500 dark:text-zinc-400">{option.label}:</span>
+                {option.skillKeys.map((skillKey) => {
+                  const optionSkill = getMentalSkill(skillKey);
+                  if (!optionSkill) return null;
+                  return (
+                    <Link
+                      key={skillKey}
+                      href={`/mental-training#${skillKey}`}
+                      className="rounded-pill border border-black/10 px-3 py-1 text-sm text-zinc-700 transition hover:border-black/20 dark:border-white/10 dark:text-zinc-200 dark:hover:border-white/20"
+                    >
+                      {optionSkill.name}
+                    </Link>
+                  );
+                })}
+              </div>
             ))}
           </div>
         </section>

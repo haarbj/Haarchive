@@ -61,27 +61,33 @@ export async function loadMentalRoutineStatusesForAthlete(athleteId: string): Pr
   }
 
   const coachIds = [...new Set([...latestCoachAssignmentByRoutine.values()].map((v) => v.coach_id!))];
-  const coachNameById = new Map<string, string>();
-  if (coachIds.length > 0) {
-    const { data: coaches } = await admin.from("profiles").select("id, display_name").in("id", coachIds).returns<{ id: string; display_name: string }[]>();
-    for (const c of coaches ?? []) coachNameById.set(c.id, c.display_name);
-  }
-
   const assignmentIds = assignmentRows.map((a) => a.id);
+
+  // These two reads are independent of each other -- both depend only on
+  // the assignments query above, not on one another -- so they run in
+  // parallel rather than as a second, then a third, sequential round
+  // trip. A coach's roster and an athlete's own skill pages both call
+  // this function on every navigation, so each avoided round trip is
+  // real, repeated latency, not a one-time cost.
+  const [{ data: coaches }, { data: completions }] = await Promise.all([
+    coachIds.length > 0
+      ? admin.from("profiles").select("id, display_name").in("id", coachIds).returns<{ id: string; display_name: string }[]>()
+      : Promise.resolve({ data: [] as { id: string; display_name: string }[] }),
+    assignmentIds.length > 0
+      ? admin.from("mental_routine_completions").select("assignment_id, last_practiced_at").in("assignment_id", assignmentIds).returns<CompletionRow[]>()
+      : Promise.resolve({ data: [] as CompletionRow[] }),
+  ]);
+
+  const coachNameById = new Map<string, string>();
+  for (const c of coaches ?? []) coachNameById.set(c.id, c.display_name);
+
   const lastPracticedByRoutine = new Map<string, string>();
-  if (assignmentIds.length > 0) {
-    const { data: completions } = await admin
-      .from("mental_routine_completions")
-      .select("assignment_id, last_practiced_at")
-      .in("assignment_id", assignmentIds)
-      .returns<CompletionRow[]>();
-    for (const completion of completions ?? []) {
-      if (!completion.last_practiced_at) continue;
-      const routineKey = routineKeyByAssignmentId.get(completion.assignment_id);
-      const existing = routineKey ? lastPracticedByRoutine.get(routineKey) : undefined;
-      if (routineKey && (!existing || completion.last_practiced_at > existing)) {
-        lastPracticedByRoutine.set(routineKey, completion.last_practiced_at);
-      }
+  for (const completion of completions ?? []) {
+    if (!completion.last_practiced_at) continue;
+    const routineKey = routineKeyByAssignmentId.get(completion.assignment_id);
+    const existing = routineKey ? lastPracticedByRoutine.get(routineKey) : undefined;
+    if (routineKey && (!existing || completion.last_practiced_at > existing)) {
+      lastPracticedByRoutine.set(routineKey, completion.last_practiced_at);
     }
   }
 
