@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { getAppSession } from "@/lib/auth/session";
-import { getMentalRoutine } from "@/lib/mental-training/routines";
+import { EVIDENCE_TIER_LABELS, depthLabel, getMentalRoutine } from "@/lib/mental-training/routines";
 import { getMentalSkill } from "@/lib/mental-training/skills";
 import { loadMentalRoutineStatuses, loadMyMentalArtifacts, savePurposeStatement, saveCueWords, saveSegmentStrategy } from "../actions";
 import { MarkCompleteButton } from "./mark-complete-button";
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ routine: 
 }
 
 const ARTIFACT_LABELS: Record<string, { label: string; href: string; placeholder: string }> = {
-  purpose_statement: { label: "Your Statement of Purpose", href: "/mental-training/goal-purpose-setting", placeholder: "Add your Statement of Purpose in Goal & Purpose Setting first." },
+  purpose_statement: { label: "Your Statement of Purpose", href: "/mental-training/goal-purpose-setting", placeholder: "Add your Statement of Purpose in Goal Setting & Motivation first." },
   cue_words: { label: "Your cue words", href: "/mental-training/self-talk-cue-development", placeholder: "Add your cue words in Self-Talk & Cue Development first." },
   segment_strategy: { label: "Your segment strategy", href: "/mental-training/segment-strategy", placeholder: "Add a segment strategy in Segment Strategy first." },
 };
@@ -50,11 +50,15 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
         <BackLink href="/mental-training">Mental Training</BackLink>
         <div className="flex flex-wrap items-center gap-2">
           <Heading variant="compact">{routine.name}</Heading>
-          {status?.assignedByCoachName ? <Badge tone="tip">Assigned by {status.assignedByCoachName}</Badge> : null}
+          {status?.assignedByCoachName ? (
+            <Badge tone="tip">Assigned by {status.assignedByCoachName}</Badge>
+          ) : status?.lastCompletedAt ? (
+            <Badge tone="neutral">Self-selected</Badge>
+          ) : null}
         </div>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">{routine.situation}</p>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-          {routine.outcome} {"·"} {routine.estimatedMinutes}
+          {routine.outcome} {"·"} {routine.estimatedMinutes} {"·"} {depthLabel(routine)}
         </p>
         {status?.coachNote ? (
           <p className="mt-2 text-sm text-zinc-600 italic dark:text-zinc-300">{"“"}{status.coachNote}{"”"}</p>
@@ -87,6 +91,22 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
         <section className="mt-8">
           <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Learn it</h2>
           <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.learn}</p>
+          {routine.evidenceClaims.length > 0 ? (
+            <div className="mt-3 space-y-2 rounded-control border border-black/10 p-3 dark:border-white/10">
+              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">What the evidence says</p>
+              {routine.evidenceClaims.map((claim, index) => (
+                <div key={index}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={claim.tier === "strong" || claim.tier === "promising" ? "research" : "neutral"}>
+                      {EVIDENCE_TIER_LABELS[claim.tier]}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{claim.claim}</p>
+                  {claim.source ? <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{claim.source}</p> : null}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </section>
 
         <section className="mt-6">
@@ -112,6 +132,11 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
         <section className="mt-6">
           <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Use it</h2>
           <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.use}</p>
+        </section>
+
+        <section className="mt-6">
+          <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Reflect</h2>
+          <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.reflectExercise}</p>
         </section>
 
         {routine.minimumVersion ? <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.minimumVersion}</p> : null}

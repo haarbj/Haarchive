@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { getAppSession } from "@/lib/auth/session";
 import { MENTAL_SKILLS, WORK_ON_OPTIONS, getMentalSkill } from "@/lib/mental-training/skills";
-import { getMentalRoutine } from "@/lib/mental-training/routines";
+import { depthLabel, getMentalRoutine } from "@/lib/mental-training/routines";
 import { loadMentalRoutineStatuses } from "./actions";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
@@ -59,8 +59,17 @@ export default async function MentalTrainingPage() {
           <summary className="cursor-pointer text-sm font-semibold text-zinc-600 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-300 dark:decoration-white/20 dark:hover:decoration-white">
             What is Mental Training?
           </summary>
-          <div className="mt-3">
-            <IntroductionBody />
+          <div className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <p>
+              Each skill below is one routine, built the same way: Learn it (the idea, in plain language), Rehearse it
+              (a specific practice), Use it (a named moment in an upcoming run to try it), and Reflect (one question to
+              revisit afterward). Where a routine has something to save, saving it is what records that you practiced,
+              not a separate button.
+            </p>
+            <p>
+              Anything you write is private by default. Your coach, if you have one, can see which routines are
+              assigned and when you practiced, never the content you wrote.
+            </p>
           </div>
         </details>
 
@@ -85,9 +94,21 @@ export default async function MentalTrainingPage() {
             if (!routine) return null;
             const status = statusByKey.get(routine.key);
             const lastPracticedLabel = formatDateSafe(status?.lastCompletedAt ?? null);
+            // Coach-assigned wins the label when both are somehow true;
+            // self-selected only ever means "practiced with no coach
+            // assignment behind it" (fix 8) -- an unexplored routine gets
+            // neither badge, since nothing has actually been selected yet.
+            const selectionBadge = status?.assignedByCoachName ? (
+              <Badge tone="tip">Assigned by {status.assignedByCoachName}</Badge>
+            ) : status?.lastCompletedAt ? (
+              <Badge tone="neutral">Self-selected</Badge>
+            ) : null;
             return (
               <section key={skill.key} id={skill.key} className="scroll-mt-20">
-                <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">{skill.name}</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">{skill.name}</h2>
+                  {selectionBadge}
+                </div>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{skill.scope}</p>
                 <details className="mt-1.5">
                   <summary className="cursor-pointer text-xs font-semibold text-zinc-500 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-400 dark:decoration-white/20 dark:hover:decoration-white">
@@ -100,15 +121,10 @@ export default async function MentalTrainingPage() {
                   <Card padding="md" className="transition hover:border-black/20 dark:hover:border-white/20">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-zinc-900 dark:text-white">{routine.name}</h3>
-                          {status?.assignedByCoachName ? <Badge tone="tip">Assigned by {status.assignedByCoachName}</Badge> : null}
-                          {routine.advanced ? <Badge tone="neutral">Advanced available</Badge> : null}
-                        </div>
-                        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{routine.situation}</p>
+                        <p className="text-sm text-zinc-600 dark:text-zinc-300">{routine.situation}</p>
                         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{routine.outcome}</p>
                         <p className="mt-1.5 text-xs text-zinc-400 dark:text-zinc-500">
-                          {routine.estimatedMinutes} {"·"} Practical{routine.advanced ? " + Advanced" : ""}
+                          {routine.estimatedMinutes} {"·"} {depthLabel(routine)}
                         </p>
                       </div>
                       <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
@@ -131,7 +147,18 @@ function BeginnerIntroduction() {
   return (
     <Card padding="lg" className="mt-6">
       <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">New here?</p>
-      <IntroductionBody />
+      <div className="mt-2 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <p>
+          Mental training is the practice side of the Psychology library: short, specific exercises for situations
+          every runner recognizes, whether or not racing or a coach is involved. Struggling to get out the door.
+          Worrying about tomorrow&rsquo;s workout. Comparing your pace to someone else&rsquo;s. Legs feeling heavy and
+          assuming it&rsquo;s going to be a bad run. A disappointing workout that makes you question your fitness.
+        </p>
+        <p>
+          You don&rsquo;t need a race, a coach, or a training plan to use any of it. Each skill below names the
+          situation it addresses, what it&rsquo;s meant to help you do, and how long it takes.
+        </p>
+      </div>
       <p className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
         A good place to start, whether or not you have a coach or a race on the calendar, is{" "}
         <span className="font-semibold">{consistencySkill?.name}</span>: a 3-minute reflection on what interrupted your
@@ -144,22 +171,5 @@ function BeginnerIntroduction() {
         Start with Consistency & Long-Term Development
       </Link>
     </Card>
-  );
-}
-
-function IntroductionBody() {
-  return (
-    <div className="space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
-      <p>
-        Mental training is the practice side of the Psychology library: short, specific exercises for situations every
-        runner recognizes, whether or not racing or a coach is involved. Struggling to get out the door. Worrying about
-        tomorrow&rsquo;s workout. Comparing your pace to someone else&rsquo;s. Legs feeling heavy and assuming it&rsquo;s going to be a bad
-        run. A disappointing workout that makes you question your fitness.
-      </p>
-      <p>
-        You don&rsquo;t need a race, a coach, or a training plan to use any of it. Each skill below names the situation it
-        addresses, what it&rsquo;s meant to help you do, and how long it takes.
-      </p>
-    </div>
   );
 }

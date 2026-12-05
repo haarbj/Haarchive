@@ -45,6 +45,29 @@ export type MentalRoutineKey =
 
 export type MentalArtifactType = "purpose_statement" | "cue_words" | "segment_strategy";
 
+// The 4-tier evidence hierarchy (taxonomy v0.2 section 13) -- every
+// substantive claim on a skill page carries one of these, not just a
+// source attribution. "Strong" and "promising" are findings from actual
+// research (replicated vs. real-but-limited); "applied_practice" is a
+// technique experienced coaches use without direct empirical validation
+// of the technique itself; "coaching_philosophy" is a useful idea, not a
+// scientific finding, even when a real author is cited for it.
+export type EvidenceTier = "strong" | "promising" | "applied_practice" | "coaching_philosophy";
+
+export const EVIDENCE_TIER_LABELS: Record<EvidenceTier, string> = {
+  strong: "Strong evidence",
+  promising: "Promising evidence",
+  applied_practice: "Applied practice",
+  coaching_philosophy: "Coaching philosophy",
+};
+
+export type MentalEvidenceClaim = {
+  /** The claim itself, in plain language -- not necessarily a verbatim quote from learn/rehearse, since the same claim is often stated across several places. */
+  claim: string;
+  tier: EvidenceTier;
+  source: string;
+};
+
 export type MentalRoutineExercise = {
   title: string;
   durationLabel: string;
@@ -84,6 +107,10 @@ export type MentalRoutine = {
   use: string;
   /** "Reflect" -- the specific question this routine's optional reflection prompt should answer, shown as a label on the reflection UI, not a required field. */
   reflectPrompt: string;
+  /** A short Reflect-stage prompt or exercise, rendered under its own "Reflect" heading on the detail page (taxonomy v0.2 section 7) -- distinct from reflectPrompt, which only labels the optional post-practice reflection UI. This is page content; that is a UI string. */
+  reflectExercise: string;
+  /** Every substantive claim on this routine's page, each labeled with its evidence tier (taxonomy v0.2 section 13) -- not just a source attribution. At least one entry per routine. */
+  evidenceClaims: MentalEvidenceClaim[];
   /** Normalization language (needs map PP5): what a normal experience might feel like, stated plainly so an unfamiliar or "imperfect" attempt doesn't read as failure. */
   normalization?: string;
   /** The smallest version that still counts on a bad day, if this routine has one. */
@@ -99,7 +126,7 @@ export type MentalRoutine = {
 export const GOAL_PURPOSE_SETTING: MentalRoutine = {
   key: "goal-purpose-setting",
   skillKey: "goal-setting-motivation",
-  name: "Goal & Purpose Setting",
+  name: "Goal Setting & Motivation",
   situation: "You're not sure your goal actually matters to you, or it stopped feeling motivating partway through a block.",
   outcome: "A written reason for your goal you can return to when training gets hard, saved so you can revisit and revise it.",
   estimatedMinutes: "15 to 45 min across a few sittings, once per training block",
@@ -137,6 +164,20 @@ export const GOAL_PURPOSE_SETTING: MentalRoutine = {
   ],
   use: "Before your next hard week or long run, read your saved Statement of Purpose once, out loud if you can, before you start.",
   reflectPrompt: "Did your Statement of Purpose still feel true today, or did part of it feel off? What would you change?",
+  reflectExercise:
+    "Once a month, reread your Statement of Purpose and ask: does this still sound like you, or has it gone stale? If a part of it reads false now, revise it rather than forcing yourself to believe an old version. A reason that stops fitting is information, not a failure to stay motivated.",
+  evidenceClaims: [
+    {
+      claim: "Writing out why a goal matters to you, in your own words, and testing it against a hard imagined moment (the mile-22 test) helps it hold up better under real training stress than a goal stated only as a number.",
+      tier: "coaching_philosophy",
+      source: "Beecham, Goal Setting & Identity.",
+    },
+    {
+      claim: "Repeatedly asking why behind a stated goal until the answers stop changing surfaces a more durable, identity-level reason than the original goal itself.",
+      tier: "coaching_philosophy",
+      source: "Poscente, Sports Psychology.",
+    },
+  ],
   guidance:
     "Do this once, do it properly, and every other routine gets easier. Visualization without a real goal is daydreaming. Self-talk without a real why is noise. This is the foundation.",
   guidanceSource: "Haarchive Goal Setting & Identity.",
@@ -147,7 +188,7 @@ export const GOAL_PURPOSE_SETTING: MentalRoutine = {
 export const VISUALIZATION_PRACTICE: MentalRoutine = {
   key: "visualization-practice",
   skillKey: "visualization-imagery",
-  name: "Visualization Practice",
+  name: "Visualization & Imagery",
   situation: "You want to feel ready for a specific session instead of just hoping it goes well.",
   outcome: "A repeatable way to mentally rehearse an upcoming run, including a moment you expect to be difficult, before you start it.",
   estimatedMinutes: "2 to 10 min, 2 to 3 times per week",
@@ -155,18 +196,18 @@ export const VISUALIZATION_PRACTICE: MentalRoutine = {
   frequency: "2 to 3 times per week, ideally before bed or post-run when calm.",
   hasTrackableAction: false,
   learn:
-    "Visualization is not daydreaming about winning. It's rehearsal: picturing the actual session you're about to do, specifically enough that your brain treats it as practice. There are three kinds worth knowing. Outcome imagery sees the desired result. Process imagery rehearses the execution itself: pacing, technique, decisions. Coping imagery rehearses a challenge and your response to it: a difficult early mile, the pace feeling harder than expected, losing contact with a group, late-race discomfort, an unexpected setback. Realistic rehearsal of a challenge is just as valid as a successful outcome, and often more useful. This depends on having a real Statement of Purpose from Goal & Purpose Setting first: visualizing toward a generic finish line is just daydreaming.",
+    "Visualization is not daydreaming about winning. It's rehearsal: picturing the actual session you're about to do, specifically enough that your brain treats it as practice. There are three kinds worth knowing. Outcome imagery sees the desired result. Process imagery rehearses the execution itself: pacing, technique, decisions. Coping imagery rehearses a challenge and your response to it: a difficult early mile, the pace feeling harder than expected, losing contact with a group, late-race discomfort, an unexpected setback. Realistic rehearsal of a challenge is just as valid as a successful outcome, and often more useful. This depends on having a real Statement of Purpose from Goal Setting & Motivation first: visualizing toward a generic finish line is just daydreaming.",
   rehearse: [
     {
       title: "Read your Statement of Purpose",
       durationLabel: "before, silently, once",
-      body: "Read your Statement of Purpose from Goal & Purpose Setting silently, once. This anchors the visualization in your why, not generic success, but your specific reason. Then pick the specific session you're visualizing, tomorrow's workout or a race segment, with the details ready: distance, pace, course.",
-      source: "Goal & Purpose Setting.",
+      body: "Read your Statement of Purpose from Goal Setting & Motivation silently, once. This anchors the visualization in your why, not generic success, but your specific reason. Then pick the specific session you're visualizing, tomorrow's workout or a race segment, with the details ready: distance, pace, course.",
+      source: "Goal Setting & Motivation.",
     },
     {
       title: "Segment visualization",
       durationLabel: "5 min",
-      body: "Close your eyes. Visualize yourself running the session: the pace, the breathing, the form, the environment, in first person, not watching yourself. Include one challenge, a hill or a tough mile, and visualize yourself handling it well. See the goal you set in Goal & Purpose Setting, not a generic finish line.",
+      body: "Close your eyes. Visualize yourself running the session: the pace, the breathing, the form, the environment, in first person, not watching yourself. Include one challenge, a hill or a tough mile, and visualize yourself handling it well. See the goal you set in Goal Setting & Motivation, not a generic finish line.",
       source: "Afremow, The Champion's Mind.",
     },
     {
@@ -184,8 +225,22 @@ export const VISUALIZATION_PRACTICE: MentalRoutine = {
   ],
   use: "Before tomorrow's key workout, take two minutes to picture the one moment you expect to be hardest, and see yourself handling it the way you planned to.",
   reflectPrompt: "When you actually reached that moment in the run, did it feel like you'd been there before?",
+  reflectExercise:
+    "After a session you visualized beforehand, spend one minute comparing the two: what matched what you'd rehearsed, and what was different? A mismatch isn't a failed visualization, it's information for what to rehearse more specifically next time.",
+  evidenceClaims: [
+    {
+      claim: "Rehearsing a session mentally, including a specific difficult moment and your planned response to it, can make that moment feel more familiar when it actually happens.",
+      tier: "applied_practice",
+      source: "Afremow, The Champion's Mind; Mack, Mind Gym.",
+    },
+    {
+      claim: "Imagined and real movement draw on overlapping mental processes, which is the underlying reason mental rehearsal has any effect at all, not a claim that imagining something is indistinguishable from doing it.",
+      tier: "coaching_philosophy",
+      source: "Mack, Mind Gym.",
+    },
+  ],
   normalization:
-    "People differ here, and both are doing the exercise correctly. Some see vivid pictures. Others get more of a sense of movement, sound, or effort. The mind cannot tell the difference between a vividly imagined experience and a real one, which is why this works even when the image itself isn't sharp.",
+    "People differ here, and both are doing the exercise correctly. Some see vivid pictures. Others get more of a sense of movement, sound, or effort. Vividness is not the point: a less sharp image still counts as real practice as long as it's specific.",
   minimumVersion:
     "On a day there's no real 10 minutes to spare, the minimum version still counts: read your Statement of Purpose once, then hold one vivid image of the goal for a few breaths. Daily Practice makes the same case for sizing a minimum around your worst day, not your best one: a minimum too big to do on a bad day is too big.",
   guidance:
@@ -254,6 +309,20 @@ export const SELF_TALK_CUE_DEVELOPMENT: MentalRoutine = {
   ],
   use: "Pick one cue word and use it on purpose during the last mile of your next easy run, even if nothing is going wrong, so it's rehearsed before you actually need it.",
   reflectPrompt: "Which cue word did you use, and did it feel natural or forced?",
+  reflectExercise:
+    "Once a week, read back your three replacement phrases and ask: do these still sound like the way I actually think, or do they need rewording? A phrase that feels awkward out loud usually feels awkward mid-run too.",
+  evidenceClaims: [
+    {
+      claim: "Deliberately chosen self-talk, practiced ahead of time, changes how hard an effort feels and can support holding a pace or effort longer than it would otherwise.",
+      tier: "promising",
+      source: "Fitzgerald, How Bad Do You Want It?",
+    },
+    {
+      claim: "Motivational self-talk (reframing discomfort) and instructional self-talk (form cues) serve different functions and work best used for different purposes, not interchangeably.",
+      tier: "applied_practice",
+      source: "Marshall & Paterson, The Brave Athlete.",
+    },
+  ],
   guidance:
     "Self-talk is not positive thinking. It's specific, practiced, and tied to moments. You don't invent it on race day, you rehearse it on easy days until it's automatic. Use functional cues tied to your running, not generic affirmations.",
   guidanceSource: "Fitzgerald, How Bad Do You Want It?; Mack, Mind Gym.",
@@ -289,6 +358,20 @@ export const THOUGHT_REGULATION_IF_THEN: MentalRoutine = {
   ],
   use: "Write one if-then plan for the exact moment you expect your next key session to get hard, and read it once before you start.",
   reflectPrompt: "Did the moment you planned for actually happen? If so, did you remember your plan?",
+  reflectExercise:
+    "After the session, reread the if-then plan you wrote. If the situation never came up, keep the plan for next time rather than discarding it. If you forgot it in the moment, that's useful too: it usually means the plan needs to be shorter or more specific, not that the technique failed.",
+  evidenceClaims: [
+    {
+      claim: "Forming a specific if-then plan ahead of time has a real, positive effect on whether someone follows through on a goal, though the size of that effect is smaller than the original figure suggested once later analysis corrected for publication bias.",
+      tier: "promising",
+      source: "Gollwitzer & Sheeran (2006); 2024 bias-corrected re-analysis.",
+    },
+    {
+      claim: "If-then plans can help sustain effort through a disruptive thought during competition, not only help initiate an action.",
+      tier: "promising",
+      source: "Achtziger, Gollwitzer & Sheeran, tennis field study.",
+    },
+  ],
   guidance:
     "You don't invent a response to a hard moment while you're in it. You decide it ahead of time, specifically, so there's nothing left to figure out when it actually happens.",
   guidanceSource: "Gollwitzer & Sheeran (2006); Sports Psychology.",
@@ -336,6 +419,20 @@ export const ATTENTION_PRESENT_MOMENT: MentalRoutine = {
   ],
   use: "On your next easy run, when you notice your mind has drifted to how far you have left, redirect to one external target until the next landmark.",
   reflectPrompt: "How many times did you notice your mind wander today, and how did it feel to redirect it?",
+  reflectExercise:
+    "Notice which kind of drift happens most for you, toward how far is left, toward discomfort, or somewhere else entirely. Knowing your own default pattern makes it faster to catch and redirect next time.",
+  evidenceClaims: [
+    {
+      claim: "Directing attention to an external target (something outside your own body) tends to produce better movement efficiency, speed, and endurance than focusing on internal body mechanics, though the exact size of that advantage varies across studies and isn't settled.",
+      tier: "promising",
+      source: "Wulf, attentional focus research.",
+    },
+    {
+      claim: "Perceived effort and remaining distance both factor into how hard a given pace feels, which is part of why staying present rather than projecting forward can change how an effort feels without changing the effort itself.",
+      tier: "applied_practice",
+      source: "Hutchinson, Endure.",
+    },
+  ],
   normalization:
     "This is not about emptying your mind or relaxing as an end in itself. A wandering mind is not a failed session: noticing it wandered and redirecting it IS the exercise. The brain paces partly based on perceived effort and how much distance feels remaining; staying present reduces the tendency to overestimate both.",
   guidance:
@@ -380,6 +477,15 @@ export const SEGMENT_STRATEGY: MentalRoutine = {
   ],
   use: "Before your next key workout or long run, write the segment plan the night before or morning of, and glance at it again in the last few minutes before you start.",
   reflectPrompt: "Which segment went closest to plan, and which one didn't? What would you change about that segment's plan?",
+  reflectExercise:
+    "Keep your last few segment strategies and reread them before writing a new one. A pattern across sessions (the same segment always going wrong, the same cue always helping) is worth more than any single session's result.",
+  evidenceClaims: [
+    {
+      claim: "Dividing a long effort into segments, each with its own mental approach and a narrow visual target, is a technique coaches use to keep a runner's attention from defaulting to how much distance remains.",
+      tier: "applied_practice",
+      source: "Marathon Excellence Ch. 20; Performing Under Pressure.",
+    },
+  ],
   guidance:
     "If you don't plan this, your brain defaults to how much is left, which is the worst question to ask. Your mind should have a different job for miles 1 to 5 than for miles 20 to 26.",
   guidanceSource: "Marathon Excellence Ch. 20; Performing Under Pressure.",
@@ -439,6 +545,25 @@ export const RACE_PREPARATION: MentalRoutine = {
   ],
   use: "The night before your next key race, go through this routine start to finish, using your own saved purpose statement, cue words, and segment strategy instead of generic examples.",
   reflectPrompt: "Which part of your pre-race routine helped most? Which part would you change next time?",
+  reflectExercise:
+    "After the race, reread the premortem you wrote the night before. Which of the things you prepared for actually happened, and did your rehearsed response actually help? Update your list for next time rather than starting from a blank page.",
+  evidenceClaims: [
+    {
+      claim: "A consistent pre-race routine can reduce anxiety by replacing uncertainty with a familiar sequence, not by eliminating the anxiety itself.",
+      tier: "applied_practice",
+      source: "Afremow, The Champion's Mind.",
+    },
+    {
+      claim: "Writing out specific things that could go wrong and a one-sentence response to each, what we're calling a premortem here, is a decision-making technique used well beyond sport, meant to reduce the chance a difficult moment is a total blank.",
+      tier: "applied_practice",
+      source: "Klein, premortem technique (decision-making literature); Poscente, Sports Psychology.",
+    },
+    {
+      claim: "Reframing pre-competition anxiety as readiness rather than trying to eliminate it is a widely used approach among sport psychology practitioners, distinct from calming techniques aimed at reducing arousal.",
+      tier: "applied_practice",
+      source: "Marshall & Paterson, The Brave Athlete.",
+    },
+  ],
   normalization:
     "Pre-race anxiety is common and is not itself a problem to eliminate. Reframing it as readiness, energy to direct rather than a sign something is wrong, is the point of this routine, not a side effect of it.",
   guidance:
@@ -506,6 +631,20 @@ export const RESPONDING_TO_ADVERSITY: MentalRoutine = {
   ],
   use: "During your next genuinely hard workout, when it gets difficult, name which of the categories it is (expected exertion, temporary discomfort, emotional response, or a possible injury signal) before deciding what to do.",
   reflectPrompt: "What did you name it as, and was your response to it one you'd planned, or improvised in the moment?",
+  reflectExercise:
+    "Afterward, check your own naming: did what you called expected exertion or temporary discomfort actually behave that way, passing once you adjusted something, or did it keep building regardless of what you tried? That distinction matters more for next time than whether you pushed through.",
+  evidenceClaims: [
+    {
+      claim: "Consciously expecting a hard effort to feel hard (bracing) before it starts can reduce how surprising, and therefore how hard, the effort feels once it does.",
+      tier: "applied_practice",
+      source: "Sports Psychology.",
+    },
+    {
+      claim: "Distinguishing ordinary hard-effort discomfort from a possible injury signal, and never treating the first as license to ignore the second, is a safety-first framing, not an empirical claim in itself.",
+      tier: "coaching_philosophy",
+      source: "",
+    },
+  ],
   guidance:
     "Discomfort is information. Learn to interpret it before deciding how to respond.",
   guidanceSource: "Fitzgerald, How Bad Do You Want It?; Hutchinson, Endure.",
@@ -571,6 +710,20 @@ export const CONSISTENCY_FOUNDATIONS: MentalRoutine = {
   ],
   use: "After your next missed or disappointing session, do the 3-minute reflection before your next run instead of deciding anything about your training in the moment.",
   reflectPrompt: "What's one thing within your control that you're actually going to do next?",
+  reflectExercise:
+    "At the end of a rough week, reread your last few 3-minute reflections if you've written any down. A pattern (the same interruption keeps happening, the same next step keeps working) is more useful to notice than judging any single week on its own.",
+  evidenceClaims: [
+    {
+      claim: "Sizing a minimum version of a habit around your worst likely day, rather than a best-case day, and treating an occasional missed day as expected rather than as a failure, is an editorial principle this site uses for sustaining a practice, not a specific finding from a study.",
+      tier: "coaching_philosophy",
+      source: "Daily Practice.",
+    },
+    {
+      claim: "A daily gratitude practice and reframing a bad outcome as something to learn from, rather than as evidence of inadequacy, is a personal account from one elite athlete's own training philosophy, not a controlled finding.",
+      tier: "coaching_philosophy",
+      source: "Kastor, Let Your Mind Run.",
+    },
+  ],
   normalization:
     "A missed day is data, not a verdict. The goal is a sustainable practice you can return to, not a perfect one you eventually abandon.",
   minimumVersion:
@@ -582,17 +735,28 @@ export const CONSISTENCY_FOUNDATIONS: MentalRoutine = {
   readDeeperLabel: "Consistency & Daily Practice",
 };
 
+// Order matches MENTAL_SKILLS (skills.ts) exactly -- the one canonical
+// sequence every surface uses: the index, the coach's assignment picker,
+// and the athlete detail page. Fix 4 (naming/ordering consistency):
+// these two arrays previously disagreed (Segment Strategy before
+// Attentional Control here, Consistency near the end), which meant the
+// coach-facing order never matched the athlete-facing one.
 export const MENTAL_ROUTINES: MentalRoutine[] = [
   GOAL_PURPOSE_SETTING,
   VISUALIZATION_PRACTICE,
   SELF_TALK_CUE_DEVELOPMENT,
   THOUGHT_REGULATION_IF_THEN,
-  SEGMENT_STRATEGY,
   ATTENTION_PRESENT_MOMENT,
-  CONSISTENCY_FOUNDATIONS,
+  SEGMENT_STRATEGY,
   RACE_PREPARATION,
   RESPONDING_TO_ADVERSITY,
+  CONSISTENCY_FOUNDATIONS,
 ];
+
+/** "Introduction + Practical" or "Introduction + Practical + Advanced" -- one shared wording for both the index cards and the detail page, so depth is never described two different ways (fix 7). Introduction always applies: it lives at the skill level (skills.ts), reachable from every routine's own page via its skill link. */
+export function depthLabel(routine: MentalRoutine): string {
+  return routine.advanced ? "Introduction + Practical + Advanced" : "Introduction + Practical";
+}
 
 export function getMentalRoutine(key: string): MentalRoutine | null {
   return MENTAL_ROUTINES.find((routine) => routine.key === key) ?? null;

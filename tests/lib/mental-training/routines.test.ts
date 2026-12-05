@@ -11,6 +11,7 @@ import {
   SELF_TALK_CUE_DEVELOPMENT,
   THOUGHT_REGULATION_IF_THEN,
   VISUALIZATION_PRACTICE,
+  depthLabel,
   getMentalRoutine,
   getMentalRoutineForSkill,
 } from "@/lib/mental-training/routines";
@@ -205,13 +206,76 @@ describe("CONSISTENCY_FOUNDATIONS", () => {
 
 describe("getMentalRoutine / getMentalRoutineForSkill", () => {
   it("resolves every real key", () => {
-    expect(getMentalRoutine("goal-purpose-setting")?.name).toBe("Goal & Purpose Setting");
-    expect(getMentalRoutine("visualization-practice")?.name).toBe("Visualization Practice");
+    expect(getMentalRoutine("goal-purpose-setting")?.name).toBe("Goal Setting & Motivation");
+    expect(getMentalRoutine("visualization-practice")?.name).toBe("Visualization & Imagery");
     expect(getMentalRoutine("self-talk-cue-development")?.name).toBe("Self-Talk & Cue Development");
   });
 
   it("returns null for an unknown key", () => {
     expect(getMentalRoutine("self-talk-training")).toBeNull();
     expect(getMentalRoutineForSkill("not-a-real-skill")).toBeNull();
+  });
+});
+
+describe("fix 4: naming and ordering consistency", () => {
+  it("every routine's display name matches its skill's name exactly -- index, skill pages, assignment picker, and athlete detail all read from the same field", () => {
+    for (const routine of MENTAL_ROUTINES) {
+      const skill = getMentalSkill(routine.skillKey)!;
+      expect(routine.name).toBe(skill.name);
+    }
+  });
+
+  it("MENTAL_ROUTINES is ordered exactly like MENTAL_SKILLS -- the coach-facing picker and the athlete-facing index never disagree on order again", () => {
+    expect(MENTAL_ROUTINES.map((r) => r.skillKey)).toEqual(MENTAL_SKILLS.map((s) => s.key));
+  });
+
+  it("no routine's own prose still refers to the old display names", () => {
+    for (const routine of MENTAL_ROUTINES) {
+      const text = JSON.stringify(routine);
+      expect(text).not.toContain("Goal & Purpose Setting");
+      expect(text).not.toMatch(/"Visualization Practice"/);
+    }
+  });
+});
+
+describe("fix 1: Reflect stage", () => {
+  it("every routine has a non-empty reflectExercise, distinct from the reflection-UI label (reflectPrompt)", () => {
+    for (const routine of MENTAL_ROUTINES) {
+      expect(routine.reflectExercise.length).toBeGreaterThan(0);
+      expect(routine.reflectExercise).not.toBe(routine.reflectPrompt);
+    }
+  });
+});
+
+describe("fix 2: evidence tier labels", () => {
+  it("every routine has at least one labeled evidence claim", () => {
+    for (const routine of MENTAL_ROUTINES) {
+      expect(routine.evidenceClaims.length).toBeGreaterThan(0);
+      for (const claim of routine.evidenceClaims) {
+        expect(["strong", "promising", "applied_practice", "coaching_philosophy"]).toContain(claim.tier);
+        expect(claim.claim.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("the Visualization 'mind cannot tell the difference' claim is softened and tiered, not stated as an unlabelled fact", () => {
+    expect(VISUALIZATION_PRACTICE.normalization).not.toMatch(/cannot tell the difference/i);
+    const tieredClaim = VISUALIZATION_PRACTICE.evidenceClaims.find((c) => /overlapping/i.test(c.claim));
+    expect(tieredClaim).toBeTruthy();
+    expect(tieredClaim?.tier).toBe("coaching_philosophy");
+    expect(tieredClaim?.claim).toMatch(/not a claim that imagining something is indistinguishable/i);
+  });
+});
+
+describe("fix 7: depth labels", () => {
+  it("states Introduction + Practical for a routine with no advanced section", () => {
+    expect(depthLabel(SELF_TALK_CUE_DEVELOPMENT)).toBe("Introduction + Practical");
+  });
+
+  it("states Introduction + Practical + Advanced for a routine with one, in the same wording used on both the card and the detail page", () => {
+    expect(depthLabel(VISUALIZATION_PRACTICE)).toBe("Introduction + Practical + Advanced");
+    expect(depthLabel(SEGMENT_STRATEGY)).toBe("Introduction + Practical + Advanced");
+    expect(depthLabel(RACE_PREPARATION)).toBe("Introduction + Practical + Advanced");
+    expect(depthLabel(RESPONDING_TO_ADVERSITY)).toBe("Introduction + Practical + Advanced");
   });
 });
