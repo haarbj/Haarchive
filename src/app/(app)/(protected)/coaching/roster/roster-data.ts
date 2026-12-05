@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/db/server";
-import { createServiceRoleClient } from "@/lib/db/service-role";
+import { loadWeeklyMentalProgressForRoster } from "@/lib/mental-training/status";
 import { todayForViewer } from "@/lib/viewer-timezone";
 import { addDays, mostRecentMonday } from "@/lib/week";
 import { pickClosestActiveGoal } from "@/lib/private-coaching/goal-race";
@@ -93,8 +93,6 @@ type AthleteIntakeProfileRow = {
 };
 type RaceResultExistsRow = { user_id: string };
 type FitnessEstimateExistsRow = { athlete_id: string };
-type MentalRoutineAssignmentRow = { id: string; athlete_id: string; routine_key: string };
-type MentalRoutineCompletionRow = { assignment_id: string };
 
 export async function loadRosterRows(coachId: string): Promise<RosterRow[]> {
   const supabase = await createClient();
@@ -176,41 +174,13 @@ export async function loadRosterRows(coachId: string): Promise<RosterRow[]> {
     supabase.from("athlete_fitness_estimates").select("athlete_id").in("athlete_id", athleteIds).returns<FitnessEstimateExistsRow[]>(),
   ]);
 
-  // mental_routine_assignments/completions are deny-all RLS (see that
-  // migration) -- `supabase` above can't read them at all, so this is a
-  // separate service-role fetch, batched across the whole roster the
-  // same way every query above is (.in(athlete_id, ids), never one query
-  // per athlete).
-  const admin = createServiceRoleClient();
-  const { data: mentalAssignmentRows } = await admin
-    .from("mental_routine_assignments")
-    .select("id, athlete_id, routine_key")
-    .in("athlete_id", athleteIds)
-    .returns<MentalRoutineAssignmentRow[]>();
-  const mentalAssignmentIds = (mentalAssignmentRows ?? []).map((row) => row.id);
-  const { data: mentalCompletionRows } = mentalAssignmentIds.length
-    ? await admin.from("mental_routine_completions").select("assignment_id").in("assignment_id", mentalAssignmentIds).returns<MentalRoutineCompletionRow[]>()
-    : { data: [] as MentalRoutineCompletionRow[] };
-  const completedAssignmentIds = new Set((mentalCompletionRows ?? []).map((row) => row.assignment_id));
-
-  // Per athlete, per routine: assigned if any assignment row exists for
-  // it (any date, coach- or self-assigned alike -- "do they have a
-  // relationship with this routine at all," matching
-  // loadMentalRoutineStatusesForAthlete's own "assignment is a standing
-  // thing, not a specific day" rule), completed if any of that routine's
-  // assignment rows has a completion.
-  const mentalRoutineKeysByAthlete = new Map<string, Set<string>>();
-  const completedMentalRoutineKeysByAthlete = new Map<string, Set<string>>();
-  for (const row of mentalAssignmentRows ?? []) {
-    const keys = mentalRoutineKeysByAthlete.get(row.athlete_id) ?? new Set<string>();
-    keys.add(row.routine_key);
-    mentalRoutineKeysByAthlete.set(row.athlete_id, keys);
-    if (completedAssignmentIds.has(row.id)) {
-      const completedKeys = completedMentalRoutineKeysByAthlete.get(row.athlete_id) ?? new Set<string>();
-      completedKeys.add(row.routine_key);
-      completedMentalRoutineKeysByAthlete.set(row.athlete_id, completedKeys);
-    }
-  }
+  // mental_routine_assignments/practices are deny-all RLS (see that
+  // migration) -- `supabase` above can't read them at all, so this goes
+  // through the shared, already-batched weekly-progress reader (one
+  // `.in(athlete_id, ids)` pass across the whole roster, never one query
+  // per athlete). Weekly-derived, not "ever done": a routine practiced
+  // Monday and missed Thursday still reads 1 of N this week, not 0.
+  const mentalProgressByAthlete = await loadWeeklyMentalProgressForRoster(athleteIds);
 
   // Program names are a second wave: which programs to look up depends on
   // the first wave's own phase rows (their source_program_id values),
@@ -378,12 +348,7 @@ export async function loadRosterRows(coachId: string): Promise<RosterRow[]> {
       lastCheckinWeekStart,
       nextRace,
       attentionBadges,
-      mentalTraining: mentalRoutineKeysByAthlete.has(athleteId)
-        ? {
-            assignedCount: mentalRoutineKeysByAthlete.get(athleteId)!.size,
-            completedCount: completedMentalRoutineKeysByAthlete.get(athleteId)?.size ?? 0,
-          }
-        : null,
+      mentalTraining: mentalProgressByAthlete.get(athleteId) ?? [],
     });
   });
 }

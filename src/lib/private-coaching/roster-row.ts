@@ -147,11 +147,19 @@ export type RosterRowInput = {
   nextRace: { raceName: string; goalDate: string } | null;
   attentionBadges: RosterAttentionBadge[];
   /** Null when this athlete has no coach-assigned mental training routine at all -- same "null means nothing to show" convention as thisWeek. */
-  mentalTraining: RosterMentalTraining | null;
+  mentalTraining: RosterMentalRoutineProgress[];
 };
 
-/** assignedCount/completedCount count distinct routines (max 2, Routine 0 and 1), not individual completion events -- no streak, just "assigned" vs "ever done." */
-export type RosterMentalTraining = { assignedCount: number; completedCount: number };
+/**
+ * One entry per coach-assigned routine, weekly-derived (taxonomy v0.2
+ * section 10): practicedThisWeek counts practice events in the current
+ * week (Monday-Sunday, America/Phoenix) against cadencePerWeek, never
+ * "ever done." A routine with no cadence set still gets an entry (just
+ * with cadencePerWeek null) -- roster-table.tsx renders it as "practiced
+ * this week" / "not yet this week" instead of a fraction against a
+ * number that was never actually set.
+ */
+export type RosterMentalRoutineProgress = { routineKey: string; routineName: string; cadencePerWeek: number | null; practicedThisWeek: number };
 
 export type RosterRow = {
   athleteId: string;
@@ -164,7 +172,7 @@ export type RosterRow = {
   lastCheckinWeekStart: string | null;
   nextRace: { raceName: string; goalDate: string } | null;
   attentionBadges: RosterAttentionBadge[];
-  mentalTraining: RosterMentalTraining | null;
+  mentalTraining: RosterMentalRoutineProgress[];
 };
 
 export function buildRosterRow(input: RosterRowInput): RosterRow {

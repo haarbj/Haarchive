@@ -168,7 +168,7 @@ function MentalTrainingSection({ data }: { data: PlanPayoffData }) {
       <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Your mental training</p>
       <div className="mt-3 space-y-2">
         {data.mentalRoutines.map((routine) => {
-          const lastCompletedLabel = formatDateSafe(routine.lastCompletedAt);
+          const lastPracticedLabel = formatDateSafe(routine.lastCompletedAt);
           return (
             <Link
               key={routine.routineKey}
@@ -177,9 +177,17 @@ function MentalTrainingSection({ data }: { data: PlanPayoffData }) {
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-sm font-semibold text-zinc-900 dark:text-white">{routine.name}</p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">{lastCompletedLabel ? `Last done ${lastCompletedLabel}` : "Not done yet"}</p>
+                {/* Development framing, not compliance framing (needs
+                    map PP7): never "Not done yet," which reads as a
+                    missed obligation for something with no due date. */}
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {lastPracticedLabel ? `Last practiced ${lastPracticedLabel}` : "Not yet explored"}
+                </p>
               </div>
-              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{routine.frequency}</p>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
+                {routine.cadencePerWeek ? `${routine.cadencePerWeek}x per week. ` : ""}
+                {routine.frequency}
+              </p>
             </Link>
           );
         })}

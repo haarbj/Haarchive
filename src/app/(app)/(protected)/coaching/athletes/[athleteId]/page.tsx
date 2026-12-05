@@ -26,7 +26,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { formatDateSafe } from "@/lib/format";
 import { MENTAL_ROUTINES } from "@/lib/mental-training/routines";
-import { loadAthleteMentalRoutineAssignments } from "@/app/(app)/(protected)/mental-training/actions";
+import { loadAthleteMentalPracticeHistory, loadAthleteMentalRoutineAssignments } from "@/app/(app)/(protected)/mental-training/actions";
 import { AssignMentalRoutineControl } from "./assign-mental-routine-control";
 
 export const metadata: Metadata = {
@@ -187,7 +187,9 @@ export default async function CoachingAthleteDetailPage({
   // re-checks the coach_athletes relationship itself (see its own
   // comment), so this guard is just to skip the call when we already
   // know there's no relationship.
-  const mentalRoutineStatuses = coachAthleteRow ? await loadAthleteMentalRoutineAssignments(athleteId) : [];
+  const [mentalRoutineStatuses, mentalPracticeHistory] = coachAthleteRow
+    ? await Promise.all([loadAthleteMentalRoutineAssignments(athleteId), loadAthleteMentalPracticeHistory(athleteId)])
+    : [[], []];
 
   if (!profile) notFound();
 
@@ -401,19 +403,20 @@ export default async function CoachingAthleteDetailPage({
         <div className="mt-3 space-y-2">
           {MENTAL_ROUTINES.map((routine) => {
             const status = mentalRoutineStatuses.find((s) => s.routineKey === routine.key);
-            const lastCompletedLabel = formatDateSafe(status?.lastCompletedAt ?? null);
+            const lastPracticedLabel = formatDateSafe(status?.lastCompletedAt ?? null);
             return (
               <Card key={routine.key} padding="md">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-zinc-900 dark:text-white">{routine.name}</p>
-                      {status?.assignedByCoachName ? <Badge tone="tip">Assigned</Badge> : null}
+                      {status?.assignedByCoachName ? <Badge tone="tip">Assigned{status.cadencePerWeek ? `, ${status.cadencePerWeek}x/week` : ""}</Badge> : null}
                     </div>
                     <p className="text-sm text-zinc-500 dark:text-zinc-400">{routine.frequency}</p>
+                    {status?.coachNote ? <p className="mt-1 text-xs text-zinc-500 italic dark:text-zinc-400">{"“"}{status.coachNote}{"”"}</p> : null}
                   </div>
                   <p className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
-                    {lastCompletedLabel ? `Last done ${lastCompletedLabel}` : "Not done yet"}
+                    {lastPracticedLabel ? `Last practiced ${lastPracticedLabel}` : "Not practiced yet"}
                   </p>
                 </div>
               </Card>
@@ -423,6 +426,28 @@ export default async function CoachingAthleteDetailPage({
         <div className="mt-3">
           <AssignMentalRoutineControl athleteId={athleteId} />
         </div>
+
+        {mentalPracticeHistory.length > 0 ? (
+          <div className="mt-4">
+            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Practice history</p>
+            {/* Every event, never summarized into a count -- a coach
+                reviewing an athlete's mental training sees the same
+                history an athlete's own completion traces back to.
+                Content itself (reflection_text) never surfaces here;
+                only that a practice happened, when, and how. */}
+            <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">
+              {mentalPracticeHistory.map((entry, index) => {
+                const routine = MENTAL_ROUTINES.find((r) => r.key === entry.routineKey);
+                return (
+                  <li key={`${entry.routineKey}-${entry.practicedAt}-${index}`} className="flex items-center justify-between gap-3 text-zinc-600 dark:text-zinc-300">
+                    <span>{routine?.name ?? entry.routineKey}</span>
+                    <span className="text-xs text-zinc-400 dark:text-zinc-500">{formatDateSafe(entry.practicedAt)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {/* Adjacent to Active Goals in layout, deliberately separate in

@@ -512,3 +512,165 @@ the roster's "0 of 1" line, confirmed the "Assigned by brodyhaar+coachb"
 badge and the Your Plan card on the athlete's own session, completed it
 from `/mental-training`, and confirmed the roster line became "1 of 1."
 All test rows deleted afterward, confirmed zero remaining.
+
+---
+
+## Build Prompt 3 (2026-12-05) -- practice-events model, artifacts, and the nine-skill MVP curriculum
+
+Supersedes the original Prompt 3 (routines 2-6 as a plain routine list),
+per the taxonomy v0.2 redesign. Source documents: `mental-training-
+taxonomy-draft-v0.2.md`, `mental-training-needs-map-draft-v0.1.md`, the
+Dec 5 plan brief, and the Oct 16 routines draft (all now in `docs/`).
+
+### Data model change (Ruling 3)
+
+Prompt 1's two-table model (an assignment plus one completion row,
+upserted by assignment_id, overwritten on every repeat) could not
+represent a recurring practice's real history: Monday's practice and
+Thursday's practice were the same row, so a missed day looked identical
+to a completed one once the next practice overwrote it. New migration
+`supabase/migrations/20261205020000_mental_training_practice_events.sql`
+(additive only, written and reviewed, **not applied anywhere** --
+written and reported unapplied per this environment's Postgres-egress
+limitation):
+
+- `mental_routine_practices` -- one row per practice occurrence, never
+  overwritten. Records `completion_source` (`button` or `action`),
+  `routine_version`, and the minimal optional reflection fields
+  (`used_in_run`, `reflection_text`).
+- `mental_athlete_artifacts` -- athlete-authored content (a purpose
+  statement, cue words, a segment strategy). One current purpose
+  statement per athlete (a partial unique index); cue words and segment
+  strategies deliberately allow more than one row. Deny-all RLS, zero
+  grants, same as every other mental-training table -- the coach has no
+  read path for artifact content anywhere in the Server Action layer
+  either, which is the real enforcement point, not just the database.
+- `mental_routine_assignments` gets `cadence_per_week` and `coach_note`
+  (nullable). `mental_routine_completions` keeps its exact shape and
+  role (a derived "latest state" pointer, still one row per assignment)
+  but gains `latest_practice_event_id` and `last_practiced_at`; existing
+  `completed_at` is left in place, untouched, never dropped.
+- **Caught during self-review, fixed before commit:** the purpose-
+  statement artifact's "one row per athlete" rule is enforced by a
+  *partial* unique index (`where artifact_type = 'purpose_statement'`),
+  which Postgres's `ON CONFLICT` cannot target through a plain column-
+  list upsert. The first draft of `savePurposeStatement` used exactly
+  that invalid upsert; fixed to a find-then-update-or-insert, the same
+  shape `findOrCreateTodayAssignment` already uses, verified against the
+  actual constraint shape rather than assumed.
+
+### Content: nine skills, one routine each (taxonomy v0.2 section 3)
+
+`src/lib/mental-training/skills.ts` (new) holds the skill layer: name,
+scope, a short skill-level introduction (answers "what situation, why it
+happens, what you can do," the needs map's PP1 rule), which stage it
+belongs to (foundation/preparation/execution/situational), and which
+application context (general running vs. performance preparation) it
+serves. No `mental_skills` table -- skills are content, routines remain
+the one assignable/practicable/trackable unit (taxonomy v0.2 section 16).
+
+`src/lib/mental-training/routines.ts` rewritten: existing keys
+`goal-purpose-setting` and `visualization-practice` preserved exactly;
+seven new routines added (`self-talk-cue-development`,
+`thought-regulation-if-then`, `attention-present-moment`,
+`segment-strategy`, `race-preparation`, `responding-to-adversity`,
+`consistency-foundations`), one per remaining skill. Every routine now
+carries `situation`/`outcome`/`estimatedMinutes` (card fields), a
+`learn`/`rehearse`/`use`/`reflectPrompt` structure (replacing the old
+ad hoc `phases` shape), optional `normalization` text, and an optional
+`advanced` section for the four skills the taxonomy flags (Visualization
+coping imagery, Segment Strategy's race application, Race Preparation
+itself, Responding to Adversity's race scenarios). Three routines carry
+`hasTrackableAction: true` with an `artifactType` (Goal & Purpose
+Setting: `purpose_statement`; Self-Talk & Cue Development: `cue_words`;
+Segment Strategy: `segment_strategy`) -- the other six keep the manual
+"Mark complete" button as their only trigger, since none of them has a
+trackable action yet.
+
+Carry-forward evidence rules applied and tested: Gollwitzer & Sheeran
+(2006) d = 0.65 cited alongside the 2024 bias-corrected d = 0.15, with
+the "roughly doubling follow-through" phrasing removed entirely (not
+just avoided as a claim -- the first draft quoted it as an example of
+what not to say, which still put the exact forbidden string in athlete-
+facing copy; reworded to state the correction without quoting the
+phrase). Wulf's external-focus direction stated, magnitude softened,
+"internal cues worse than no cue" never asserted. The premortem appears
+only in Race Preparation (Skill 7), worded "what we're calling a
+premortem" every time. Responding to Adversity rebuilt with the new
+"Discomfort is information" language and an explicit, never-encourage-
+pushing-through-injury distinction. Consistency & Long-Term Development
+never repeats the 250/365 math or presents it as a target, and never
+uses "the Dip" label.
+
+### Completion model
+
+`completeMentalRoutine` (self) and the three `save*` artifact actions
+(the trackable action itself) both funnel through one shared
+`recordPractice` helper: insert a practice event, upsert the derived
+completion pointer. `MarkCompleteButton` only ever renders for a routine
+with `hasTrackableAction: false`; `ArtifactSaveForm` renders instead for
+the three that have one, and saving IS the completion, no separate
+button alongside it. Both paths offer the same minimal optional
+reflection afterward (`PracticeReflectionPrompt`: an optional yes/no plus
+free text, tied to the returned `practiceEventId`), private by default --
+`saveMentalPracticeReflection` checks the practice's own assignment
+ownership before writing, and nothing in this file ever reads
+`reflection_text` back out for a coach.
+
+### Coach experience
+
+Athlete detail page's assignment control gained cadence (times per week,
+optional) and a coach note (optional). The coach's own read
+(`loadAthleteMentalRoutineAssignments`, `loadAthleteMentalPracticeHistory`)
+shows assignment/cadence/coach-note state and the full practice history,
+newest first -- never artifact content. Roster's own line moved from
+"ever done" (Prompt 2) to weekly-derived progress against cadence
+(`loadWeeklyMentalProgressForRoster`, batched across the whole roster in
+one query, Monday-Sunday in America/Phoenix), per the taxonomy's own
+instruction to make this change.
+
+### Athlete-facing language revision (needs map PP7)
+
+"Not done yet" / "Done for today" replaced throughout with development
+framing ("Not yet explored" / "Last practiced [date]" / "Practiced
+today"). The `/mental-training` index was rebuilt around the nine
+skills: subtitle "Develop the psychological skills that help you train,
+compete, and enjoy running," a beginner introduction (shown to a user
+with no coach assignment and no practice history at all, reachable
+anytime via a "What is Mental Training?" link otherwise), a "What would
+you like to work on?" situation-based discovery row (the eight choices
+from the needs map, rules-based links only, no personalization engine),
+and one section per skill with its own short introduction and routine
+card. Privacy labels ("Only you can see this") on every artifact-save
+form.
+
+### Not built (explicitly out of scope, recorded for later)
+
+Onboarding questionnaire and answer storage; the five-question
+personalization flow; a `mental_skills` table; group assignment;
+workout-schedule integration; the Coach Mental Training Library; guided
+audio exercises; Specialist depth; AI coaching; scores, streaks, or
+progress dashboards; paid tiers. Confidence & Self-Belief and Emotional
+Regulation stay folded into Goal Setting and Race Preparation, not
+promoted to standalone skills, until the pilot demonstrates a need.
+
+### Pilot carry-forwards (North Star, not built as a dashboard)
+
+Weekly Active Mental Skill Application (self-reported use of a practiced
+skill during an actual training session) is the intended North Star
+metric; the minimal reflection's `used_in_run` field is the only signal
+this build captures toward it. Completion rate is a supporting metric,
+never the primary one, and no invented mental-performance score exists
+anywhere in this codebase.
+
+### Verification
+
+Phase A (this pass): migration written and reviewed, **not applied**
+(staging or production) -- this sandbox has no outbound Postgres egress
+(direct port 5432 times out). Type-check, lint, and the full test suite
+are green (262 test files, 3572 passed, 1 pre-existing expected fail).
+Committed to local `main`, not pushed. Phase B (verifying the real
+coach-assign -> cadence -> practice -> reflection -> artifact-privacy
+loop against staging) waits on the user applying this migration to
+staging via the Supavisor pooler, the same way Prompt 1's migration was
+applied.

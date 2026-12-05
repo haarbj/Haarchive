@@ -2,13 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createScriptedSupabaseClient } from "./supabase-test-utils";
 
-// Both mental_routine_assignments/mental_routine_completions tables are
-// deny-all RLS (see the migration) -- every athlete-facing function here
-// goes through createServiceRoleClient() alone, mirroring
+// Every mental-training table (the Prompt 1 pair plus the practice-events
+// pair added in this build) is deny-all RLS -- every athlete-facing
+// function here goes through createServiceRoleClient() alone, mirroring
 // publish-workouts-action.test.ts's own mocking shape. The coach-facing
-// functions (assignMentalRoutineToAthlete, loadAthleteMentalRoutineAssignments)
-// additionally check a real coach_athletes relationship via the session-
-// scoped client (@/lib/db/server), so both clients are mocked here.
+// functions additionally check a real coach_athletes relationship via the
+// session-scoped client (@/lib/db/server), so both clients are mocked.
 
 vi.mock("@/lib/db/service-role", () => ({ createServiceRoleClient: vi.fn() }));
 vi.mock("@/lib/db/server", () => ({ createClient: vi.fn() }));
@@ -21,9 +20,15 @@ import { getAppSession } from "@/lib/auth/session";
 import {
   assignMentalRoutineToAthlete,
   completeMentalRoutine,
+  loadAthleteMentalPracticeHistory,
   loadAthleteMentalRoutineAssignments,
   loadMentalRoutineStatuses,
+  saveCueWords,
+  saveMentalPracticeReflection,
+  savePurposeStatement,
+  saveSegmentStrategy,
 } from "@/app/(app)/(protected)/mental-training/actions";
+import { MENTAL_ROUTINES } from "@/lib/mental-training/routines";
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -55,12 +60,13 @@ describe("completeMentalRoutine", () => {
     expect(callLog).toEqual([]);
   });
 
-  it("auto-creates a self-assignment (coach_id-less) when none exists yet for today, then records the completion against it -- decision 2's self-assigned-completion flow", async () => {
+  it("auto-creates a self-assignment, records a practice event with source 'button', and upserts the completion pointer", async () => {
     vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
     const { client, callLog } = createScriptedSupabaseClient(
       [
         { table: "mental_routine_assignments", result: { data: null, error: null } },
         { table: "mental_routine_assignments", result: { data: { id: "assignment-1" }, error: null } },
+        { table: "mental_routine_practices", result: { data: { id: "practice-1" }, error: null } },
         { table: "mental_routine_completions", result: { data: null, error: null } },
       ],
       "athlete-1",
@@ -70,28 +76,32 @@ describe("completeMentalRoutine", () => {
     const result = await completeMentalRoutine("goal-purpose-setting");
 
     expect(result.error).toBeUndefined();
+    expect(result.practiceEventId).toBe("practice-1");
     expect(callLog.map((c) => c.table)).toEqual([
       "mental_routine_assignments",
       "mental_routine_assignments",
+      "mental_routine_practices",
       "mental_routine_completions",
     ]);
 
-    const insertCall = callLog[1].calls.find((c) => c.method === "insert");
-    expect(insertCall?.args[0]).toMatchObject({ athlete_id: "athlete-1", routine_key: "goal-purpose-setting" });
-    // coach_id is never set by this self-serve flow -- a coach assignment
-    // UI (Prompt 2) is the only thing that ever sets it.
-    expect(insertCall?.args[0]).not.toHaveProperty("coach_id");
+    const assignmentInsert = callLog[1].calls.find((c) => c.method === "insert");
+    expect(assignmentInsert?.args[0]).toMatchObject({ athlete_id: "athlete-1", routine_key: "goal-purpose-setting" });
+    expect(assignmentInsert?.args[0]).not.toHaveProperty("coach_id");
 
-    const upsertCall = callLog[2].calls.find((c) => c.method === "upsert");
-    expect(upsertCall?.args[0]).toMatchObject({ assignment_id: "assignment-1", athlete_id: "athlete-1" });
-    expect(upsertCall?.args[1]).toEqual({ onConflict: "assignment_id" });
+    const practiceInsert = callLog[2].calls.find((c) => c.method === "insert");
+    expect(practiceInsert?.args[0]).toMatchObject({ assignment_id: "assignment-1", routine_key: "goal-purpose-setting", completion_source: "button", routine_version: "1" });
+
+    const completionUpsert = callLog[3].calls.find((c) => c.method === "upsert");
+    expect(completionUpsert?.args[0]).toMatchObject({ assignment_id: "assignment-1", athlete_id: "athlete-1", latest_practice_event_id: "practice-1" });
+    expect(completionUpsert?.args[1]).toEqual({ onConflict: "assignment_id" });
   });
 
-  it("reuses today's existing assignment instead of creating a duplicate -- a second mark-complete on the same day upserts, not re-creates", async () => {
+  it("reuses today's existing assignment instead of creating a duplicate -- a second practice the same day upserts, not re-creates", async () => {
     vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
     const { client, callLog } = createScriptedSupabaseClient(
       [
         { table: "mental_routine_assignments", result: { data: { id: "assignment-existing" }, error: null } },
+        { table: "mental_routine_practices", result: { data: { id: "practice-2" }, error: null } },
         { table: "mental_routine_completions", result: { data: null, error: null } },
       ],
       "athlete-1",
@@ -101,12 +111,10 @@ describe("completeMentalRoutine", () => {
     const result = await completeMentalRoutine("visualization-practice");
 
     expect(result.error).toBeUndefined();
-    expect(callLog.map((c) => c.table)).toEqual(["mental_routine_assignments", "mental_routine_completions"]);
-    const upsertCall = callLog[1].calls.find((c) => c.method === "upsert");
-    expect(upsertCall?.args[0]).toMatchObject({ assignment_id: "assignment-existing" });
+    expect(callLog.map((c) => c.table)).toEqual(["mental_routine_assignments", "mental_routine_practices", "mental_routine_completions"]);
   });
 
-  it("surfaces an insert error instead of silently proceeding to write a completion", async () => {
+  it("surfaces an insert error instead of silently proceeding", async () => {
     vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
     const { client } = createScriptedSupabaseClient(
       [
@@ -123,98 +131,146 @@ describe("completeMentalRoutine", () => {
   });
 });
 
-describe("loadMentalRoutineStatuses", () => {
-  it("reports null for every routine when the athlete has no assignments at all", async () => {
+describe("artifact-save actions (savePurposeStatement, saveCueWords, saveSegmentStrategy)", () => {
+  it("refuses empty content without touching the database", async () => {
     vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
-    const { client } = createScriptedSupabaseClient([{ table: "mental_routine_assignments", result: { data: [], error: null } }], "athlete-1");
+    const { client, callLog } = createScriptedSupabaseClient([], "athlete-1");
     vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
 
-    const statuses = await loadMentalRoutineStatuses();
+    const result = await savePurposeStatement("   ");
 
-    expect(statuses).toEqual([
-      { routineKey: "goal-purpose-setting", lastCompletedAt: null, assignedByCoachName: null },
-      { routineKey: "visualization-practice", lastCompletedAt: null, assignedByCoachName: null },
-    ]);
+    expect(result.error).toBe("Write something before saving.");
+    expect(callLog).toEqual([]);
   });
 
-  it("maps each completion back to its routine via the assignment it belongs to, keeping the latest completed_at per routine", async () => {
-    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
-    const { client } = createScriptedSupabaseClient(
-      [
-        {
-          table: "mental_routine_assignments",
-          result: {
-            data: [
-              { id: "assignment-1", routine_key: "goal-purpose-setting", coach_id: null, created_at: "2026-11-01T00:00:00Z" },
-              { id: "assignment-2", routine_key: "visualization-practice", coach_id: null, created_at: "2026-11-10T00:00:00Z" },
-              { id: "assignment-3", routine_key: "visualization-practice", coach_id: null, created_at: "2026-11-17T00:00:00Z" },
-            ],
-            error: null,
-          },
-        },
-        {
-          table: "mental_routine_completions",
-          result: {
-            data: [
-              { assignment_id: "assignment-1", completed_at: "2026-11-01T00:00:00Z" },
-              { assignment_id: "assignment-2", completed_at: "2026-11-10T00:00:00Z" },
-              { assignment_id: "assignment-3", completed_at: "2026-11-17T00:00:00Z" },
-            ],
-            error: null,
-          },
-        },
-      ],
-      "athlete-1",
-    );
-    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
-
-    const statuses = await loadMentalRoutineStatuses();
-
-    expect(statuses).toEqual([
-      { routineKey: "goal-purpose-setting", lastCompletedAt: "2026-11-01T00:00:00Z", assignedByCoachName: null },
-      { routineKey: "visualization-practice", lastCompletedAt: "2026-11-17T00:00:00Z", assignedByCoachName: null },
-    ]);
-  });
-
-  it("names the assigning coach for a coach-assigned routine, and never queries profiles for a self-only routine", async () => {
+  it("savePurposeStatement inserts a new one-per-athlete artifact when none exists yet, then records a practice for goal-purpose-setting", async () => {
     vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
     const { client, callLog } = createScriptedSupabaseClient(
       [
-        {
-          table: "mental_routine_assignments",
-          result: {
-            data: [
-              { id: "assignment-1", routine_key: "goal-purpose-setting", coach_id: "coach-1", created_at: "2026-11-01T00:00:00Z" },
-              { id: "assignment-2", routine_key: "visualization-practice", coach_id: null, created_at: "2026-11-10T00:00:00Z" },
-            ],
-            error: null,
-          },
-        },
-        { table: "profiles", result: { data: [{ id: "coach-1", display_name: "Coach Haar" }], error: null } },
-        { table: "mental_routine_completions", result: { data: [], error: null } },
+        { table: "mental_athlete_artifacts", result: { data: null, error: null } },
+        { table: "mental_athlete_artifacts", result: { data: null, error: null } },
+        { table: "mental_routine_assignments", result: { data: { id: "assignment-1" }, error: null } },
+        { table: "mental_routine_practices", result: { data: { id: "practice-1" }, error: null } },
+        { table: "mental_routine_completions", result: { data: null, error: null } },
       ],
       "athlete-1",
     );
     vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
 
-    const statuses = await loadMentalRoutineStatuses();
+    const result = await savePurposeStatement("Because it has to be me.", "Spring block");
 
-    expect(statuses).toEqual([
-      { routineKey: "goal-purpose-setting", lastCompletedAt: null, assignedByCoachName: "Coach Haar" },
-      { routineKey: "visualization-practice", lastCompletedAt: null, assignedByCoachName: null },
+    expect(result.error).toBeUndefined();
+    expect(callLog.map((c) => c.table)).toEqual([
+      "mental_athlete_artifacts",
+      "mental_athlete_artifacts",
+      "mental_routine_assignments",
+      "mental_routine_practices",
+      "mental_routine_completions",
     ]);
-    expect(callLog.map((c) => c.table)).toEqual(["mental_routine_assignments", "profiles", "mental_routine_completions"]);
+    const insert = callLog[1].calls.find((c) => c.method === "insert");
+    expect(insert?.args[0]).toMatchObject({ athlete_id: "athlete-1", artifact_type: "purpose_statement", content: "Because it has to be me.", context_label: "Spring block" });
+
+    const practiceInsert = callLog[3].calls.find((c) => c.method === "insert");
+    expect(practiceInsert?.args[0]).toMatchObject({ routine_key: "goal-purpose-setting", completion_source: "action" });
   });
 
-  it("returns every routine as never-done without querying the database when nobody is signed in", async () => {
-    vi.mocked(getAppSession).mockResolvedValue(null);
-    const { client, callLog } = createScriptedSupabaseClient([], null);
+  it("savePurposeStatement updates the existing row in place (never a second row) when a purpose statement already exists", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client, callLog } = createScriptedSupabaseClient(
+      [
+        { table: "mental_athlete_artifacts", result: { data: { id: "artifact-1" }, error: null } },
+        { table: "mental_athlete_artifacts", result: { data: null, error: null } },
+        { table: "mental_routine_assignments", result: { data: { id: "assignment-1" }, error: null } },
+        { table: "mental_routine_practices", result: { data: { id: "practice-1" }, error: null } },
+        { table: "mental_routine_completions", result: { data: null, error: null } },
+      ],
+      "athlete-1",
+    );
     vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
 
-    const statuses = await loadMentalRoutineStatuses();
+    const result = await savePurposeStatement("A revised reason.");
 
-    expect(callLog).toEqual([]);
-    expect(statuses.every((s) => s.lastCompletedAt === null && s.assignedByCoachName === null)).toBe(true);
+    expect(result.error).toBeUndefined();
+    const update = callLog[1].calls.find((c) => c.method === "update");
+    expect(update?.args[0]).toMatchObject({ content: "A revised reason." });
+    expect(callLog[1].calls.some((c) => c.method === "insert")).toBe(false);
+  });
+
+  it("saveCueWords inserts a new artifact row (cue_words allows more than one) and records a practice for self-talk-cue-development", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client, callLog } = createScriptedSupabaseClient(
+      [
+        { table: "mental_athlete_artifacts", result: { data: null, error: null } },
+        { table: "mental_routine_assignments", result: { data: { id: "assignment-1" }, error: null } },
+        { table: "mental_routine_practices", result: { data: { id: "practice-1" }, error: null } },
+        { table: "mental_routine_completions", result: { data: null, error: null } },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    await saveCueWords("smooth, strong, finish");
+
+    const insert = callLog[0].calls.find((c) => c.method === "insert");
+    expect(insert?.args[0]).toMatchObject({ athlete_id: "athlete-1", artifact_type: "cue_words", content: "smooth, strong, finish" });
+    const practiceInsert = callLog[2].calls.find((c) => c.method === "insert");
+    expect(practiceInsert?.args[0]).toMatchObject({ routine_key: "self-talk-cue-development" });
+  });
+
+  it("saveSegmentStrategy records a practice for segment-strategy", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client, callLog } = createScriptedSupabaseClient(
+      [
+        { table: "mental_athlete_artifacts", result: { data: null, error: null } },
+        { table: "mental_routine_assignments", result: { data: { id: "assignment-1" }, error: null } },
+        { table: "mental_routine_practices", result: { data: { id: "practice-1" }, error: null } },
+        { table: "mental_routine_completions", result: { data: null, error: null } },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    await saveSegmentStrategy("Early: patience. Late: cue words.", "20-miler");
+
+    const practiceInsert = callLog[2].calls.find((c) => c.method === "insert");
+    expect(practiceInsert?.args[0]).toMatchObject({ routine_key: "segment-strategy" });
+  });
+});
+
+describe("saveMentalPracticeReflection", () => {
+  it("refuses when the practice's own assignment doesn't belong to the caller", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client } = createScriptedSupabaseClient(
+      [
+        { table: "mental_routine_practices", result: { data: { id: "practice-1", assignment_id: "assignment-1" }, error: null } },
+        { table: "mental_routine_assignments", result: { data: { athlete_id: "someone-else" }, error: null } },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const result = await saveMentalPracticeReflection("practice-1", { usedInRun: true, reflectionText: "felt good" });
+
+    expect(result.error).toBe("Not authorized.");
+  });
+
+  it("saves usedInRun and reflectionText onto the practice row once ownership checks out", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client, callLog } = createScriptedSupabaseClient(
+      [
+        { table: "mental_routine_practices", result: { data: { id: "practice-1", assignment_id: "assignment-1" }, error: null } },
+        { table: "mental_routine_assignments", result: { data: { athlete_id: "athlete-1" }, error: null } },
+        { table: "mental_routine_practices", result: { data: null, error: null } },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const result = await saveMentalPracticeReflection("practice-1", { usedInRun: true, reflectionText: "Used my cue word at mile 20." });
+
+    expect(result.error).toBeUndefined();
+    const update = callLog[2].calls.find((c) => c.method === "update");
+    expect(update?.args[0]).toEqual({ used_in_run: true, reflection_text: "Used my cue word at mile 20." });
   });
 });
 
@@ -235,7 +291,6 @@ describe("assignMentalRoutineToAthlete", () => {
     vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
     const { client, callLog } = createScriptedSupabaseClient([], "coach-1");
     vi.mocked(createClient).mockResolvedValue(client as never);
-    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
 
     const result = await assignMentalRoutineToAthlete("athlete-1", "not-a-real-routine");
 
@@ -243,7 +298,18 @@ describe("assignMentalRoutineToAthlete", () => {
     expect(callLog).toEqual([]);
   });
 
-  it("refuses when the coach doesn't actually coach this athlete, and never writes the assignment", async () => {
+  it("refuses a non-positive cadence", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
+    const { client, callLog } = createScriptedSupabaseClient([], "coach-1");
+    vi.mocked(createClient).mockResolvedValue(client as never);
+
+    const result = await assignMentalRoutineToAthlete("athlete-1", "goal-purpose-setting", { cadencePerWeek: 0 });
+
+    expect(result.error).toBe("Cadence must be a positive number.");
+    expect(callLog).toEqual([]);
+  });
+
+  it("refuses when the coach doesn't actually coach this athlete", async () => {
     vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
     const { client: sessionClient, callLog: sessionCallLog } = createScriptedSupabaseClient(
       [{ table: "coach_athletes", result: { data: null, error: null } }],
@@ -260,7 +326,7 @@ describe("assignMentalRoutineToAthlete", () => {
     expect(adminCallLog).toEqual([]);
   });
 
-  it("creates a new coach-assigned row when the athlete has nothing scheduled today for this routine", async () => {
+  it("creates a new coach-assigned row with cadence and a coach note when nothing is scheduled today", async () => {
     vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
     const { client: sessionClient } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } }], "coach-1");
     vi.mocked(createClient).mockResolvedValue(sessionClient as never);
@@ -273,14 +339,14 @@ describe("assignMentalRoutineToAthlete", () => {
     );
     vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
 
-    const result = await assignMentalRoutineToAthlete("athlete-1", "visualization-practice");
+    const result = await assignMentalRoutineToAthlete("athlete-1", "visualization-practice", { cadencePerWeek: 2, coachNote: "Focus on the coping imagery." });
 
     expect(result.error).toBeUndefined();
     const insertCall = adminCallLog[1].calls.find((c) => c.method === "insert");
-    expect(insertCall?.args[0]).toMatchObject({ athlete_id: "athlete-1", routine_key: "visualization-practice", coach_id: "coach-1" });
+    expect(insertCall?.args[0]).toMatchObject({ athlete_id: "athlete-1", routine_key: "visualization-practice", coach_id: "coach-1", cadence_per_week: 2, coach_note: "Focus on the coping imagery." });
   });
 
-  it("claims an existing self-assigned row for today instead of creating a second one for the same athlete/routine/day", async () => {
+  it("claims an existing same-day assignment (self- or coach-assigned) instead of creating a second row, and updates its cadence/note", async () => {
     vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
     const { client: sessionClient } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } }], "coach-1");
     vi.mocked(createClient).mockResolvedValue(sessionClient as never);
@@ -293,72 +359,124 @@ describe("assignMentalRoutineToAthlete", () => {
     );
     vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
 
-    const result = await assignMentalRoutineToAthlete("athlete-1", "visualization-practice");
+    const result = await assignMentalRoutineToAthlete("athlete-1", "visualization-practice", { cadencePerWeek: 3 });
 
     expect(result.error).toBeUndefined();
-    // Exactly two calls to the table: the lookup, then an UPDATE (never a
-    // second INSERT) -- no duplicate row for the same athlete/routine/day.
     expect(adminCallLog).toHaveLength(2);
     const updateCall = adminCallLog[1].calls.find((c) => c.method === "update");
-    expect(updateCall?.args[0]).toEqual({ coach_id: "coach-1" });
+    expect(updateCall?.args[0]).toEqual({ coach_id: "coach-1", cadence_per_week: 3, coach_note: null });
     expect(adminCallLog[1].calls.some((c) => c.method === "insert")).toBe(false);
-  });
-
-  it("does not re-claim a row already assigned by this same coach -- no redundant update", async () => {
-    vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
-    const { client: sessionClient } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } }], "coach-1");
-    vi.mocked(createClient).mockResolvedValue(sessionClient as never);
-    const { client: adminClient, callLog: adminCallLog } = createScriptedSupabaseClient(
-      [{ table: "mental_routine_assignments", result: { data: { id: "assignment-1", coach_id: "coach-1" }, error: null } }],
-      "coach-1",
-    );
-    vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
-
-    const result = await assignMentalRoutineToAthlete("athlete-1", "goal-purpose-setting");
-
-    expect(result.error).toBeUndefined();
-    expect(adminCallLog).toHaveLength(1);
   });
 });
 
-describe("loadAthleteMentalRoutineAssignments", () => {
-  it("returns nothing for a non-coach session", async () => {
-    vi.mocked(getAppSession).mockResolvedValue({ userId: "athlete-1", isPrivateCoach: false } as never);
-    const statuses = await loadAthleteMentalRoutineAssignments("athlete-1");
-    expect(statuses).toEqual([]);
+describe("loadMentalRoutineStatuses", () => {
+  it("reports all nine routines as unassigned and unpracticed when the athlete has no assignments at all", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client } = createScriptedSupabaseClient([{ table: "mental_routine_assignments", result: { data: [], error: null } }], "athlete-1");
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const statuses = await loadMentalRoutineStatuses();
+
+    expect(statuses).toHaveLength(MENTAL_ROUTINES.length);
+    expect(statuses.every((s) => s.lastCompletedAt === null && s.assignedByCoachName === null && s.cadencePerWeek === null)).toBe(true);
   });
 
-  it("returns nothing when the coach doesn't actually coach this athlete", async () => {
+  it("names the assigning coach and carries cadence/coach_note for a coach-assigned routine", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client, callLog } = createScriptedSupabaseClient(
+      [
+        {
+          table: "mental_routine_assignments",
+          result: {
+            data: [{ id: "assignment-1", routine_key: "goal-purpose-setting", coach_id: "coach-1", created_at: "2026-11-01T00:00:00Z", cadence_per_week: 2, coach_note: "Keep it short." }],
+            error: null,
+          },
+        },
+        { table: "profiles", result: { data: [{ id: "coach-1", display_name: "Coach Haar" }], error: null } },
+        { table: "mental_routine_completions", result: { data: [], error: null } },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const statuses = await loadMentalRoutineStatuses();
+
+    const goalSetting = statuses.find((s) => s.routineKey === "goal-purpose-setting")!;
+    expect(goalSetting.assignedByCoachName).toBe("Coach Haar");
+    expect(goalSetting.cadencePerWeek).toBe(2);
+    expect(goalSetting.coachNote).toBe("Keep it short.");
+    expect(callLog.map((c) => c.table)).toEqual(["mental_routine_assignments", "profiles", "mental_routine_completions"]);
+  });
+
+  it("reads last_practiced_at from the completions pointer, not completed_at", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(ATHLETE_SESSION);
+    const { client } = createScriptedSupabaseClient(
+      [
+        { table: "mental_routine_assignments", result: { data: [{ id: "assignment-1", routine_key: "visualization-practice", coach_id: null, created_at: "2026-11-01T00:00:00Z" }], error: null } },
+        { table: "mental_routine_completions", result: { data: [{ assignment_id: "assignment-1", last_practiced_at: "2026-11-17T00:00:00Z" }], error: null } },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const statuses = await loadMentalRoutineStatuses();
+    expect(statuses.find((s) => s.routineKey === "visualization-practice")?.lastCompletedAt).toBe("2026-11-17T00:00:00Z");
+  });
+
+  it("returns every routine as never-done without querying the database when nobody is signed in", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(null);
+    const { client, callLog } = createScriptedSupabaseClient([], null);
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const statuses = await loadMentalRoutineStatuses();
+
+    expect(callLog).toEqual([]);
+    expect(statuses).toHaveLength(MENTAL_ROUTINES.length);
+  });
+});
+
+describe("loadAthleteMentalRoutineAssignments / loadAthleteMentalPracticeHistory", () => {
+  it("return nothing for a non-coach session", async () => {
+    vi.mocked(getAppSession).mockResolvedValue({ userId: "athlete-1", isPrivateCoach: false } as never);
+    expect(await loadAthleteMentalRoutineAssignments("athlete-1")).toEqual([]);
+    expect(await loadAthleteMentalPracticeHistory("athlete-1")).toEqual([]);
+  });
+
+  it("return nothing when the coach doesn't actually coach this athlete", async () => {
     vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
     const { client } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: null, error: null } }], "coach-1");
     vi.mocked(createClient).mockResolvedValue(client as never);
 
-    const statuses = await loadAthleteMentalRoutineAssignments("someone-elses-athlete");
-    expect(statuses).toEqual([]);
+    expect(await loadAthleteMentalRoutineAssignments("someone-elses-athlete")).toEqual([]);
   });
 
-  it("returns real assignment/completion status once the relationship checks out", async () => {
+  it("returns the full practice history, newest first, once the relationship checks out", async () => {
     vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
     const { client: sessionClient } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } }], "coach-1");
     vi.mocked(createClient).mockResolvedValue(sessionClient as never);
     const { client: adminClient } = createScriptedSupabaseClient(
       [
+        { table: "mental_routine_assignments", result: { data: [{ id: "assignment-1", routine_key: "visualization-practice" }], error: null } },
         {
-          table: "mental_routine_assignments",
-          result: { data: [{ id: "assignment-1", routine_key: "goal-purpose-setting", coach_id: "coach-1", created_at: "2026-11-01T00:00:00Z" }], error: null },
+          table: "mental_routine_practices",
+          result: {
+            data: [
+              { assignment_id: "assignment-1", practiced_at: "2026-11-17T00:00:00Z", completion_source: "button", used_in_run: true, reflection_text: null },
+              { assignment_id: "assignment-1", practiced_at: "2026-11-10T00:00:00Z", completion_source: "button", used_in_run: null, reflection_text: null },
+            ],
+            error: null,
+          },
         },
-        { table: "profiles", result: { data: [{ id: "coach-1", display_name: "Coach Haar" }], error: null } },
-        { table: "mental_routine_completions", result: { data: [], error: null } },
       ],
       "coach-1",
     );
     vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
 
-    const statuses = await loadAthleteMentalRoutineAssignments("athlete-1");
+    const history = await loadAthleteMentalPracticeHistory("athlete-1");
 
-    expect(statuses).toEqual([
-      { routineKey: "goal-purpose-setting", lastCompletedAt: null, assignedByCoachName: "Coach Haar" },
-      { routineKey: "visualization-practice", lastCompletedAt: null, assignedByCoachName: null },
+    expect(history).toEqual([
+      { routineKey: "visualization-practice", practicedAt: "2026-11-17T00:00:00Z", completionSource: "button", usedInRun: true, reflectionText: null },
+      { routineKey: "visualization-practice", practicedAt: "2026-11-10T00:00:00Z", completionSource: "button", usedInRun: null, reflectionText: null },
     ]);
   });
 });

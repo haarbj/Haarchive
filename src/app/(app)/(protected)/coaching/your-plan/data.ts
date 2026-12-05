@@ -37,6 +37,7 @@ export type PlanPayoffMentalRoutine = {
   routineKey: string;
   name: string;
   frequency: string;
+  cadencePerWeek: number | null;
   lastCompletedAt: string | null;
 };
 
@@ -348,7 +349,13 @@ export async function loadPlanPayoffData(supabase: Supabase, athleteId: string, 
     .filter((status) => status.assignedByCoachName != null)
     .map((status) => {
       const routine = getMentalRoutine(status.routineKey)!;
-      return { routineKey: routine.key, name: routine.name, frequency: routine.frequency, lastCompletedAt: status.lastCompletedAt };
+      return {
+        routineKey: routine.key,
+        name: routine.name,
+        frequency: routine.frequency,
+        cadencePerWeek: status.cadencePerWeek,
+        lastCompletedAt: status.lastCompletedAt,
+      };
     });
 
   return {

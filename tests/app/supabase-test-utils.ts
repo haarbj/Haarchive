@@ -35,6 +35,7 @@ function createQueryBuilder(result: MockResult, calls: RecordedCall[]) {
     eq: (...args: unknown[]) => record("eq", args),
     in: (...args: unknown[]) => record("in", args),
     is: (...args: unknown[]) => record("is", args),
+    not: (...args: unknown[]) => record("not", args),
     gt: (...args: unknown[]) => record("gt", args),
     gte: (...args: unknown[]) => record("gte", args),
     lte: (...args: unknown[]) => record("lte", args),

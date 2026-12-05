@@ -143,14 +143,21 @@ function RosterTableRow({ row, isSelf }: { row: RosterRow; isSelf: boolean }) {
         <RosterStat label="Next race">{row.nextRace ? formatNextRace(row.nextRace) : "—"}</RosterStat>
       </div>
 
-      {row.mentalTraining ? (
-        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
-          <span className="text-zinc-400 dark:text-zinc-500">Mental training: </span>
-          <span className="font-medium text-zinc-700 dark:text-zinc-200">
-            {row.mentalTraining.completedCount} of {row.mentalTraining.assignedCount} routine
-            {row.mentalTraining.assignedCount === 1 ? "" : "s"} done
-          </span>
-        </p>
+      {row.mentalTraining.length > 0 ? (
+        <div className="mt-1 space-y-0.5 text-xs text-zinc-600 dark:text-zinc-300">
+          {row.mentalTraining.map((progress) => (
+            <p key={progress.routineKey}>
+              <span className="text-zinc-400 dark:text-zinc-500">{progress.routineName}: </span>
+              <span className="font-medium text-zinc-700 dark:text-zinc-200">
+                {progress.cadencePerWeek
+                  ? `${progress.practicedThisWeek} of ${progress.cadencePerWeek} this week`
+                  : progress.practicedThisWeek > 0
+                    ? "practiced this week"
+                    : "not yet this week"}
+              </span>
+            </p>
+          ))}
+        </div>
       ) : null}
 
       <div className="mt-2 flex justify-end gap-2">

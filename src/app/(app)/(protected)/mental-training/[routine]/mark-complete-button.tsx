@@ -3,19 +3,22 @@
 import { useState, useTransition } from "react";
 
 import { completeMentalRoutine } from "../actions";
+import { PracticeReflectionPrompt } from "./practice-reflection-prompt";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 
-// The manual fallback, not the only way to complete a routine --
-// completeMentalRoutine is a plain, reusable action, and a future
-// routine with a trackable action (a saved field, a finished video)
-// should call it from that action's own save/finish handler instead of
-// requiring this click too. Both current routines have no such action
-// yet, so this is the only trigger that exists today.
-export function MarkCompleteButton({ routineKey, alreadyDoneToday }: { routineKey: string; alreadyDoneToday: boolean }) {
+// The manual fallback, not the only way to practice a routine --
+// completeMentalRoutine is a plain, reusable action, and a routine with
+// a trackable action (ArtifactSaveForm, for the three skills with a
+// saveable artifact) calls it from that action's own save handler
+// instead of requiring this click too. This component only renders at
+// all for a routine with hasTrackableAction false (see the detail
+// page), since those have no other way to record a practice.
+export function MarkCompleteButton({ routineKey, alreadyPracticedToday }: { routineKey: string; alreadyPracticedToday: boolean }) {
   const [isPending, startTransition] = useTransition();
-  const [done, setDone] = useState(alreadyDoneToday);
+  const [practiced, setPracticed] = useState(alreadyPracticedToday);
   const [error, setError] = useState<string | null>(null);
+  const [practiceEventId, setPracticeEventId] = useState<string | null>(null);
 
   function handleClick() {
     setError(null);
@@ -25,18 +28,24 @@ export function MarkCompleteButton({ routineKey, alreadyDoneToday }: { routineKe
         setError(result.error);
         return;
       }
-      setDone(true);
+      setPracticed(true);
+      setPracticeEventId(result.practiceEventId ?? null);
     });
   }
 
-  if (done) {
-    return <p className="text-sm font-semibold text-accent-success">Done for today.</p>;
+  if (practiced) {
+    return (
+      <div>
+        <p className="text-sm font-semibold text-accent-success">Practiced today.</p>
+        {practiceEventId ? <PracticeReflectionPrompt practiceEventId={practiceEventId} /> : null}
+      </div>
+    );
   }
 
   return (
     <div>
       <Button onClick={handleClick} disabled={isPending}>
-        {isPending ? "Marking done…" : "Mark complete"}
+        {isPending ? "Saving…" : "Mark practiced"}
       </Button>
       {error ? (
         <div className="mt-2">
