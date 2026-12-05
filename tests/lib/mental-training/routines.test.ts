@@ -75,12 +75,19 @@ describe("MENTAL_ROUTINES", () => {
     }
   });
 
-  it("marks exactly a trackable action for the three artifact-bearing skills, and none for the rest", () => {
+  // Prompt 4 gave Thought Regulation & If-Then Planning a real trackable
+  // action (saving an if-then plan), where it previously had none -- this
+  // assertion is updated deliberately, not loosened, to match that
+  // intentional change.
+  it("marks exactly a trackable action for the four artifact-bearing skills, and none for the rest", () => {
     const withArtifacts = MENTAL_ROUTINES.filter((r) => r.hasTrackableAction);
-    expect(withArtifacts.map((r) => r.key).sort()).toEqual(["goal-purpose-setting", "segment-strategy", "self-talk-cue-development"].sort());
+    expect(withArtifacts.map((r) => r.key).sort()).toEqual(
+      ["goal-purpose-setting", "segment-strategy", "self-talk-cue-development", "thought-regulation-if-then"].sort(),
+    );
     expect(GOAL_PURPOSE_SETTING.artifactType).toBe("purpose_statement");
     expect(SELF_TALK_CUE_DEVELOPMENT.artifactType).toBe("cue_words");
     expect(SEGMENT_STRATEGY.artifactType).toBe("segment_strategy");
+    expect(THOUGHT_REGULATION_IF_THEN.artifactType).toBe("if_then_plan");
     for (const routine of MENTAL_ROUTINES) {
       if (!routine.hasTrackableAction) expect(routine.artifactType).toBeUndefined();
     }

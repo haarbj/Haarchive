@@ -10,9 +10,11 @@ import {
   loadMentalArtifactsForAthlete,
   loadMentalPracticeHistoryForAthlete,
   loadMentalRoutineStatusesForAthlete,
+  loadPurposeSittingsForAthlete,
   type MentalArtifact,
   type MentalPracticeHistoryEntry,
   type MentalRoutineStatus,
+  type PurposeSittingNumber,
 } from "@/lib/mental-training/status";
 
 // Both the Prompt 1 tables and the practice-events tables added in this
@@ -95,7 +97,7 @@ export async function loadAthleteMentalPracticeHistory(athleteId: string): Promi
 /** The signed-in athlete's own saved artifacts (purpose statement, cue words, segment strategy) -- self only, never parameterized by another athleteId. Used to prefill a routine's save form and to let Race Preparation show what's already saved. */
 export async function loadMyMentalArtifacts(): Promise<Record<MentalArtifactType, MentalArtifact | null>> {
   const session = await getAppSession();
-  if (!session) return { purpose_statement: null, cue_words: null, segment_strategy: null };
+  if (!session) return { purpose_statement: null, cue_words: null, segment_strategy: null, purpose_sitting: null, if_then_plan: null };
   return loadMentalArtifactsForAthlete(session.userId);
 }
 
@@ -338,6 +340,67 @@ async function saveArtifactInternal(
 /** Skill 1's trackable action: saving the Statement of Purpose records a practice for goal-purpose-setting. Private by default -- athlete only, see this file's header. */
 export async function savePurposeStatement(content: string, contextLabel: string | null = null): Promise<SaveArtifactState> {
   return saveArtifactInternal("purpose_statement", "goal-purpose-setting", content, contextLabel);
+}
+
+/** Skill 4's trackable action (Prompt 4): saving an if-then plan records a practice for thought-regulation-if-then. Allows more than one row, same as cue_words/segment_strategy -- a plan is written per situation, not overwritten. */
+export async function saveIfThenPlan(content: string, contextLabel: string | null = null): Promise<SaveArtifactState> {
+  return saveArtifactInternal("if_then_plan", "thought-regulation-if-then", content, contextLabel);
+}
+
+/** The signed-in athlete's own three Goal Setting sittings (Priority 2) -- self only. */
+export async function loadMyPurposeSittings(): Promise<Record<PurposeSittingNumber, MentalArtifact | null>> {
+  const session = await getAppSession();
+  if (!session) return { "1": null, "2": null, "3": null };
+  return loadPurposeSittingsForAthlete(session.userId);
+}
+
+export type SaveSittingState = { error?: string; practiceEventId?: string };
+
+/**
+ * One of Goal Setting's three resumable sittings (Priority 2). Each
+ * sitting is its own singleton row -- found by (athlete_id, artifact_type
+ * 'purpose_sitting', context_label = the sitting number), not just
+ * (athlete_id, artifact_type) like savePurposeStatement's own singleton,
+ * since there are three independent slots here, not one. Saving a
+ * sitting records a practice for goal-purpose-setting, the same routine
+ * the final Statement of Purpose itself belongs to -- a sitting is
+ * progress on that one skill, not a separate skill of its own.
+ */
+export async function savePurposeSitting(sittingNumber: PurposeSittingNumber, content: string): Promise<SaveSittingState> {
+  const session = await getAppSession();
+  if (!session) return { error: "Sign in to save this." };
+  const trimmed = content.trim();
+  if (!trimmed) return { error: "Write something before saving." };
+  if (!["1", "2", "3"].includes(sittingNumber)) return { error: "Unknown sitting." };
+
+  const admin = createServiceRoleClient();
+  const { data: existing } = await admin
+    .from("mental_athlete_artifacts")
+    .select("id")
+    .eq("athlete_id", session.userId)
+    .eq("artifact_type", "purpose_sitting")
+    .eq("context_label", sittingNumber)
+    .maybeSingle<{ id: string }>();
+
+  const { error } = existing
+    ? await admin.from("mental_athlete_artifacts").update({ content: trimmed, updated_at: new Date().toISOString() }).eq("id", existing.id)
+    : await admin.from("mental_athlete_artifacts").insert({ athlete_id: session.userId, artifact_type: "purpose_sitting", content: trimmed, context_label: sittingNumber });
+  if (error) return { error: error.message };
+
+  const assignmentResult = await findOrCreateTodayAssignment(admin, session.userId, "goal-purpose-setting");
+  if ("error" in assignmentResult) return { error: assignmentResult.error };
+  const practiceResult = await recordPractice(admin, {
+    athleteId: session.userId,
+    assignmentId: assignmentResult.id,
+    routineKey: "goal-purpose-setting",
+    completionSource: "action",
+  });
+  if (practiceResult.error) return { error: practiceResult.error };
+
+  revalidatePath("/mental-training");
+  revalidatePath("/mental-training/goal-purpose-setting");
+  revalidatePath("/coaching/your-plan");
+  return { practiceEventId: practiceResult.practiceEventId };
 }
 
 /** Skill 3's trackable action: saving cue words records a practice for self-talk-cue-development. */

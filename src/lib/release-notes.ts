@@ -52,6 +52,12 @@ export type ReleaseNote = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    date: "2026-12-05",
+    headline: "Mental Training practices are now guided, step-by-step experiences",
+    detail:
+      "Visualization, Self-Talk & Cue Development, Thought Regulation & If-Then Planning, Attentional Control, and Consistency now open as a short guided practice (an intro, a few steps, a natural finish) instead of a long article to read through. Goal Setting & Motivation can now be worked through in three shorter, independently saveable sittings instead of one long sitting, and Segment Strategy is now a visual early/middle/late timeline you fill in rather than a text-only explanation. The Mental Training home page also now shows a plain \"Your assigned routines\" section whenever a coach has assigned something.",
+  },
+  {
     date: "2026-11-01",
     headline: "Fixed: an athlete's own Program name was missing from their Your Plan page",
     detail:

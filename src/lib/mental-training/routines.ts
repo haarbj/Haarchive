@@ -43,7 +43,7 @@ export type MentalRoutineKey =
   | "responding-to-adversity"
   | "consistency-foundations";
 
-export type MentalArtifactType = "purpose_statement" | "cue_words" | "segment_strategy";
+export type MentalArtifactType = "purpose_statement" | "cue_words" | "segment_strategy" | "purpose_sitting" | "if_then_plan";
 
 // The 4-tier evidence hierarchy (taxonomy v0.2 section 13) -- every
 // substantive claim on a skill page carries one of these, not just a
@@ -74,6 +74,59 @@ export type MentalRoutineExercise = {
   body: string;
   /** Attribution as the source states it, e.g. "Sports Psychology: Poscente's Ant and the Elephant." Empty string when the step has no separate citation beyond the routine's own sources. */
   source: string;
+};
+
+// Prompt 4, Priority 1: the Guided Practice experience -- a small, self-
+// contained activity with a beginning, an activity, and an ending, shown
+// one step at a time, not a section of a long article. Structured
+// content, not hardcoded UI strings, so the same script is reusable for
+// audio later (P1 per the taxonomy). No step here is a quiz question or
+// has a correct answer: inputKind "text" is either a private artifact
+// draft or just the athlete's own working notes for the step.
+export type GuidedPracticeStepInputKind = "none" | "text";
+
+export type GuidedPracticeStep = {
+  title: string;
+  /** The one focused instruction or prompt for this step -- what to do, not background theory (that stays on the overview page, behind progressive disclosure). */
+  body: string;
+  inputKind: GuidedPracticeStepInputKind;
+  inputLabel?: string;
+  inputPlaceholder?: string;
+};
+
+/** Which step is where saving actually records the practice event, via an artifact write -- present only for a routine whose guided practice has a genuine trackable action. Absent means the practice ends with the plain "mark practiced" fallback instead. */
+export type GuidedPracticeSaveStep = {
+  stepIndex: number;
+  artifactType: MentalArtifactType;
+  label: string;
+  placeholder: string;
+  hasContextLabel?: boolean;
+  contextLabelPrompt?: string;
+};
+
+export type GuidedPracticeScript = {
+  /** States the purpose and the time, stated plainly before the first step -- never implied. */
+  intro: string;
+  estimatedMinutes: string;
+  steps: GuidedPracticeStep[];
+  saveStep?: GuidedPracticeSaveStep;
+};
+
+// Priority 3's Segment Strategy scaffold: the three-part timeline that
+// replaces the text-only explanation of segmenting as this skill's
+// primary experience. Early/Middle/Late map directly to the routine's
+// own existing Rehearse content (patience/process cues, present-moment
+// awareness, motivational self-talk) -- this is a visual organizer for
+// that same content, not new advice.
+export type SegmentScaffoldPart = {
+  key: "early" | "middle" | "late";
+  label: string;
+  focus: string;
+  prompt: string;
+};
+
+export type SegmentScaffold = {
+  parts: SegmentScaffoldPart[];
 };
 
 export type MentalRoutineAdvanced = {
@@ -121,6 +174,10 @@ export type MentalRoutine = {
   readDeeperLabel: string;
   /** Advanced depth, where justified (taxonomy v0.2 section 4): Visualization's coping imagery, Segment Strategy's race application, Responding to Adversity's race scenarios, and Race Preparation itself. Absent for the other five routines -- not every skill needs equal depth for completeness. */
   advanced?: MentalRoutineAdvanced;
+  /** The Guided Practice experience, where this routine's primary practice fits the one-step-at-a-time shell cleanly. Absent means this routine keeps its plain Learn/Rehearse/Use/Reflect page instead -- not forced into a shell it doesn't fit (Race Preparation, Responding to Adversity; see the build report for why). */
+  guidedPractice?: GuidedPracticeScript;
+  /** Priority 3's visual scaffold, Segment Strategy only. */
+  segmentScaffold?: SegmentScaffold;
 };
 
 export const GOAL_PURPOSE_SETTING: MentalRoutine = {
@@ -260,6 +317,32 @@ export const VISUALIZATION_PRACTICE: MentalRoutine = {
       },
     ],
   },
+  guidedPractice: {
+    intro: "A short rehearsal for a specific upcoming session, about 5 minutes. No need for a perfectly clear picture: movement, sound, sensation, or just a sequence of what happens all count as real practice.",
+    estimatedMinutes: "5 min",
+    steps: [
+      {
+        title: "Settle in",
+        body: "Find a quiet minute. Close your eyes if that helps. Read your saved Statement of Purpose from Goal Setting once, silently. This is what you're rehearsing toward, not a generic finish line.",
+        inputKind: "none",
+      },
+      {
+        title: "Rehearse the opening",
+        body: "Picture the start of the session: the pace, your breathing, the environment, in first person. Some people see this clearly. Others get more of a sense of movement or rhythm. Either is the exercise working.",
+        inputKind: "none",
+      },
+      {
+        title: "Rehearse a challenge",
+        body: "Now picture one specific moment you expect to be hard: a hill, a tough mile, the pace feeling harder than planned. See yourself handling it the way you've practiced, not a generic push through.",
+        inputKind: "none",
+      },
+      {
+        title: "Finish with intention",
+        body: "Picture finishing the session the way you want to. Feel the emotion of it. Then take three slow breaths and open your eyes.",
+        inputKind: "none",
+      },
+    ],
+  },
 };
 
 export const SELF_TALK_CUE_DEVELOPMENT: MentalRoutine = {
@@ -328,6 +411,37 @@ export const SELF_TALK_CUE_DEVELOPMENT: MentalRoutine = {
   guidanceSource: "Fitzgerald, How Bad Do You Want It?; Mack, Mind Gym.",
   readDeeperHref: "/self-talk",
   readDeeperLabel: "Self-Talk & Mental Technique",
+  guidedPractice: {
+    intro: "A worked example, then your own cue words, about 5 minutes. Motivational and instructional self-talk serve different jobs; neither one means replacing every negative thought with a positive one.",
+    estimatedMinutes: "5 min",
+    steps: [
+      {
+        title: "A worked example",
+        body: "Situation: the pace feels harder than it should, early in a workout. Unhelpful thought: “I'm already struggling, this is going to be bad.” A possible response, instructional: “Relax the shoulders. Finish this repetition.” A possible response, motivational: “This is supposed to feel like work.” Notice these do different jobs: one adjusts something physical, the other reframes the effort.",
+        inputKind: "none",
+      },
+      {
+        title: "Name your own situation",
+        body: "Think of a specific moment from a recent run where your internal monologue worked against you. What was the situation, and what did you actually think?",
+        inputKind: "text",
+        inputLabel: "The situation",
+        inputPlaceholder: "e.g. the last mile of a tempo run, when my legs start to feel heavy",
+      },
+      {
+        title: "Write your cue words",
+        body: "Write two or three short, personal cue words for different moments, instructional or motivational, or one of each. Short, rhythmic, tied to your own breathing or stride works best. These save below so you can reuse them.",
+        inputKind: "text",
+        inputLabel: "Your cue words",
+        inputPlaceholder: "e.g. smooth (early), strong (middle), finish (late)",
+      },
+    ],
+    saveStep: {
+      stepIndex: 2,
+      artifactType: "cue_words",
+      label: "Your cue words",
+      placeholder: "e.g. smooth (early), strong (middle), finish (late)",
+    },
+  },
 };
 
 export const THOUGHT_REGULATION_IF_THEN: MentalRoutine = {
@@ -339,7 +453,8 @@ export const THOUGHT_REGULATION_IF_THEN: MentalRoutine = {
   estimatedMinutes: "10 to 15 min, before a key session",
   version: "1",
   frequency: "Before a key workout or race, and whenever an unhelpful thought pattern keeps recurring.",
-  hasTrackableAction: false,
+  hasTrackableAction: true,
+  artifactType: "if_then_plan",
   learn:
     "A thought like “I can't hold this” is going to show up eventually. This skill isn't about eliminating that thought: the goal is responding to negative thoughts, not eliminating them. One approach is acknowledging a thought without engaging it, rather than arguing with it, since deliberation costs energy you don't have mid-effort. A separate, research-backed approach is the if-then plan, also called an implementation intention: a specific, pre-decided response to a specific situation. Gollwitzer and Sheeran's 2006 meta-analysis of 94 studies and 8,461 participants found a medium-to-large effect on goal achievement (d = 0.65), though a 2024 bias-corrected re-analysis puts the effect closer to d = 0.15, a smaller but still real advantage. This is promising evidence, not a settled fact: treat it as a genuinely useful technique with a real but modest advantage, not a guarantee of success. A tennis field study by Achtziger, Gollwitzer, and Sheeran found if-then plans also shield ongoing effort from disruptive inner states, not just starting an action but staying on track once an unwanted thought appears.",
   rehearse: [
@@ -377,6 +492,41 @@ export const THOUGHT_REGULATION_IF_THEN: MentalRoutine = {
   guidanceSource: "Gollwitzer & Sheeran (2006); Sports Psychology.",
   readDeeperHref: "/sports-psychology",
   readDeeperLabel: "Sports Psychology",
+  guidedPractice: {
+    intro: "A short scenario exercise, about 5 minutes. This is a situation-response exercise, not a test: there is no single correct plan, only a specific one.",
+    estimatedMinutes: "5 min",
+    steps: [
+      {
+        title: "Identify a difficult situation",
+        body: "Think of a specific, predictable moment where your thinking tends to go wrong: a bad patch at a certain point, a competitor surging, the urge to slow down. Name the exact situation, as specifically as you can.",
+        inputKind: "text",
+        inputLabel: "The situation",
+        inputPlaceholder: "e.g. if I feel the urge to slow down at mile 20",
+      },
+      {
+        title: "Decide your response",
+        body: "What will you actually do when that happens? Not a feeling, an action: narrow your focus to a landmark, repeat a cue word, hold your rhythm for a set count before deciding anything.",
+        inputKind: "text",
+        inputLabel: "Then I will",
+        inputPlaceholder: "e.g. narrow my focus to the next lamppost and repeat 'smooth'",
+      },
+      {
+        title: "Write your if-then plan",
+        body: "Put the two together as one plan: “if [situation], then I will [response].” Save it below. Write as many as you want, one at a time, before a key session.",
+        inputKind: "text",
+        inputLabel: "Your if-then plan",
+        inputPlaceholder: "If I feel the urge to slow at mile 20, then I will narrow my focus to the next lamppost and repeat 'smooth.'",
+      },
+    ],
+    saveStep: {
+      stepIndex: 2,
+      artifactType: "if_then_plan",
+      label: "Your if-then plan",
+      placeholder: "If I feel the urge to slow at mile 20, then I will narrow my focus to the next lamppost and repeat 'smooth.'",
+      hasContextLabel: true,
+      contextLabelPrompt: "Which session or race is this for? (optional)",
+    },
+  },
 };
 
 export const ATTENTION_PRESENT_MOMENT: MentalRoutine = {
@@ -440,6 +590,27 @@ export const ATTENTION_PRESENT_MOMENT: MentalRoutine = {
   guidanceSource: "Hutchinson, Endure; Sports Psychology.",
   readDeeperHref: "/sports-psychology",
   readDeeperLabel: "Sports Psychology",
+  guidedPractice: {
+    intro: "A short practice in noticing and redirecting attention, about 3 minutes. This isn't about emptying your mind. A wandering mind is not a failed attempt: noticing it wandered and bringing it back is the whole exercise.",
+    estimatedMinutes: "3 min",
+    steps: [
+      {
+        title: "Body scan",
+        body: "Starting from your feet, move your attention up: feet, calves, quads, hips, shoulders, jaw. Just notice tension, without trying to fix it.",
+        inputKind: "none",
+      },
+      {
+        title: "Breath counting",
+        body: "Count your breaths, one full in-out as one, up to ten, then restart. When your mind wanders, which it will, just return to one without judging it.",
+        inputKind: "none",
+      },
+      {
+        title: "Pick an external target",
+        body: "Now, instead of staying focused inward, pick one external target: a landmark, an object ahead, anything outside your own effort or breathing. Hold your attention there for a few breaths.",
+        inputKind: "none",
+      },
+    ],
+  },
 };
 
 export const SEGMENT_STRATEGY: MentalRoutine = {
@@ -500,6 +671,28 @@ export const SEGMENT_STRATEGY: MentalRoutine = {
         durationLabel: "5 min",
         body: "For each segment, add one line: if this segment goes wrong, what will you check first? Run the Decision Framework in order: am I adding effort on top of the arousal that's already there? Is my focus too broad? Am I inferring failure no one has actually handed me? Naming the check in advance means you're not inventing it mid-race.",
         source: "Performing Under Pressure: Decision Framework.",
+      },
+    ],
+  },
+  segmentScaffold: {
+    parts: [
+      {
+        key: "early",
+        label: "Early",
+        focus: "Patience",
+        prompt: "Settle into the effort. What's your process cue for staying patient here, and what's the first landmark you're watching for?",
+      },
+      {
+        key: "middle",
+        label: "Middle",
+        focus: "Awareness",
+        prompt: "Stay attentive to execution. What will you check on, form, breathing, pace, and what brings your attention back if it drifts?",
+      },
+      {
+        key: "late",
+        label: "Late",
+        focus: "Commitment",
+        prompt: "Return to the intended cue. What's the cue word or mantra you'll lean on here, the one you've already practiced?",
       },
     ],
   },
@@ -691,8 +884,8 @@ export const CONSISTENCY_FOUNDATIONS: MentalRoutine = {
     },
     {
       title: "Gratitude and reframe",
-      durationLabel: "1 min, daily",
-      body: "Name one thing you're grateful for about running today. This is a deliberate reframe from “I have to run” to “I get to run,” not fluff. When a workout goes badly, ask “what did I learn?” not “I'm not fit enough.”",
+      durationLabel: "a brief reflection you can return to regularly",
+      body: "Name one thing you're grateful for about running right now. This is a deliberate reframe from “I have to run” to “I get to run,” not fluff. When a workout goes badly, ask “what did I learn?” not “I'm not fit enough.”",
       source: "Kastor, Let Your Mind Run.",
     },
     {
@@ -719,7 +912,7 @@ export const CONSISTENCY_FOUNDATIONS: MentalRoutine = {
       source: "Daily Practice.",
     },
     {
-      claim: "A daily gratitude practice and reframing a bad outcome as something to learn from, rather than as evidence of inadequacy, is a personal account from one elite athlete's own training philosophy, not a controlled finding.",
+      claim: "A regular gratitude practice and reframing a bad outcome as something to learn from, rather than as evidence of inadequacy, is a personal account from one elite athlete's own training philosophy, not a controlled finding.",
       tier: "coaching_philosophy",
       source: "Kastor, Let Your Mind Run.",
     },
@@ -733,6 +926,33 @@ export const CONSISTENCY_FOUNDATIONS: MentalRoutine = {
   guidanceSource: "Kastor, Let Your Mind Run; Daily Practice.",
   readDeeperHref: "/daily-practice",
   readDeeperLabel: "Consistency & Daily Practice",
+  guidedPractice: {
+    intro: "The 3-minute reflection, for after a missed or disappointing session. No need to finish it today or every day; use it whenever it's useful.",
+    estimatedMinutes: "3 min",
+    steps: [
+      {
+        title: "What interrupted your routine?",
+        body: "Nothing to fix yet, just name it. A missed day is data, not a verdict.",
+        inputKind: "text",
+        inputLabel: "What happened",
+        inputPlaceholder: "e.g. work ran late and I skipped the easy run",
+      },
+      {
+        title: "What's within your control right now?",
+        body: "Not what you wish were true, what's actually within your control today.",
+        inputKind: "text",
+        inputLabel: "Within your control",
+        inputPlaceholder: "e.g. I can still get the next run in tomorrow morning",
+      },
+      {
+        title: "What's one realistic next step?",
+        body: "Not a full restart, one specific, realistic thing.",
+        inputKind: "text",
+        inputLabel: "Next step",
+        inputPlaceholder: "e.g. lay out my shoes tonight",
+      },
+    ],
+  },
 };
 
 // Order matches MENTAL_SKILLS (skills.ts) exactly -- the one canonical

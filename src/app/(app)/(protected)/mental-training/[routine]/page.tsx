@@ -5,9 +5,19 @@ import { notFound, redirect } from "next/navigation";
 import { getAppSession } from "@/lib/auth/session";
 import { EVIDENCE_TIER_LABELS, depthLabel, getMentalRoutine } from "@/lib/mental-training/routines";
 import { getMentalSkill } from "@/lib/mental-training/skills";
-import { loadMentalRoutineStatuses, loadMyMentalArtifacts, savePurposeStatement, saveCueWords, saveSegmentStrategy } from "../actions";
+import { GOAL_SETTING_SITTINGS } from "@/lib/mental-training/goal-setting-sittings";
+import {
+  loadMentalRoutineStatuses,
+  loadMyMentalArtifacts,
+  loadMyPurposeSittings,
+  savePurposeStatement,
+  saveCueWords,
+  saveIfThenPlan,
+} from "../actions";
 import { MarkCompleteButton } from "./mark-complete-button";
-import { ArtifactSaveForm } from "./artifact-save-form";
+import { GuidedPracticeLauncher } from "./guided-practice-launcher";
+import { GoalSettingSittings } from "./goal-setting-sittings";
+import { SegmentScaffoldForm } from "./segment-scaffold-form";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { BackLink } from "@/components/ui/back-link";
@@ -35,17 +45,27 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
   if (!routine) notFound();
 
   const skill = getMentalSkill(routine.skillKey);
-  // Independent reads (status and artifacts are two different tables,
-  // neither depends on the other's result) -- fetched in parallel rather
-  // than as two sequential round trips, since this runs on every single
-  // skill-page navigation.
-  const [statuses, myArtifacts] = await Promise.all([loadMentalRoutineStatuses(), loadMyMentalArtifacts()]);
+  const isGoalSetting = routine.key === "goal-purpose-setting";
+  // Independent reads, fetched in parallel rather than as sequential round
+  // trips. loadMyPurposeSittings is only needed on the one Goal Setting
+  // page (its three sittings live in rows this reader doesn't otherwise
+  // touch), so it's skipped on every other skill page.
+  const [statuses, myArtifacts, purposeSittings] = await Promise.all([
+    loadMentalRoutineStatuses(),
+    loadMyMentalArtifacts(),
+    isGoalSetting ? loadMyPurposeSittings() : Promise.resolve(null),
+  ]);
   const status = statuses.find((s) => s.routineKey === routine.key);
   const lastPracticedAt = status?.lastCompletedAt ?? null;
   const today = new Date().toISOString().slice(0, 10);
   const alreadyPracticedToday = lastPracticedAt != null && lastPracticedAt.slice(0, 10) === today;
 
   const existingArtifact = routine.artifactType ? myArtifacts[routine.artifactType] : null;
+  const isSegmentStrategy = routine.key === "segment-strategy" && routine.segmentScaffold != null;
+  const isGuidedPractice = routine.guidedPractice != null;
+  const usesPracticeShell = isGoalSetting || isSegmentStrategy || isGuidedPractice;
+  const guidedSaveAction =
+    routine.artifactType === "cue_words" ? saveCueWords : routine.artifactType === "if_then_plan" ? saveIfThenPlan : undefined;
 
   return (
     <Container variant="dashboard">
@@ -91,63 +111,100 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
           </div>
         ) : null}
 
-        <section className="mt-8">
-          <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Learn it</h2>
-          <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.learn}</p>
-          {routine.evidenceClaims.length > 0 ? (
-            <div className="mt-3 space-y-2 rounded-control border border-black/10 p-3 dark:border-white/10">
-              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">What the evidence says</p>
-              {routine.evidenceClaims.map((claim, index) => (
-                <div key={index}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={claim.tier === "strong" || claim.tier === "promising" ? "research" : "neutral"}>
-                      {EVIDENCE_TIER_LABELS[claim.tier]}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{claim.claim}</p>
-                  {claim.source ? <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{claim.source}</p> : null}
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </section>
-
-        <section className="mt-6">
-          <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Rehearse it</h2>
-          <div className="mt-3 space-y-4">
-            {routine.rehearse.map((exercise) => (
-              <div key={exercise.title}>
-                <h3 className="font-semibold text-zinc-900 dark:text-white">
-                  {exercise.title}
-                  {exercise.durationLabel ? <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{exercise.durationLabel}</span> : null}
-                </h3>
-                <p className="mt-1 text-zinc-700 dark:text-zinc-300">{exercise.body}</p>
-                {exercise.source ? <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{exercise.source}</p> : null}
-              </div>
-            ))}
+        {usesPracticeShell ? (
+          <div className="mt-6">
+            {isGoalSetting ? (
+              <GoalSettingSittings
+                sittings={GOAL_SETTING_SITTINGS}
+                savedSittings={purposeSittings ?? { "1": null, "2": null, "3": null }}
+                existingStatement={myArtifacts.purpose_statement}
+                savePurposeStatementAction={savePurposeStatement}
+              />
+            ) : isSegmentStrategy && routine.segmentScaffold ? (
+              <SegmentScaffoldForm
+                scaffold={routine.segmentScaffold}
+                initialContent={existingArtifact?.content ?? ""}
+                initialContextLabel={existingArtifact?.contextLabel ?? ""}
+              />
+            ) : routine.guidedPractice ? (
+              <GuidedPracticeLauncher
+                routineKey={routine.key}
+                practiceName={routine.name}
+                script={routine.guidedPractice}
+                initialSaveContent={existingArtifact?.content ?? ""}
+                initialContextLabel={existingArtifact?.contextLabel ?? ""}
+                saveAction={guidedSaveAction}
+              />
+            ) : null}
           </div>
-        </section>
-
-        {routine.normalization ? (
-          <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.normalization}</p>
         ) : null}
 
-        <section className="mt-6">
-          <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Use it</h2>
-          <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.use}</p>
-        </section>
+        <details className="mt-8" open={!usesPracticeShell}>
+          {usesPracticeShell ? (
+            <summary className="cursor-pointer text-sm font-semibold text-zinc-600 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-300 dark:decoration-white/20 dark:hover:decoration-white">
+              Learn, rehearse, use, reflect
+            </summary>
+          ) : null}
+          <div className={usesPracticeShell ? "mt-4" : ""}>
+            <section>
+              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Learn it</h2>
+              <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.learn}</p>
+              {routine.evidenceClaims.length > 0 ? (
+                <div className="mt-3 space-y-2 rounded-control border border-black/10 p-3 dark:border-white/10">
+                  <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">What the evidence says</p>
+                  {routine.evidenceClaims.map((claim, index) => (
+                    <div key={index}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone={claim.tier === "strong" || claim.tier === "promising" ? "research" : "neutral"}>
+                          {EVIDENCE_TIER_LABELS[claim.tier]}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{claim.claim}</p>
+                      {claim.source ? <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{claim.source}</p> : null}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </section>
 
-        <section className="mt-6">
-          <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Reflect</h2>
-          <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.reflectExercise}</p>
-        </section>
+            <section className="mt-6">
+              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Rehearse it</h2>
+              <div className="mt-3 space-y-4">
+                {routine.rehearse.map((exercise) => (
+                  <div key={exercise.title}>
+                    <h3 className="font-semibold text-zinc-900 dark:text-white">
+                      {exercise.title}
+                      {exercise.durationLabel ? <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{exercise.durationLabel}</span> : null}
+                    </h3>
+                    <p className="mt-1 text-zinc-700 dark:text-zinc-300">{exercise.body}</p>
+                    {exercise.source ? <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{exercise.source}</p> : null}
+                  </div>
+                ))}
+              </div>
+            </section>
 
-        {routine.minimumVersion ? <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.minimumVersion}</p> : null}
+            {routine.normalization ? (
+              <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.normalization}</p>
+            ) : null}
 
-        <div className="mt-6 rounded-control border border-black/10 p-4 dark:border-white/10">
-          <p className="text-sm text-zinc-700 italic dark:text-zinc-300">{routine.guidance}</p>
-          <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{routine.guidanceSource}</p>
-        </div>
+            <section className="mt-6">
+              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Use it</h2>
+              <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.use}</p>
+            </section>
+
+            <section className="mt-6">
+              <h2 className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Reflect</h2>
+              <p className="mt-2 text-zinc-700 dark:text-zinc-300">{routine.reflectExercise}</p>
+            </section>
+
+            {routine.minimumVersion ? <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">{routine.minimumVersion}</p> : null}
+
+            <div className="mt-6 rounded-control border border-black/10 p-4 dark:border-white/10">
+              <p className="text-sm text-zinc-700 italic dark:text-zinc-300">{routine.guidance}</p>
+              <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{routine.guidanceSource}</p>
+            </div>
+          </div>
+        </details>
 
         {routine.advanced ? (
           <details className="mt-6">
@@ -183,39 +240,20 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
           ) : null}
         </p>
 
-        <div className="mt-8">
-          {routine.artifactType === "purpose_statement" ? (
-            <ArtifactSaveForm
-              label="Your Statement of Purpose"
-              placeholder="Write, without editing, about why it has to be you chasing this goal."
-              initialContent={existingArtifact?.content ?? ""}
-              hasContextLabel
-              contextLabelPrompt="Which training block or goal race is this for? (optional)"
-              initialContextLabel={existingArtifact?.contextLabel ?? ""}
-              action={savePurposeStatement}
-            />
-          ) : routine.artifactType === "cue_words" ? (
-            <ArtifactSaveForm
-              label="Your cue words"
-              placeholder="e.g. smooth (early), strong (middle), finish (late)"
-              initialContent={existingArtifact?.content ?? ""}
-              hasContextLabel={false}
-              initialContextLabel=""
-              action={saveCueWords}
-            />
-          ) : routine.artifactType === "segment_strategy" ? (
-            <ArtifactSaveForm
-              label="Your segment strategy"
-              placeholder="Write your mental plan for each segment of the session."
-              initialContent={existingArtifact?.content ?? ""}
-              hasContextLabel
-              initialContextLabel={existingArtifact?.contextLabel ?? ""}
-              action={saveSegmentStrategy}
-            />
-          ) : (
+        {/*
+          usesPracticeShell routines (Goal Setting, Segment Strategy, and
+          every routine with a guidedPractice script) already save through
+          the shell rendered above -- this fallback is left only for
+          Race Preparation and Responding to Adversity, the two routines
+          deliberately kept as reference/assembly pages rather than a
+          guided practice (see this prompt's own reasoning: they're used
+          for quick scanning in the moment, not a slow walkthrough).
+        */}
+        {!usesPracticeShell ? (
+          <div className="mt-8">
             <MarkCompleteButton routineKey={routine.key} alreadyPracticedToday={alreadyPracticedToday} />
-          )}
-        </div>
+          </div>
+        ) : null}
       </div>
     </Container>
   );

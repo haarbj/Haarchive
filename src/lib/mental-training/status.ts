@@ -259,10 +259,40 @@ export async function loadMentalArtifactsForAthlete(athleteId: string): Promise<
     purpose_statement: null,
     cue_words: null,
     segment_strategy: null,
+    // purpose_sitting is deliberately never populated through this
+    // generic "latest row of this type" reader -- it has three
+    // independent rows per athlete (one per sitting, distinguished by
+    // context_label), not one. loadPurposeSittingsForAthlete below is
+    // the real reader for it.
+    purpose_sitting: null,
+    if_then_plan: null,
   };
   for (const row of rows ?? []) {
+    if (row.artifact_type === "purpose_sitting") continue;
     if (result[row.artifact_type]) continue; // already have the latest (rows are newest-first)
     result[row.artifact_type] = { artifactType: row.artifact_type, content: row.content, contextLabel: row.context_label, updatedAt: row.updated_at };
+  }
+  return result;
+}
+
+export type PurposeSittingNumber = "1" | "2" | "3";
+
+/** Goal Setting's three resumable sittings (Priority 2) -- each is its own row (artifact_type 'purpose_sitting', context_label '1'/'2'/'3'), read independently so one sitting's save never overwrites another's. Self-only, same rule as every other artifact reader in this file. */
+export async function loadPurposeSittingsForAthlete(athleteId: string): Promise<Record<PurposeSittingNumber, MentalArtifact | null>> {
+  const admin = createServiceRoleClient();
+  const { data: rows } = await admin
+    .from("mental_athlete_artifacts")
+    .select("content, context_label, updated_at")
+    .eq("athlete_id", athleteId)
+    .eq("artifact_type", "purpose_sitting")
+    .order("updated_at", { ascending: false })
+    .returns<{ content: string; context_label: string | null; updated_at: string }[]>();
+
+  const result: Record<PurposeSittingNumber, MentalArtifact | null> = { "1": null, "2": null, "3": null };
+  for (const row of rows ?? []) {
+    const sittingNumber = row.context_label as PurposeSittingNumber | null;
+    if (!sittingNumber || !(sittingNumber in result) || result[sittingNumber]) continue;
+    result[sittingNumber] = { artifactType: "purpose_sitting", content: row.content, contextLabel: row.context_label, updatedAt: row.updated_at };
   }
   return result;
 }

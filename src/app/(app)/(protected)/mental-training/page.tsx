@@ -5,12 +5,32 @@ import { redirect } from "next/navigation";
 import { getAppSession } from "@/lib/auth/session";
 import { MENTAL_SKILLS, WORK_ON_OPTIONS, getMentalSkill } from "@/lib/mental-training/skills";
 import { depthLabel, getMentalRoutine } from "@/lib/mental-training/routines";
+import { MENTAL_SKILL_VISUALS } from "@/lib/mental-training/skill-visuals";
+import { GOAL_SETTING_SITTINGS } from "@/lib/mental-training/goal-setting-sittings";
 import { loadMentalRoutineStatuses } from "./actions";
+import type { MentalRoutineStatus } from "@/lib/mental-training/status";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatDateSafe } from "@/lib/format";
+
+// Priority 3: the starting practice a skill's card names, and that
+// practice's own real duration -- never the whole skill's own
+// estimatedMinutes, since duration belongs to the practice, not the
+// skill. Goal Setting's first sitting and Segment Strategy's scaffold
+// aren't GuidedPracticeScripts, so they're named here rather than read
+// off routine.guidedPractice.
+function startingPractice(routine: ReturnType<typeof getMentalRoutine>): { name: string; minutes: string } | null {
+  if (!routine) return null;
+  if (routine.key === "goal-purpose-setting") {
+    const firstSitting = GOAL_SETTING_SITTINGS[0];
+    return { name: `Sitting 1: ${firstSitting.title}`, minutes: firstSitting.estimatedMinutes };
+  }
+  if (routine.guidedPractice) return { name: routine.name, minutes: routine.guidedPractice.estimatedMinutes };
+  if (routine.segmentScaffold) return { name: routine.name, minutes: routine.estimatedMinutes };
+  return { name: routine.name, minutes: routine.estimatedMinutes };
+}
 
 export const metadata: Metadata = {
   title: "Mental Training",
@@ -36,6 +56,7 @@ export default async function MentalTrainingPage() {
   // rule). True for a genuinely new user; reachable anytime afterward
   // via the "What is Mental Training?" link regardless.
   const hasAnyActivity = statuses.some((s) => s.lastCompletedAt != null || s.assignedByCoachName != null);
+  const assignedStatuses = statuses.filter((s) => s.assignedByCoachName != null);
 
   return (
     <Container variant="dashboard">
@@ -52,6 +73,8 @@ export default async function MentalTrainingPage() {
             button is only the fallback for a routine with none. No
             compliance framing anywhere below: no streaks, no red overdue
             indicators, no percentage scores. */}
+
+        <AssignedRoutinesSection assignedStatuses={assignedStatuses} />
 
         {!hasAnyActivity ? <BeginnerIntroduction /> : null}
 
@@ -111,10 +134,14 @@ export default async function MentalTrainingPage() {
             if (!routine) return null;
             const status = statusByKey.get(routine.key);
             const lastPracticedLabel = formatDateSafe(status?.lastCompletedAt ?? null);
+            const visual = MENTAL_SKILL_VISUALS[skill.key];
+            const practice = startingPractice(routine);
             // Coach-assigned wins the label when both are somehow true;
             // self-selected only ever means "practiced with no coach
-            // assignment behind it" (fix 8) -- an unexplored routine gets
-            // neither badge, since nothing has actually been selected yet.
+            // assignment behind it" (fix 8) -- a never-yet-practiced
+            // routine gets neither badge, since nothing has actually been
+            // selected yet (and no "Not yet explored" status text either
+            // -- this card is a way in, not a tracker).
             const selectionBadge = status?.assignedByCoachName ? (
               <Badge tone="tip">Assigned by {status.assignedByCoachName}</Badge>
             ) : status?.lastCompletedAt ? (
@@ -123,30 +150,42 @@ export default async function MentalTrainingPage() {
             return (
               <section key={skill.key} id={skill.key} className="scroll-mt-20">
                 <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                    style={{ backgroundImage: `linear-gradient(135deg, ${visual.accentFrom}26, ${visual.accentTo}40)` }}
+                  >
+                    <visual.icon aria-hidden="true" strokeWidth={1.5} className="h-4 w-4" style={{ color: visual.accentFrom }} />
+                  </span>
                   <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">{skill.name}</h2>
                   {selectionBadge}
                 </div>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{skill.scope}</p>
-                <details className="mt-1.5">
+                <p className="mt-1 ml-11 text-sm text-zinc-600 dark:text-zinc-300">{routine.situation}</p>
+                <details className="mt-1.5 ml-11">
                   <summary className="cursor-pointer text-xs font-semibold text-zinc-500 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-400 dark:decoration-white/20 dark:hover:decoration-white">
                     Introduction
                   </summary>
                   <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-300">{skill.introduction}</p>
                 </details>
 
-                <Link href={`/mental-training/${routine.key}`} className="mt-3 block">
+                <Link href={`/mental-training/${routine.key}`} className="mt-3 ml-11 block">
                   <Card padding="md" className="transition hover:border-black/20 dark:hover:border-white/20">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm text-zinc-600 dark:text-zinc-300">{routine.situation}</p>
-                        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{routine.outcome}</p>
-                        <p className="mt-1.5 text-xs text-zinc-400 dark:text-zinc-500">
-                          {routine.estimatedMinutes} {"·"} {depthLabel(routine)}
-                        </p>
+                        {practice ? (
+                          <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+                            {practice.name}
+                            <span className="ml-2 text-xs font-normal text-zinc-500 dark:text-zinc-400">{practice.minutes}</span>
+                          </p>
+                        ) : null}
+                        <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{depthLabel(routine)}</p>
                       </div>
-                      <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
-                        {lastPracticedLabel ? `Last practiced ${lastPracticedLabel}` : "Not yet explored"}
-                      </span>
+                      <div className="shrink-0 text-right">
+                        <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">Choose a practice</span>
+                        {lastPracticedLabel ? (
+                          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Last practiced {lastPracticedLabel}</p>
+                        ) : null}
+                      </div>
                     </div>
                   </Card>
                 </Link>
@@ -156,6 +195,44 @@ export default async function MentalTrainingPage() {
         </div>
       </div>
     </Container>
+  );
+}
+
+// Addendum: always renders, scoped to coach-assigned routines only (a
+// self-selected routine stays on its own skill card below, not here --
+// this section is orientation, never a compliance list). Deliberately no
+// "overdue"/"behind" framing: cadence and last-practiced are stated
+// plainly, with no color coding for missed vs. met.
+function AssignedRoutinesSection({ assignedStatuses }: { assignedStatuses: MentalRoutineStatus[] }) {
+  return (
+    <Card padding="md" className="mt-6">
+      <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Your assigned routines</p>
+      {assignedStatuses.length === 0 ? (
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
+          No routines assigned yet. Explore what&rsquo;s here on your own, or ask your coach for a recommendation.
+        </p>
+      ) : (
+        <ul className="mt-2 divide-y divide-black/10 dark:divide-white/10">
+          {assignedStatuses.map((status) => {
+            const routine = getMentalRoutine(status.routineKey);
+            if (!routine) return null;
+            const lastPracticedLabel = formatDateSafe(status.lastCompletedAt);
+            return (
+              <li key={status.routineKey} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <Link href={`/mental-training/${routine.key}`} className="text-sm font-semibold text-zinc-900 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-white dark:decoration-white/30 dark:hover:decoration-white">
+                  {routine.name}
+                </Link>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {status.cadencePerWeek ? `${status.cadencePerWeek}x a week` : "No set cadence"}
+                  {" · "}
+                  {lastPracticedLabel ? `Last practiced ${lastPracticedLabel}` : "Not started yet"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
   );
 }
 

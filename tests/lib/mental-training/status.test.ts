@@ -10,7 +10,7 @@ import { createScriptedSupabaseClient } from "../../app/supabase-test-utils";
 vi.mock("@/lib/db/service-role", () => ({ createServiceRoleClient: vi.fn() }));
 
 import { createServiceRoleClient } from "@/lib/db/service-role";
-import { loadMentalArtifactsForAthlete, loadWeeklyMentalProgressForRoster } from "@/lib/mental-training/status";
+import { loadMentalArtifactsForAthlete, loadPurposeSittingsForAthlete, loadWeeklyMentalProgressForRoster } from "@/lib/mental-training/status";
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -78,7 +78,13 @@ describe("loadMentalArtifactsForAthlete", () => {
     vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
 
     const artifacts = await loadMentalArtifactsForAthlete("athlete-1");
-    expect(artifacts).toEqual({ purpose_statement: null, cue_words: null, segment_strategy: null });
+    expect(artifacts).toEqual({
+      purpose_statement: null,
+      cue_words: null,
+      segment_strategy: null,
+      purpose_sitting: null,
+      if_then_plan: null,
+    });
   });
 
   it("keeps only the most recent row per artifact type -- cue_words/segment_strategy allow more than one row", async () => {
@@ -104,5 +110,40 @@ describe("loadMentalArtifactsForAthlete", () => {
     expect(artifacts.cue_words?.content).toBe("newest");
     expect(artifacts.purpose_statement).toEqual({ artifactType: "purpose_statement", content: "my why", contextLabel: "Spring block", updatedAt: "2026-11-05T00:00:00Z" });
     expect(artifacts.segment_strategy).toBeNull();
+  });
+});
+
+describe("loadPurposeSittingsForAthlete", () => {
+  it("returns null for all three sittings when the athlete has saved nothing", async () => {
+    const { client } = createScriptedSupabaseClient([{ table: "mental_athlete_artifacts", result: { data: [], error: null } }], "athlete-1");
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const sittings = await loadPurposeSittingsForAthlete("athlete-1");
+    expect(sittings).toEqual({ "1": null, "2": null, "3": null });
+  });
+
+  it("keeps each sitting independent by context_label, and the most recent row when a sitting has more than one", async () => {
+    const { client } = createScriptedSupabaseClient(
+      [
+        {
+          table: "mental_athlete_artifacts",
+          result: {
+            data: [
+              { content: "sitting 1 revised", context_label: "1", updated_at: "2026-11-17T00:00:00Z" },
+              { content: "sitting 1 original", context_label: "1", updated_at: "2026-11-01T00:00:00Z" },
+              { content: "sitting 2", context_label: "2", updated_at: "2026-11-10T00:00:00Z" },
+            ],
+            error: null,
+          },
+        },
+      ],
+      "athlete-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const sittings = await loadPurposeSittingsForAthlete("athlete-1");
+    expect(sittings["1"]?.content).toBe("sitting 1 revised");
+    expect(sittings["2"]?.content).toBe("sitting 2");
+    expect(sittings["3"]).toBeNull();
   });
 });
