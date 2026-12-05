@@ -10,6 +10,7 @@ import { buildTimelineTileFigures } from "@/app/(app)/(protected)/coaching/athle
 import { TimelineTile } from "@/app/(app)/(protected)/coaching/athletes/[athleteId]/schedule/timeline-view";
 import { RaceResultsSection, type RaceResultRow } from "@/app/(app)/(protected)/settings/race-results-section";
 import { FitnessEstimatesSection } from "@/app/(app)/(protected)/settings/fitness-estimates-section";
+import { formatDateSafe } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { AddGoalRaceForm } from "./add-goal-race-form";
 
@@ -47,6 +48,8 @@ export function PlanPayoffView({
       <GoalRaceHeader data={data} isPreview={isPreview} />
 
       <ProgramSection data={data} />
+
+      <MentalTrainingSection data={data} />
 
       <PaceSection data={data} isPreview={isPreview} existingRaceResults={existingRaceResults} />
 
@@ -142,6 +145,44 @@ function ProgramSection({ data }: { data: PlanPayoffData }) {
             {phase.purpose ? <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{phase.purpose}</p> : null}
           </Link>
         ))}
+      </div>
+    </section>
+  );
+}
+
+// Beside Your Program, deliberately separate: a program is the whole
+// training methodology, routines are standalone repeatable skills. Only
+// ever shows what a coach actually assigned (see PlanPayoffMentalRoutine's
+// own comment) -- a self-chosen completion on /mental-training lives
+// there, not here. No streak, no checklist -- the same "last done" signal
+// the tab's own index page shows, just filtered to the routines the coach
+// set up. Renders nothing at all when nothing's assigned, same as how
+// ProgramSection only renders its "no phases" message rather than an
+// empty card -- but here there's nothing worth saying either way, so the
+// section itself is simply absent.
+function MentalTrainingSection({ data }: { data: PlanPayoffData }) {
+  if (data.mentalRoutines.length === 0) return null;
+
+  return (
+    <section>
+      <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Your mental training</p>
+      <div className="mt-3 space-y-2">
+        {data.mentalRoutines.map((routine) => {
+          const lastCompletedLabel = formatDateSafe(routine.lastCompletedAt);
+          return (
+            <Link
+              key={routine.routineKey}
+              href={`/mental-training/${routine.routineKey}`}
+              className="block rounded-control border border-black/10 p-3 transition hover:border-black/20 dark:border-white/10 dark:hover:border-white/20"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-white">{routine.name}</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">{lastCompletedLabel ? `Last done ${lastCompletedLabel}` : "Not done yet"}</p>
+              </div>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{routine.frequency}</p>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

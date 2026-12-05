@@ -6,6 +6,12 @@ import { completeMentalRoutine } from "../actions";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 
+// The manual fallback, not the only way to complete a routine --
+// completeMentalRoutine is a plain, reusable action, and a future
+// routine with a trackable action (a saved field, a finished video)
+// should call it from that action's own save/finish handler instead of
+// requiring this click too. Both current routines have no such action
+// yet, so this is the only trigger that exists today.
 export function MarkCompleteButton({ routineKey, alreadyDoneToday }: { routineKey: string; alreadyDoneToday: boolean }) {
   const [isPending, startTransition] = useTransition();
   const [done, setDone] = useState(alreadyDoneToday);

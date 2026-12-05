@@ -441,3 +441,74 @@ re-derive them:
 - **Premortem (Routines 2 and 5):** write "what we're calling a
   premortem" every time it appears -- it's this draft's own label, not
   the live Haarchive page's term for the technique.
+
+---
+
+## Build Prompt 2 (2026-12-05) -- coach assignment + athlete display
+
+Built, no new migration needed (reused Prompt 1's two tables):
+
+- **Coach assignment** -- a "Mental Training" section on the athlete
+  detail page (`coaching/athletes/[athleteId]/page.tsx`), beside Active
+  Goals, with an `AssignMentalRoutineControl` mirroring
+  `AssignToAthleteButton`'s own picker+Go/Cancel shape, just calling the
+  new `assignMentalRoutineToAthlete` Server Action directly (no further
+  configuration step a routine needs, unlike a program). Authorized the
+  same way every other athlete-targeted coach write is: `isPrivateCoach`
+  plus a real, active `coach_athletes` row, checked independently of the
+  page's own check.
+- **One assignment row per athlete/routine/day, never two** --
+  `findOrCreateTodayAssignment` (shared by the coach-assign and athlete-
+  self-complete paths) looks up today's row first; if a self-assigned row
+  already exists when a coach assigns the same routine the same day, it
+  claims it (`coach_id` updated in place) instead of inserting a second
+  row.
+- **Athlete display** -- `/coaching/your-plan` gets a "Your mental
+  training" card beside Your Program, listing only coach-assigned
+  routines (a self-chosen completion on `/mental-training` doesn't
+  surface there) with cadence and a deep link into the routine.
+- **`/mental-training` badge** -- "Assigned by {coach display name}"
+  next to a routine's existing status, on both the index and detail
+  pages, resolved from the most recently created coach-assigned row for
+  that routine.
+- **Coach visibility** -- the athlete detail page shows each routine's
+  assignment/completion state; the roster table gets a compact "Mental
+  training: X of Y routines done" line per athlete, batch-fetched the
+  same `.in(athlete_id, ids)` way every other roster figure is (never one
+  query per athlete).
+- **Completion model amendment (mid-build, from Brody):** completion
+  should come from a routine's own trackable action wherever it has one
+  (a saved field, a finished video -- Prompt 3's job to add), not only
+  from a manual click. `completeMentalRoutine` was already a plain,
+  reusable Server Action with no button-specific logic, so no plumbing
+  change was needed, only documentation making the contract explicit:
+  `MarkCompleteButton` is the fallback for a routine with no trackable
+  action, which is true of both Routine 0 and 1 today, and a future
+  action's own save/finish handler should call the exact same function,
+  never a second write path. The `/mental-training` intro copy was
+  rewritten off "mark it done when you have" to describe this general
+  model rather than assume the button is always how a routine gets
+  marked done.
+
+New data layer: `src/lib/mental-training/status.ts` holds the one
+athlete-scoped reader (`loadMentalRoutineStatusesForAthlete`), used by
+the athlete's own `/mental-training` pages, the coach's athlete-detail
+read, and Your Plan's payoff data -- all three go through the same
+query rather than three forks of it. It does its own authorization for
+nobody; every caller (the Server Actions, or `your-plan/data.ts`
+directly) is responsible for checking access before calling it, since the
+table itself is deny-all RLS and this reads via service-role. Imported
+dynamically inside `your-plan/data.ts`'s `loadPlanPayoffData` rather than
+as a top-level import, specifically because that file's own pure helpers
+(`buildPhaseStrip`, `buildPaceRowsFromWorkouts`) are unit-tested directly,
+and a top-level import of anything that pulls in `server-only` breaks
+that under Vitest (no `react-server` export condition there).
+
+Verified against staging (`yaicnjupruusqctwyxqp`) through the real app on
+the dev server, signed in as the existing `brodyhaar+coachb` /
+`brodyhaar+athleteb` staging test accounts (none created for this task):
+assigned Visualization Practice from the athlete detail page, confirmed
+the roster's "0 of 1" line, confirmed the "Assigned by brodyhaar+coachb"
+badge and the Your Plan card on the athlete's own session, completed it
+from `/mental-training`, and confirmed the roster line became "1 of 1."
+All test rows deleted afterward, confirmed zero remaining.

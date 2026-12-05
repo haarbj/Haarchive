@@ -23,6 +23,11 @@ import { ViewAsButton } from "@/components/private-coaching/view-as-button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Badge } from "@/components/ui/badge";
+import { formatDateSafe } from "@/lib/format";
+import { MENTAL_ROUTINES } from "@/lib/mental-training/routines";
+import { loadAthleteMentalRoutineAssignments } from "@/app/(app)/(protected)/mental-training/actions";
+import { AssignMentalRoutineControl } from "./assign-mental-routine-control";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -175,6 +180,14 @@ export default async function CoachingAthleteDetailPage({
   // the window is computed in the coach's own timezone (todayForViewer),
   // per the task's own instruction, not any stored athlete timezone.
   const patternSeries = coachAthleteRow ? await loadPatternViewData(supabase, athleteId, await todayForViewer()) : null;
+
+  // Mental Training's own tables are deny-all RLS, so this goes through
+  // the mental-training actions file's own coach-authorized reader
+  // rather than a direct query here -- loadAthleteMentalRoutineAssignments
+  // re-checks the coach_athletes relationship itself (see its own
+  // comment), so this guard is just to skip the call when we already
+  // know there's no relationship.
+  const mentalRoutineStatuses = coachAthleteRow ? await loadAthleteMentalRoutineAssignments(athleteId) : [];
 
   if (!profile) notFound();
 
@@ -374,6 +387,42 @@ export default async function CoachingAthleteDetailPage({
             <EmptyState>No active goals set.</EmptyState>
           </div>
         )}
+      </div>
+
+      {/* Routine assignment itself lives here, at routine granularity --
+          deliberately not inside Programs, which are whole training
+          methodologies, not standalone repeatable skills. Mirrors the
+          program-assignment picker's own picker+Go/Cancel shape (see
+          AssignToAthleteButton), just calling the server action directly
+          instead of navigating, since there's no further configuration
+          step a routine needs. */}
+      <div className="mt-8">
+        <p className="text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">Mental Training</p>
+        <div className="mt-3 space-y-2">
+          {MENTAL_ROUTINES.map((routine) => {
+            const status = mentalRoutineStatuses.find((s) => s.routineKey === routine.key);
+            const lastCompletedLabel = formatDateSafe(status?.lastCompletedAt ?? null);
+            return (
+              <Card key={routine.key} padding="md">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium text-zinc-900 dark:text-white">{routine.name}</p>
+                      {status?.assignedByCoachName ? <Badge tone="tip">Assigned</Badge> : null}
+                    </div>
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400">{routine.frequency}</p>
+                  </div>
+                  <p className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
+                    {lastCompletedLabel ? `Last done ${lastCompletedLabel}` : "Not done yet"}
+                  </p>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+        <div className="mt-3">
+          <AssignMentalRoutineControl athleteId={athleteId} />
+        </div>
       </div>
 
       {/* Adjacent to Active Goals in layout, deliberately separate in

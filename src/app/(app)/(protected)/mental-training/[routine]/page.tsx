@@ -9,6 +9,7 @@ import { MarkCompleteButton } from "./mark-complete-button";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
 import { BackLink } from "@/components/ui/back-link";
+import { Badge } from "@/components/ui/badge";
 import { textLinkClass } from "@/components/ui/text-link";
 
 export async function generateMetadata({ params }: { params: Promise<{ routine: string }> }): Promise<Metadata> {
@@ -26,7 +27,8 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
   if (!routine) notFound();
 
   const statuses = await loadMentalRoutineStatuses();
-  const lastCompletedAt = statuses.find((s) => s.routineKey === routine.key)?.lastCompletedAt ?? null;
+  const status = statuses.find((s) => s.routineKey === routine.key);
+  const lastCompletedAt = status?.lastCompletedAt ?? null;
   const today = new Date().toISOString().slice(0, 10);
   const alreadyDoneToday = lastCompletedAt != null && lastCompletedAt.slice(0, 10) === today;
 
@@ -34,7 +36,10 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
     <Container variant="dashboard">
       <div className="py-10">
         <BackLink href="/mental-training">Mental Training</BackLink>
-        <Heading variant="compact">{routine.name}</Heading>
+        <div className="flex items-center gap-2">
+          <Heading variant="compact">{routine.name}</Heading>
+          {status?.assignedByCoachName ? <Badge tone="tip">Assigned by {status.assignedByCoachName}</Badge> : null}
+        </div>
         <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{routine.frequency}</p>
 
         <div className="mt-8 space-y-8">

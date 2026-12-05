@@ -10,6 +10,7 @@ import { evaluateIntakeGaps, type IntakeGapEvaluation } from "@/lib/private-coac
 import { fetchCalendarWorkouts } from "@/app/(app)/(protected)/coaching/athletes/[athleteId]/schedule/calendar-data";
 import type { CalendarWorkout } from "@/app/(app)/(protected)/coaching/athletes/[athleteId]/schedule/calendar-types";
 import type { PaceReferenceKey } from "@/lib/private-coaching/pace-reference";
+import { getMentalRoutine } from "@/lib/mental-training/routines";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -32,11 +33,21 @@ export type PlanPayoffPaceRow = {
   why: string | null;
 };
 
+export type PlanPayoffMentalRoutine = {
+  routineKey: string;
+  name: string;
+  frequency: string;
+  lastCompletedAt: string | null;
+};
+
 export type PlanPayoffData = {
   athleteId: string;
   today: string;
 
   goalRace: AthleteGoalRace | null;
+
+  /** Only routines a coach has actually assigned -- a self-chosen completion on /mental-training doesn't surface here, since Your Plan is specifically "what my coach set up for me," mirroring Your Program. Empty, not null, when nothing's assigned (see MentalTrainingSection's own empty state). */
+  mentalRoutines: PlanPayoffMentalRoutine[];
 
   program: { name: string; totalWeeks: number } | null;
   phaseStrip: PlanPayoffPhaseStripItem[];
@@ -320,10 +331,31 @@ export async function loadPlanPayoffData(supabase: Supabase, athleteId: string, 
   const nextUpcoming = weekWorkouts.filter((w) => w.scheduledDate > today).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))[0] ?? null;
   const firstAction = pickFirstAction({ todayWorkoutId: todayWorkout?.id ?? null, nextUpcomingWorkoutId: nextUpcoming?.id ?? null });
 
+  // mental_routine_assignments/completions are deny-all RLS -- this goes
+  // through the service-role reader regardless of which session called
+  // this function (the real athlete, or a coach previewing read-only),
+  // same as every other mental-training surface. Only coach-assigned
+  // routines surface here; see PlanPayoffMentalRoutine's own comment.
+  // Dynamically imported, not a top-level import: status.ts pulls in
+  // service-role.ts's "server-only" guard, which throws immediately under
+  // Vitest (no react-server export condition there) for ANY module that
+  // imports it at the top level, even one that never calls this function
+  // -- this file's own pure helpers (buildPhaseStrip, buildPaceRowsFromWorkouts)
+  // are unit-tested directly and would otherwise fail to load.
+  const { loadMentalRoutineStatusesForAthlete } = await import("@/lib/mental-training/status");
+  const mentalRoutineStatuses = await loadMentalRoutineStatusesForAthlete(athleteId);
+  const mentalRoutines: PlanPayoffMentalRoutine[] = mentalRoutineStatuses
+    .filter((status) => status.assignedByCoachName != null)
+    .map((status) => {
+      const routine = getMentalRoutine(status.routineKey)!;
+      return { routineKey: routine.key, name: routine.name, frequency: routine.frequency, lastCompletedAt: status.lastCompletedAt };
+    });
+
   return {
     athleteId,
     today,
     goalRace,
+    mentalRoutines,
     program,
     phaseStrip,
     paceRows,

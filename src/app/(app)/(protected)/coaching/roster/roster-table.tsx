@@ -143,6 +143,16 @@ function RosterTableRow({ row, isSelf }: { row: RosterRow; isSelf: boolean }) {
         <RosterStat label="Next race">{row.nextRace ? formatNextRace(row.nextRace) : "—"}</RosterStat>
       </div>
 
+      {row.mentalTraining ? (
+        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
+          <span className="text-zinc-400 dark:text-zinc-500">Mental training: </span>
+          <span className="font-medium text-zinc-700 dark:text-zinc-200">
+            {row.mentalTraining.completedCount} of {row.mentalTraining.assignedCount} routine
+            {row.mentalTraining.assignedCount === 1 ? "" : "s"} done
+          </span>
+        </p>
+      ) : null}
+
       <div className="mt-2 flex justify-end gap-2">
         {/* Never shown for the coach's own self-coach row -- "view as
             yourself" is meaningless, and enterViewAsAthlete itself

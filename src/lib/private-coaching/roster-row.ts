@@ -146,7 +146,12 @@ export type RosterRowInput = {
   lastCheckinWeekStart: string | null;
   nextRace: { raceName: string; goalDate: string } | null;
   attentionBadges: RosterAttentionBadge[];
+  /** Null when this athlete has no coach-assigned mental training routine at all -- same "null means nothing to show" convention as thisWeek. */
+  mentalTraining: RosterMentalTraining | null;
 };
+
+/** assignedCount/completedCount count distinct routines (max 2, Routine 0 and 1), not individual completion events -- no streak, just "assigned" vs "ever done." */
+export type RosterMentalTraining = { assignedCount: number; completedCount: number };
 
 export type RosterRow = {
   athleteId: string;
@@ -159,6 +164,7 @@ export type RosterRow = {
   lastCheckinWeekStart: string | null;
   nextRace: { raceName: string; goalDate: string } | null;
   attentionBadges: RosterAttentionBadge[];
+  mentalTraining: RosterMentalTraining | null;
 };
 
 export function buildRosterRow(input: RosterRowInput): RosterRow {
@@ -183,6 +189,7 @@ export function buildRosterRow(input: RosterRowInput): RosterRow {
     lastCheckinWeekStart: input.lastCheckinWeekStart,
     nextRace: input.nextRace,
     attentionBadges: input.attentionBadges,
+    mentalTraining: input.mentalTraining,
   };
 }
 

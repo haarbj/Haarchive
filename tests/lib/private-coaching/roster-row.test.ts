@@ -221,6 +221,7 @@ function rowInput(overrides: Partial<RosterRowInput> = {}): RosterRowInput {
     lastCheckinWeekStart: null,
     nextRace: null,
     attentionBadges: [],
+    mentalTraining: null,
     ...overrides,
   };
 }
@@ -238,6 +239,14 @@ describe("buildRosterRow", () => {
   it("no scheduled workouts this week at all -- thisWeek stays null, never a fabricated 0/0", () => {
     const row = buildRosterRow(rowInput({ thisWeek: null }));
     expect(row.thisWeek).toBeNull();
+  });
+
+  it("passes mentalTraining through unchanged -- null when nothing's assigned, a count when something is", () => {
+    expect(buildRosterRow(rowInput({ mentalTraining: null })).mentalTraining).toBeNull();
+    expect(buildRosterRow(rowInput({ mentalTraining: { assignedCount: 2, completedCount: 1 } })).mentalTraining).toEqual({
+      assignedCount: 2,
+      completedCount: 1,
+    });
   });
 
   it("an athlete with no program at all shows that state plainly", () => {
@@ -300,6 +309,7 @@ function row(overrides: Partial<RosterRow> = {}): RosterRow {
     lastCheckinWeekStart: null,
     nextRace: null,
     attentionBadges: [],
+    mentalTraining: null,
     ...overrides,
   };
 }
