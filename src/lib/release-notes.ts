@@ -53,6 +53,12 @@ export type ReleaseNote = {
 export const releaseNotes: ReleaseNote[] = [
   {
     date: "2026-12-06",
+    headline: "Fixed: unassigning a Mental Training routine, and the View-as account menu, both silently did nothing",
+    detail:
+      "The \"Unassign\" control on a coach's athlete page looked like it worked but didn't actually remove anything, with no error shown either way; it now gives a clear in-page confirmation step and reliably removes the assignment (an athlete's own recorded practice history is never affected). The account menu now correctly switches to a plain, athlete-shaped menu for the duration of a View-as preview, including for an account that also has Contributor Workspace or Admin access, instead of continuing to show the coach's own full menu underneath the preview.",
+  },
+  {
+    date: "2026-12-06",
     headline: "Fixed: a coach's View-as preview could record a practice on the wrong account",
     detail:
       "Viewing Mental Training as one of your athletes now shows a clear \"Viewing as\" indicator on every page, and every completion action (finishing a guided practice, saving an artifact, marking a routine practiced) is disabled with a short explanatory note for the duration of that preview. The server now refuses these writes outright during a View-as session as well, closing the underlying issue where a completed practice could be recorded on the coach's own record instead of the athlete's. Coaches can also now remove a routine they previously assigned, from either the athlete's page or the assign form; an athlete's own recorded practice history is never affected by removing an assignment.",
