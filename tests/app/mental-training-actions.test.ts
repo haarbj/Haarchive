@@ -13,10 +13,21 @@ vi.mock("@/lib/db/service-role", () => ({ createServiceRoleClient: vi.fn() }));
 vi.mock("@/lib/db/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ getAppSession: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// Prompt 6 (S-V01a): every mutation in actions.ts now checks
+// isViewingAsAthlete before writing anything -- mocked false by default,
+// same as season-goal-actions.test.ts's own precedent for this guard, so
+// existing tests exercise the real write path unless a test explicitly
+// opts into "viewing as" by overriding this mock.
+vi.mock("@/lib/private-coaching/view-as", () => ({
+  isViewingAsAthlete: vi.fn().mockResolvedValue(false),
+  resolveViewAsState: vi.fn().mockResolvedValue(null),
+  VIEW_AS_REFUSAL: "Viewing as an athlete is read-only. Exit view-as to do this.",
+}));
 
 import { createServiceRoleClient } from "@/lib/db/service-role";
 import { createClient } from "@/lib/db/server";
 import { getAppSession } from "@/lib/auth/session";
+import { isViewingAsAthlete } from "@/lib/private-coaching/view-as";
 import {
   assignMentalRoutineToAthlete,
   completeMentalRoutine,
@@ -27,6 +38,7 @@ import {
   saveMentalPracticeReflection,
   savePurposeStatement,
   saveSegmentStrategy,
+  unassignMentalRoutineFromAthlete,
 } from "@/app/(app)/(protected)/mental-training/actions";
 import { MENTAL_ROUTINES } from "@/lib/mental-training/routines";
 
@@ -128,6 +140,22 @@ describe("completeMentalRoutine", () => {
     const result = await completeMentalRoutine("goal-purpose-setting");
 
     expect(result.error).toBe("insert failed");
+  });
+
+  // Prompt 6 (S-V01a): the earlier bug recorded a View-as practice on the
+  // coach's own athlete record instead of the viewed athlete's, because
+  // only the client disabled the button. This asserts the server-side
+  // refusal directly, independent of any UI state.
+  it("refuses unconditionally while viewing as an athlete, touching no table at all", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
+    vi.mocked(isViewingAsAthlete).mockResolvedValueOnce(true);
+    const { client, callLog } = createScriptedSupabaseClient([], "coach-1");
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const result = await completeMentalRoutine("goal-purpose-setting");
+
+    expect(result.error).toBe("Viewing as an athlete is read-only. Exit view-as to do this.");
+    expect(callLog).toEqual([]);
   });
 });
 
@@ -366,6 +394,100 @@ describe("assignMentalRoutineToAthlete", () => {
     const updateCall = adminCallLog[1].calls.find((c) => c.method === "update");
     expect(updateCall?.args[0]).toEqual({ coach_id: "coach-1", cadence_per_week: 3, coach_note: null });
     expect(adminCallLog[1].calls.some((c) => c.method === "insert")).toBe(false);
+  });
+});
+
+describe("unassignMentalRoutineFromAthlete", () => {
+  it("refuses a non-coach session without touching the database", async () => {
+    vi.mocked(getAppSession).mockResolvedValue({ userId: "athlete-1", isPrivateCoach: false } as never);
+    const { client, callLog } = createScriptedSupabaseClient([], "athlete-1");
+    vi.mocked(createClient).mockResolvedValue(client as never);
+
+    const result = await unassignMentalRoutineFromAthlete("athlete-1", "visualization-practice");
+
+    expect(result.error).toBe("Not authorized.");
+    expect(callLog).toEqual([]);
+  });
+
+  it("refuses when the coach doesn't actually coach this athlete", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
+    const { client: sessionClient, callLog: sessionCallLog } = createScriptedSupabaseClient(
+      [{ table: "coach_athletes", result: { data: null, error: null } }],
+      "coach-1",
+    );
+    vi.mocked(createClient).mockResolvedValue(sessionClient as never);
+    const { client: adminClient, callLog: adminCallLog } = createScriptedSupabaseClient([], "coach-1");
+    vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
+
+    const result = await unassignMentalRoutineFromAthlete("someone-elses-athlete", "visualization-practice");
+
+    expect(result.error).toBe("You don't coach this athlete.");
+    expect(sessionCallLog.map((c) => c.table)).toEqual(["coach_athletes"]);
+    expect(adminCallLog).toEqual([]);
+  });
+
+  it("is a no-op when nothing is coach-assigned for this routine", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
+    const { client: sessionClient } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } }], "coach-1");
+    vi.mocked(createClient).mockResolvedValue(sessionClient as never);
+    const { client: adminClient, callLog: adminCallLog } = createScriptedSupabaseClient(
+      [{ table: "mental_routine_assignments", result: { data: [], error: null } }],
+      "coach-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
+
+    const result = await unassignMentalRoutineFromAthlete("athlete-1", "visualization-practice");
+
+    expect(result.error).toBeUndefined();
+    expect(adminCallLog.map((c) => c.table)).toEqual(["mental_routine_assignments"]);
+  });
+
+  // The practice-event-preservation principle, directly: a coach-assigned
+  // row with no practice history yet is deleted outright (nothing
+  // depends on it); a row that already has history is kept and only its
+  // coach fields are cleared, since mental_routine_practices/completions
+  // reference assignments with ON DELETE CASCADE and deleting that row
+  // would silently destroy the athlete's recorded history.
+  it("deletes a never-practiced assignment outright, and soft-unassigns (clears coach fields on) one with practice history, never deleting either row that has one", async () => {
+    vi.mocked(getAppSession).mockResolvedValue(COACH_SESSION);
+    const { client: sessionClient } = createScriptedSupabaseClient([{ table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } }], "coach-1");
+    vi.mocked(createClient).mockResolvedValue(sessionClient as never);
+    const { client: adminClient, callLog: adminCallLog } = createScriptedSupabaseClient(
+      [
+        {
+          table: "mental_routine_assignments",
+          result: {
+            data: [{ id: "assignment-no-history" }, { id: "assignment-with-history" }],
+            error: null,
+          },
+        },
+        { table: "mental_routine_practices", result: { data: [{ assignment_id: "assignment-with-history" }], error: null } },
+        { table: "mental_routine_assignments", result: { data: null, error: null } },
+        { table: "mental_routine_assignments", result: { data: null, error: null } },
+      ],
+      "coach-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(adminClient as never);
+
+    const result = await unassignMentalRoutineFromAthlete("athlete-1", "visualization-practice");
+
+    expect(result.error).toBeUndefined();
+    expect(adminCallLog.map((c) => c.table)).toEqual([
+      "mental_routine_assignments",
+      "mental_routine_practices",
+      "mental_routine_assignments",
+      "mental_routine_assignments",
+    ]);
+
+    const deleteCall = adminCallLog[2].calls.find((c) => c.method === "delete");
+    expect(deleteCall).toBeDefined();
+    const deleteInCall = adminCallLog[2].calls.find((c) => c.method === "in");
+    expect(deleteInCall?.args[1]).toEqual(["assignment-no-history"]);
+
+    const updateCall = adminCallLog[3].calls.find((c) => c.method === "update");
+    expect(updateCall?.args[0]).toEqual({ coach_id: null, cadence_per_week: null, coach_note: null });
+    const updateInCall = adminCallLog[3].calls.find((c) => c.method === "in");
+    expect(updateInCall?.args[1]).toEqual(["assignment-with-history"]);
   });
 });
 

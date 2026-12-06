@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { PracticeReflectionPrompt } from "./practice-reflection-prompt";
+import { useViewAsReadOnly, VIEW_AS_COMPLETION_DISABLED_NOTE } from "../view-as-context";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { fieldClass, labelClass } from "@/lib/form-styles";
@@ -31,6 +32,7 @@ export function ArtifactSaveForm({
   initialContextLabel: string;
   action: (content: string, contextLabel: string | null) => Promise<SaveArtifactState>;
 }) {
+  const viewAsReadOnly = useViewAsReadOnly();
   const [content, setContent] = useState(initialContent);
   const [contextLabel, setContextLabel] = useState(initialContextLabel);
   const [isPending, setIsPending] = useState(false);
@@ -60,9 +62,10 @@ export function ArtifactSaveForm({
         </label>
       ) : null}
       <div className="mt-3">
-        <Button type="button" size="sm" disabled={isPending} onClick={handleSave}>
+        <Button type="button" size="sm" disabled={isPending || viewAsReadOnly} onClick={handleSave}>
           {isPending ? "Saving…" : "Save"}
         </Button>
+        {viewAsReadOnly ? <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{VIEW_AS_COMPLETION_DISABLED_NOTE}</p> : null}
       </div>
       {error ? (
         <div className="mt-2">

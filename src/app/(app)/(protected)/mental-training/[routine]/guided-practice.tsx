@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { completeMentalRoutine } from "../actions";
 import { PracticeReflectionPrompt } from "./practice-reflection-prompt";
+import { useViewAsReadOnly, VIEW_AS_COMPLETION_DISABLED_NOTE } from "../view-as-context";
 import type { GuidedPracticeScript } from "@/lib/mental-training/routines";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
@@ -37,6 +38,7 @@ export function GuidedPractice({
   saveAction?: (content: string, contextLabel: string | null) => Promise<SaveActionResult>;
   onExit: () => void;
 }) {
+  const viewAsReadOnly = useViewAsReadOnly();
   const [mode, setMode] = useState<"intro" | "steps" | "full-text">("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [stepInputs, setStepInputs] = useState<Record<number, string>>(() => {
@@ -190,9 +192,12 @@ export function GuidedPractice({
             </button>
           </>
         ) : (
-          <Button type="button" size="sm" disabled={isPending} onClick={handleFinish}>
-            {isPending ? "Saving…" : isSaveStep ? "Save" : "Finish"}
-          </Button>
+          <div>
+            <Button type="button" size="sm" disabled={isPending || viewAsReadOnly} onClick={handleFinish}>
+              {isPending ? "Saving…" : isSaveStep ? "Save" : "Finish"}
+            </Button>
+            {viewAsReadOnly ? <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{VIEW_AS_COMPLETION_DISABLED_NOTE}</p> : null}
+          </div>
         )}
         <button
           type="button"

@@ -335,17 +335,28 @@ async function AthleteHomeSection({ userId, readOnly = false }: { userId: string
   // checked FIRST so a returning athlete who already saw it costs this
   // page nothing extra -- the training_phases existence check only runs
   // for the (rare, one-time-per-athlete) case where it's still null.
-  const { data: profileRow } = await supabase
-    .from("profiles")
-    .select("plan_payoff_dismissed_at")
-    .eq("id", userId)
-    .maybeSingle<{ plan_payoff_dismissed_at: string | null }>();
-  if (!profileRow?.plan_payoff_dismissed_at) {
-    const { count } = await supabase
-      .from("training_phases")
-      .select("id", { count: "exact", head: true })
-      .eq("athlete_id", userId);
-    if (count && count > 0) redirect("/coaching/your-plan");
+  //
+  // Prompt 6 (S-V01 scoping): never fires in readOnly mode. This redirect
+  // is a one-time nudge for the ATHLETE's own real visit, never something
+  // that should happen to a coach who's only checking in via View-as --
+  // before this guard, a coach viewing-as an athlete who simply hadn't
+  // dismissed the payoff yet got silently bounced from /coaching straight
+  // to /coaching/your-plan with no way back to it except exiting View-as
+  // entirely. The ViewAsBanner already rendered above this section is the
+  // real "return to Coaching" path, so nothing else needs to change here.
+  if (!readOnly) {
+    const { data: profileRow } = await supabase
+      .from("profiles")
+      .select("plan_payoff_dismissed_at")
+      .eq("id", userId)
+      .maybeSingle<{ plan_payoff_dismissed_at: string | null }>();
+    if (!profileRow?.plan_payoff_dismissed_at) {
+      const { count } = await supabase
+        .from("training_phases")
+        .select("id", { count: "exact", head: true })
+        .eq("athlete_id", userId);
+      if (count && count > 0) redirect("/coaching/your-plan");
+    }
   }
 
   const relationship = await getActiveCoachRelationship(supabase, userId);

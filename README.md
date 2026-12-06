@@ -9,12 +9,12 @@ It's also home to ["The Onus to Quit,"](https://brodyhaar.com/articles) an essay
 <!-- RELEASE_STATUS:START -->
 ### Current status
 
-**Latest update ([Dec 5, 2026](https://brodyhaar.com/release-notes)):** Fixed: password-reset requests silently failed to send an email
+**Latest update ([Dec 6, 2026](https://brodyhaar.com/release-notes)):** Fixed: a coach's View-as preview could record a practice on the wrong account
 
 Recent highlights:
+- Fixed: password-reset requests silently failed to send an email (Dec 5, 2026)
 - Race Preparation is now a workspace, and Responding to Adversity a quick-reference toolkit (Dec 5, 2026)
 - Mental Training practices are now guided, step-by-step experiences (Dec 5, 2026)
-- Fixed: an athlete's own Program name was missing from their Your Plan page (Nov 1, 2026)
 
 Full history: [brodyhaar.com/release-notes](https://brodyhaar.com/release-notes)
 

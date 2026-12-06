@@ -28,6 +28,7 @@ import { formatDateSafe } from "@/lib/format";
 import { MENTAL_ROUTINES } from "@/lib/mental-training/routines";
 import { loadAthleteMentalPracticeHistory, loadAthleteMentalRoutineAssignments } from "@/app/(app)/(protected)/mental-training/actions";
 import { AssignMentalRoutineControl } from "./assign-mental-routine-control";
+import { UnassignMentalRoutineControl } from "./unassign-mental-routine-control";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -415,16 +416,21 @@ export default async function CoachingAthleteDetailPage({
                     <p className="text-sm text-zinc-500 dark:text-zinc-400">{routine.frequency}</p>
                     {status?.coachNote ? <p className="mt-1 text-xs text-zinc-500 italic dark:text-zinc-400">{"“"}{status.coachNote}{"”"}</p> : null}
                   </div>
-                  <p className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
-                    {lastPracticedLabel ? `Last practiced ${lastPracticedLabel}` : "Not practiced yet"}
-                  </p>
+                  <div className="shrink-0 text-right">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                      {lastPracticedLabel ? `Last practiced ${lastPracticedLabel}` : "Not practiced yet"}
+                    </p>
+                    {status?.assignedByCoachName ? (
+                      <UnassignMentalRoutineControl athleteId={athleteId} routineKey={routine.key} routineName={routine.name} />
+                    ) : null}
+                  </div>
                 </div>
               </Card>
             );
           })}
         </div>
         <div className="mt-3">
-          <AssignMentalRoutineControl athleteId={athleteId} />
+          <AssignMentalRoutineControl athleteId={athleteId} statuses={mentalRoutineStatuses} />
         </div>
 
         {mentalPracticeHistory.length > 0 ? (

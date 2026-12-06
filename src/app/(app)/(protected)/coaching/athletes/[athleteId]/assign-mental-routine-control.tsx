@@ -3,19 +3,27 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { assignMentalRoutineToAthlete } from "@/app/(app)/(protected)/mental-training/actions";
+import { assignMentalRoutineToAthlete, unassignMentalRoutineFromAthlete } from "@/app/(app)/(protected)/mental-training/actions";
 import { MENTAL_ROUTINES, type MentalRoutineKey } from "@/lib/mental-training/routines";
+import type { MentalRoutineStatus } from "@/lib/mental-training/status";
 import { fieldClass, labelClass } from "@/lib/form-styles";
 import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { FormError } from "@/components/ui/form-error";
 
-// Mirrors AssignToAthleteButton's own closed-button -> picker+Go/Cancel
+// Mirrors AssignToAthleteButton's own closed-button -> picker+Assign/Cancel
 // shape (see the programs/[programId] route), just at routine granularity
 // and calling the server action directly instead of navigating -- a
 // routine has nothing further to configure beyond the MVP assignment
 // fields below (taxonomy v0.2 section 12): cadence (times per week,
 // optional) and a short coach note (optional).
-export function AssignMentalRoutineControl({ athleteId }: { athleteId: string }) {
+//
+// Prompt 6 (S-V01b): the picker itself also lists every routine currently
+// coach-assigned to this athlete, each with its own remove control --
+// a second place to unassign from, alongside the per-routine control on
+// the status card list above it (this component takes `statuses` so it
+// doesn't need its own data fetch for that list).
+export function AssignMentalRoutineControl({ athleteId, statuses }: { athleteId: string; statuses: MentalRoutineStatus[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [routineKey, setRoutineKey] = useState<MentalRoutineKey>(MENTAL_ROUTINES[0].key);
@@ -24,15 +32,53 @@ export function AssignMentalRoutineControl({ athleteId }: { athleteId: string })
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const assignedRoutines = statuses.filter((s) => s.assignedByCoachName != null);
+
+  async function handleUnassign(key: string) {
+    const result = await unassignMentalRoutineFromAthlete(athleteId, key);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    router.refresh();
+  }
+
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        Assign a routine
-      </Button>
+      <div className="space-y-2">
+        {assignedRoutines.length > 0 ? (
+          <ul className="max-w-md space-y-1">
+            {assignedRoutines.map((status) => {
+              const routine = MENTAL_ROUTINES.find((r) => r.key === status.routineKey);
+              return (
+                <li key={status.routineKey} className="flex items-center justify-between gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+                  <span>{routine?.name ?? status.routineKey}</span>
+                  <ConfirmButton
+                    action={() => handleUnassign(status.routineKey)}
+                    confirmMessage={`Unassign ${routine?.name ?? status.routineKey}? Their practice history stays recorded.`}
+                    label="Unassign"
+                    pendingLabel="Removing…"
+                    ariaLabel={`Unassign ${routine?.name ?? status.routineKey}`}
+                    className="text-xs font-semibold text-zinc-500 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-zinc-400 dark:decoration-white/20 dark:hover:decoration-white"
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {error ? (
+          <div>
+            <FormError>{error}</FormError>
+          </div>
+        ) : null}
+        <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
+          Assign a routine
+        </Button>
+      </div>
     );
   }
 
-  async function handleGo() {
+  async function handleAssign() {
     setError(null);
     const cadence = cadenceInput.trim() ? Number(cadenceInput) : null;
     if (cadence != null && (!Number.isFinite(cadence) || cadence <= 0)) {
@@ -82,8 +128,8 @@ export function AssignMentalRoutineControl({ athleteId }: { athleteId: string })
         />
       </label>
       <div className="flex items-center gap-3 pt-1">
-        <Button type="button" size="sm" disabled={isPending} onClick={handleGo}>
-          {isPending ? "Assigning…" : "Go"}
+        <Button type="button" size="sm" disabled={isPending} onClick={handleAssign}>
+          {isPending ? "Assigning…" : "Assign"}
         </Button>
         <button
           type="button"

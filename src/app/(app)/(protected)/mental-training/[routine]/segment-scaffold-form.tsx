@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { saveSegmentStrategy } from "../actions";
 import { PracticeReflectionPrompt } from "./practice-reflection-prompt";
+import { useViewAsReadOnly, VIEW_AS_COMPLETION_DISABLED_NOTE } from "../view-as-context";
 import type { SegmentScaffold } from "@/lib/mental-training/routines";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
@@ -24,6 +25,7 @@ export function SegmentScaffoldForm({
   initialContent: string;
   initialContextLabel: string;
 }) {
+  const viewAsReadOnly = useViewAsReadOnly();
   const [cues, setCues] = useState<Record<string, string>>(() => parseExistingCues(initialContent, scaffold));
   const [contextLabel, setContextLabel] = useState(initialContextLabel);
   const [isPending, setIsPending] = useState(false);
@@ -70,9 +72,10 @@ export function SegmentScaffoldForm({
       </div>
 
       <div className="mt-3">
-        <Button type="button" size="sm" disabled={isPending} onClick={handleSave}>
+        <Button type="button" size="sm" disabled={isPending || viewAsReadOnly} onClick={handleSave}>
           {isPending ? "Saving…" : "Save"}
         </Button>
+        {viewAsReadOnly ? <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{VIEW_AS_COMPLETION_DISABLED_NOTE}</p> : null}
       </div>
       {error ? (
         <div className="mt-2">

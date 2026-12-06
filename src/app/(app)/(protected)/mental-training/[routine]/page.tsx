@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { getAppSession } from "@/lib/auth/session";
+import { createClient } from "@/lib/db/server";
+import { resolveViewAsState } from "@/lib/private-coaching/view-as";
+import { ViewAsBanner } from "@/components/private-coaching/view-as-banner";
 import { EVIDENCE_TIER_LABELS, depthLabel, getMentalRoutine } from "@/lib/mental-training/routines";
 import { getMentalSkill } from "@/lib/mental-training/skills";
 import { GOAL_SETTING_SITTINGS } from "@/lib/mental-training/goal-setting-sittings";
@@ -14,6 +17,7 @@ import {
   saveCueWords,
   saveIfThenPlan,
 } from "../actions";
+import { ViewAsReadOnlyProvider } from "../view-as-context";
 import { MarkCompleteButton } from "./mark-complete-button";
 import { GuidedPracticeLauncher } from "./guided-practice-launcher";
 import { GoalSettingSittings } from "./goal-setting-sittings";
@@ -41,6 +45,19 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
   if (!routine) notFound();
 
   const skill = getMentalSkill(routine.skillKey);
+
+  // Prompt 6 (S-V01a): the same resolution the hub page does, so the
+  // banner and the completion-disabling context are both correct here
+  // too -- this is the page where the original bug actually lived
+  // (Visualization's Step 4 of 4 offering an enabled Finish with no
+  // visible cue this was a coach's View-as preview).
+  const supabase = await createClient();
+  const viewAs = session.isPrivateCoach ? await resolveViewAsState(supabase, session.userId) : null;
+  const viewAsAthleteName = viewAs
+    ? ((await supabase.from("profiles").select("display_name").eq("id", viewAs.athleteId).maybeSingle<{ display_name: string }>()).data
+        ?.display_name ?? "this athlete")
+    : null;
+
   const isGoalSetting = routine.key === "goal-purpose-setting";
   // Independent reads, fetched in parallel rather than as sequential round
   // trips. loadMyPurposeSittings is only needed on the one Goal Setting
@@ -74,9 +91,11 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
   const hasDedicatedExperience = isRacePreparation || isAdversityToolkit;
 
   return (
-    <Container variant="dashboard">
+    <ViewAsReadOnlyProvider active={viewAs != null}>
+      <Container variant="dashboard">
       <div className="py-10">
         <BackLink href="/mental-training">Mental Training</BackLink>
+        {viewAsAthleteName ? <ViewAsBanner athleteName={viewAsAthleteName} /> : null}
         <div className="flex flex-wrap items-center gap-2">
           <Heading variant="compact">{routine.name}</Heading>
           {status?.assignedByCoachName ? (
@@ -256,6 +275,7 @@ export default async function MentalRoutinePage({ params }: { params: Promise<{ 
           </div>
         ) : null}
       </div>
-    </Container>
+      </Container>
+    </ViewAsReadOnlyProvider>
   );
 }

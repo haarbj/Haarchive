@@ -3,11 +3,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getAppSession } from "@/lib/auth/session";
+import { createClient } from "@/lib/db/server";
+import { resolveViewAsState } from "@/lib/private-coaching/view-as";
+import { ViewAsBanner } from "@/components/private-coaching/view-as-banner";
 import { MENTAL_SKILLS, WORK_ON_OPTIONS, getMentalSkill } from "@/lib/mental-training/skills";
 import { depthLabel, getMentalRoutine } from "@/lib/mental-training/routines";
 import { MENTAL_SKILL_VISUALS } from "@/lib/mental-training/skill-visuals";
 import { GOAL_SETTING_SITTINGS } from "@/lib/mental-training/goal-setting-sittings";
 import { loadMentalRoutineStatuses } from "./actions";
+import { ViewAsReadOnlyProvider } from "./view-as-context";
 import type { MentalRoutineStatus } from "@/lib/mental-training/status";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
@@ -47,6 +51,20 @@ export default async function MentalTrainingPage() {
   const session = await getAppSession();
   if (!session) redirect("/login");
 
+  // Prompt 6 (S-V01a): the "Viewing as" indicator must show on every MT
+  // page, not just the ones with a completion action -- a coach who
+  // lands on the hub first should already see it before going any
+  // further in. loadMentalRoutineStatuses already resolves the same
+  // View-as state internally to decide WHOSE statuses to load; this is
+  // a second, cheap resolution purely for the banner/name, matching the
+  // same pattern coaching/your-plan/page.tsx already uses.
+  const supabase = await createClient();
+  const viewAs = session.isPrivateCoach ? await resolveViewAsState(supabase, session.userId) : null;
+  const viewAsAthleteName = viewAs
+    ? ((await supabase.from("profiles").select("display_name").eq("id", viewAs.athleteId).maybeSingle<{ display_name: string }>()).data
+        ?.display_name ?? "this athlete")
+    : null;
+
   const statuses = await loadMentalRoutineStatuses();
   const statusByKey = new Map(statuses.map((s) => [s.routineKey, s]));
 
@@ -59,8 +77,10 @@ export default async function MentalTrainingPage() {
   const assignedStatuses = statuses.filter((s) => s.assignedByCoachName != null);
 
   return (
-    <Container variant="dashboard">
+    <ViewAsReadOnlyProvider active={viewAs != null}>
+      <Container variant="dashboard">
       <div className="py-10">
+        {viewAsAthleteName ? <ViewAsBanner athleteName={viewAsAthleteName} /> : null}
         <Heading variant="compact">Mental Training</Heading>
         <p className="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">
           Develop the psychological skills that help you train, compete, and enjoy running.
@@ -194,7 +214,8 @@ export default async function MentalTrainingPage() {
           })}
         </div>
       </div>
-    </Container>
+      </Container>
+    </ViewAsReadOnlyProvider>
   );
 }
 

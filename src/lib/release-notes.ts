@@ -52,6 +52,12 @@ export type ReleaseNote = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    date: "2026-12-06",
+    headline: "Fixed: a coach's View-as preview could record a practice on the wrong account",
+    detail:
+      "Viewing Mental Training as one of your athletes now shows a clear \"Viewing as\" indicator on every page, and every completion action (finishing a guided practice, saving an artifact, marking a routine practiced) is disabled with a short explanatory note for the duration of that preview. The server now refuses these writes outright during a View-as session as well, closing the underlying issue where a completed practice could be recorded on the coach's own record instead of the athlete's. Coaches can also now remove a routine they previously assigned, from either the athlete's page or the assign form; an athlete's own recorded practice history is never affected by removing an assignment.",
+  },
+  {
     date: "2026-12-05",
     headline: "Fixed: password-reset requests silently failed to send an email",
     detail:

@@ -6,6 +6,7 @@ import { savePurposeSitting } from "../actions";
 import { ArtifactSaveForm } from "./artifact-save-form";
 import type { GoalSettingSitting } from "@/lib/mental-training/goal-setting-sittings";
 import type { MentalArtifact } from "@/lib/mental-training/status";
+import { useViewAsReadOnly, VIEW_AS_COMPLETION_DISABLED_NOTE } from "../view-as-context";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { fieldClass } from "@/lib/form-styles";
@@ -90,6 +91,7 @@ function SittingSection({ sitting, saved, children }: { sitting: GoalSettingSitt
 }
 
 function SittingDraftForm({ sittingNumber, initialContent }: { sittingNumber: "1" | "2"; initialContent: string }) {
+  const viewAsReadOnly = useViewAsReadOnly();
   const [content, setContent] = useState(initialContent);
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,11 +111,12 @@ function SittingDraftForm({ sittingNumber, initialContent }: { sittingNumber: "1
       <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Only you can see this</p>
       <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={4} className={`mt-2 ${fieldClass}`} />
       <div className="mt-2 flex items-center gap-3">
-        <Button type="button" size="sm" disabled={isPending} onClick={handleSave}>
+        <Button type="button" size="sm" disabled={isPending || viewAsReadOnly} onClick={handleSave}>
           {isPending ? "Saving…" : "Save"}
         </Button>
         {saved ? <span className="text-xs text-accent-success">Saved.</span> : null}
       </div>
+      {viewAsReadOnly ? <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{VIEW_AS_COMPLETION_DISABLED_NOTE}</p> : null}
       {error ? (
         <div className="mt-2">
           <FormError>{error}</FormError>

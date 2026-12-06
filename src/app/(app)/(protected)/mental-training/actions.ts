@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getAppSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
 import { createServiceRoleClient } from "@/lib/db/service-role";
+import { isViewingAsAthlete, resolveViewAsState, VIEW_AS_REFUSAL } from "@/lib/private-coaching/view-as";
 import { MENTAL_ROUTINES, type MentalArtifactType, type MentalRoutineKey } from "@/lib/mental-training/routines";
 import {
   loadMentalArtifactsForAthlete,
@@ -26,11 +27,28 @@ import {
 // relationship with the target athlete, the same two-part check
 // assign-program-actions.ts uses for every athlete-targeted write. There
 // is no coach read path for private artifacts anywhere in this file --
-// loadMentalArtifact(s) below are self-only (session.userId), full stop,
-// never parameterized by an arbitrary athleteId.
+// loadMentalArtifact(s) below are self-only, full stop, never
+// parameterized by an arbitrary athleteId from the caller -- with one
+// exception, added in Prompt 6: "self" also means "the athlete a coach
+// currently has an active, server-validated View-as session for," the
+// same effective-athlete substitution coaching/your-plan/page.tsx
+// already does for the Your Plan preview. Without this, View-as's own
+// "read-only preview of the athlete's view" would be false for Mental
+// Training specifically: these three readers would keep showing the
+// COACH's own practice history underneath a "Viewing as" banner, which
+// is worse than showing nothing. resolveEffectiveAthleteId is the one
+// place that substitution happens; every write in this file still goes
+// through isViewingAsAthlete's unconditional refusal regardless.
 
 function isValidRoutineKey(key: string): key is MentalRoutineKey {
   return MENTAL_ROUTINES.some((routine) => routine.key === key);
+}
+
+async function resolveEffectiveAthleteId(session: NonNullable<Awaited<ReturnType<typeof getAppSession>>>): Promise<string> {
+  if (!session.isPrivateCoach) return session.userId;
+  const supabase = await createClient();
+  const viewAs = await resolveViewAsState(supabase, session.userId);
+  return viewAs?.athleteId ?? session.userId;
 }
 
 /**
@@ -51,7 +69,7 @@ export async function loadMentalRoutineStatuses(): Promise<MentalRoutineStatus[]
       coachNote: null,
     }));
   }
-  return loadMentalRoutineStatusesForAthlete(session.userId);
+  return loadMentalRoutineStatusesForAthlete(await resolveEffectiveAthleteId(session));
 }
 
 /**
@@ -94,11 +112,11 @@ export async function loadAthleteMentalPracticeHistory(athleteId: string): Promi
   return loadMentalPracticeHistoryForAthlete(athleteId);
 }
 
-/** The signed-in athlete's own saved artifacts (purpose statement, cue words, segment strategy) -- self only, never parameterized by another athleteId. Used to prefill a routine's save form and to let Race Preparation show what's already saved. */
+/** Self, or the athlete a coach currently has an active View-as session for (see this file's header) -- never an arbitrary caller-supplied athleteId. Used to prefill a routine's save form and to let Race Preparation show what's already saved. */
 export async function loadMyMentalArtifacts(): Promise<Record<MentalArtifactType, MentalArtifact | null>> {
   const session = await getAppSession();
   if (!session) return { purpose_statement: null, cue_words: null, segment_strategy: null, purpose_sitting: null, if_then_plan: null };
-  return loadMentalArtifactsForAthlete(session.userId);
+  return loadMentalArtifactsForAthlete(await resolveEffectiveAthleteId(session));
 }
 
 // Shared by completeMentalRoutine (self) and assignMentalRoutineToAthlete
@@ -215,6 +233,15 @@ export async function completeMentalRoutine(routineKey: string): Promise<Complet
   if (!session) return { error: "Sign in to mark a routine complete." };
   if (!isValidRoutineKey(routineKey)) return { error: "Unknown routine." };
 
+  // Prompt 6 (S-V01a): a coach browsing Mental Training in View-as mode
+  // must never be able to record a practice -- the earlier bug recorded
+  // it on the coach's OWN athlete record instead of the viewed athlete's
+  // because only the client disabled the button. The server refuses
+  // unconditionally here, the same guard every other athlete-mutation
+  // action in this codebase already uses (checkin/actions.ts, etc).
+  const supabase = await createClient();
+  if (await isViewingAsAthlete(supabase, session.userId)) return { error: VIEW_AS_REFUSAL };
+
   const admin = createServiceRoleClient();
   const assignmentResult = await findOrCreateTodayAssignment(admin, session.userId, routineKey);
   if ("error" in assignmentResult) return { error: assignmentResult.error };
@@ -250,6 +277,9 @@ export async function saveMentalPracticeReflection(
 ): Promise<SaveReflectionState> {
   const session = await getAppSession();
   if (!session) return { error: "Sign in to save a reflection." };
+
+  const supabase = await createClient();
+  if (await isViewingAsAthlete(supabase, session.userId)) return { error: VIEW_AS_REFUSAL };
 
   const admin = createServiceRoleClient();
   const { data: practice } = await admin
@@ -289,6 +319,10 @@ async function saveArtifactInternal(
 ): Promise<SaveArtifactState> {
   const session = await getAppSession();
   if (!session) return { error: "Sign in to save this." };
+
+  const supabase = await createClient();
+  if (await isViewingAsAthlete(supabase, session.userId)) return { error: VIEW_AS_REFUSAL };
+
   const trimmed = content.trim();
   if (!trimmed) return { error: "Write something before saving." };
 
@@ -353,11 +387,11 @@ export async function saveIfThenPlan(content: string, contextLabel: string | nul
   return saveArtifactInternal("if_then_plan", "thought-regulation-if-then", content, contextLabel);
 }
 
-/** The signed-in athlete's own three Goal Setting sittings (Priority 2) -- self only. */
+/** The athlete's own three Goal Setting sittings (Priority 2) -- self, or the athlete a coach is currently viewing-as (see this file's header). */
 export async function loadMyPurposeSittings(): Promise<Record<PurposeSittingNumber, MentalArtifact | null>> {
   const session = await getAppSession();
   if (!session) return { "1": null, "2": null, "3": null };
-  return loadPurposeSittingsForAthlete(session.userId);
+  return loadPurposeSittingsForAthlete(await resolveEffectiveAthleteId(session));
 }
 
 export type SaveSittingState = { error?: string; practiceEventId?: string };
@@ -375,6 +409,10 @@ export type SaveSittingState = { error?: string; practiceEventId?: string };
 export async function savePurposeSitting(sittingNumber: PurposeSittingNumber, content: string): Promise<SaveSittingState> {
   const session = await getAppSession();
   if (!session) return { error: "Sign in to save this." };
+
+  const supabase = await createClient();
+  if (await isViewingAsAthlete(supabase, session.userId)) return { error: VIEW_AS_REFUSAL };
+
   const trimmed = content.trim();
   if (!trimmed) return { error: "Write something before saving." };
   if (!["1", "2", "3"].includes(sittingNumber)) return { error: "Unknown sitting." };
@@ -456,6 +494,78 @@ export async function assignMentalRoutineToAthlete(
     coachNote: options.coachNote?.trim() || null,
   });
   if ("error" in result) return { error: result.error };
+
+  revalidatePath(`/coaching/athletes/${athleteId}`);
+  revalidatePath("/coaching/your-plan");
+  revalidatePath("/coaching/roster");
+  return {};
+}
+
+export type UnassignRoutineState = { error?: string };
+
+/**
+ * Prompt 6 (S-V01b). "Remove" never means delete-the-row unconditionally:
+ * mental_routine_practices/mental_routine_completions both reference
+ * mental_routine_assignments with `on delete cascade` (see the Prompt 1/2
+ * migrations), so deleting an assignment row that already has practice
+ * events on it would silently destroy that history, the exact thing the
+ * practice-event-preservation principle forbids. Instead: an assignment
+ * row with zero practices recorded against it is deleted outright (a
+ * real "remove the assignment row," safe because nothing depends on it
+ * yet); a row that already has practice history is kept and only its
+ * coach fields are cleared (coach_id/cadence_per_week/coach_note -> null)
+ * -- this is what actually makes loadMentalRoutineStatusesForAthlete's
+ * "latest coach-assigned row" query stop finding it (it only ever
+ * considers rows with a.coach_id set), while every practice event stays
+ * exactly where it was, still pointing at the same assignment_id.
+ */
+export async function unassignMentalRoutineFromAthlete(athleteId: string, routineKey: string): Promise<UnassignRoutineState> {
+  const session = await getAppSession();
+  if (!session?.isPrivateCoach) return { error: "Not authorized." };
+  if (!isValidRoutineKey(routineKey)) return { error: "Unknown routine." };
+
+  const supabase = await createClient();
+  const { data: relationship } = await supabase
+    .from("coach_athletes")
+    .select("id")
+    .eq("coach_id", session.userId)
+    .eq("athlete_id", athleteId)
+    .eq("status", "active")
+    .maybeSingle<{ id: string }>();
+  if (!relationship) return { error: "You don't coach this athlete." };
+
+  const admin = createServiceRoleClient();
+  const { data: assignments } = await admin
+    .from("mental_routine_assignments")
+    .select("id")
+    .eq("athlete_id", athleteId)
+    .eq("routine_key", routineKey)
+    .not("coach_id", "is", null)
+    .returns<{ id: string }[]>();
+  const assignmentIds = (assignments ?? []).map((a) => a.id);
+  if (assignmentIds.length === 0) return {};
+
+  const { data: practices } = await admin
+    .from("mental_routine_practices")
+    .select("assignment_id")
+    .in("assignment_id", assignmentIds)
+    .returns<{ assignment_id: string }[]>();
+  const idsWithHistory = new Set((practices ?? []).map((p) => p.assignment_id));
+
+  const toDelete = assignmentIds.filter((id) => !idsWithHistory.has(id));
+  const toSoftUnassign = assignmentIds.filter((id) => idsWithHistory.has(id));
+
+  if (toDelete.length > 0) {
+    const { error } = await admin.from("mental_routine_assignments").delete().in("id", toDelete);
+    if (error) return { error: error.message };
+  }
+  if (toSoftUnassign.length > 0) {
+    const { error } = await admin
+      .from("mental_routine_assignments")
+      .update({ coach_id: null, cadence_per_week: null, coach_note: null })
+      .in("id", toSoftUnassign);
+    if (error) return { error: error.message };
+  }
 
   revalidatePath(`/coaching/athletes/${athleteId}`);
   revalidatePath("/coaching/your-plan");
