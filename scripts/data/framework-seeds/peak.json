@@ -5,16 +5,54 @@
   "distance": "marathon",
   "duration_weeks": 18,
   "variants": [
-    {"id": "peak-85", "peak_mileage": 85, "initial_mileage": 60},
-    {"id": "peak-95", "peak_mileage": 95, "initial_mileage": 65}
+    {
+      "id": "peak-85",
+      "peak_mileage": 85,
+      "initial_mileage": 60
+    },
+    {
+      "id": "peak-95",
+      "peak_mileage": 95,
+      "initial_mileage": 65
+    }
   ],
   "typical_goal_times": "2:20–3:00",
   "recommended_for": "Runners chasing a significant PR, targeting podium or prize-money finishes at local and regional races, and marathoners with four or more years of experience who want to keep progressing.",
   "experience": "Four or more years of marathon training; comfortable with high mileage, doubles, and sophisticated workouts.",
   "phases": [
-    {"name": "general", "weeks": [1, 2, 3, 4, 5, 6]},
-    {"name": "supportive", "weeks": [7, 8, 9, 10, 11, 12]},
-    {"name": "specific", "weeks": [13, 14, 15, 16, 17, 18]}
+    {
+      "name": "general",
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "supportive",
+      "weeks": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "name": "specific",
+      "weeks": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    }
   ],
   "structural_features": [
     "Double threshold workouts (weeks 10 and 14, Wednesday; optional, each with a pared-down single-session alternative)",
@@ -29,294 +67,2145 @@
     {
       "week": 1,
       "phase": "general",
-      "goal_mileage": {"peak-85": "60", "peak-95": "65"},
+      "goal_mileage": {
+        "peak-85": "60",
+        "peak-95": "65"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "7 mi Kenyan-style progression run + 1 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 8–9 × 3 min at 90–92% 5k with 45 sec jog / 2 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "8–10 mi easy progressing to moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "7 mi easy + 5 mi progressing from moderate to ~90% 5k pace + 1 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "4–5 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7 mi Kenyan-style progression run + 1 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 8–9 × 3 min at 90–92% 5k with 45 sec jog / 2 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi easy progressing to moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7 mi easy + 5 mi progressing from moderate to ~90% 5k pace + 1 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Training opens with a Kenyan-style progression run: start very easy, stay smooth and relaxed rather than chasing pace, and run by effort instead of the watch. Wednesday's cruise intervals should produce no accumulating leg fatigue from rep to rep — start at 90% 5k pace and edge toward 92% only if it stays controlled. Saturday's longer run puts quality in the second half; prioritize a smooth progression over exact splits."
+      "notes": "Peak starts by widening your range, not by proving fitness. Monday and Saturday both build gradually, so let the early miles feel almost too controlled and save the real work for the closing portion. That patience teaches you to change gears without surging, which matters later when marathon pace has to feel sustainable on tired legs. Wednesday's short repetitions at 90-92% of 5k pace should stay smooth and repeatable, with the brief jogs kept honest rather than turning into standing around. Tuesday, Thursday, and Sunday protect the quality days. If your legs feel flat, slow those runs before you touch a key session. Finish the week feeling like you could have done a little more. That restraint is the point at 60 to 65 miles."
     },
     {
       "week": 2,
       "phase": "general",
-      "goal_mileage": {"peak-85": "65", "peak-95": "70"},
+      "goal_mileage": {
+        "peak-85": "65",
+        "peak-95": "70"
+      },
       "revise_fitness_estimate": true,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 7 mi at 85% 5k / 2 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4 mi very easy (see notes re: doubles)", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 10 × 2 min at 100–102% 5k with 1.5 min jog / 2 mi easy cool-down", "difficulty": "7.5/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "5–7 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "8 mi Kenyan-style progression run + 1 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "14–15 mi easy through rolling hills", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "5–7 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 7 mi at 85% 5k / 2 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi very easy (see notes re: doubles)",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 10 × 2 min at 100–102% 5k with 1.5 min jog / 2 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "5–7 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8 mi Kenyan-style progression run + 1 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "14–15 mi easy through rolling hills",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5–7 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Doubles arrive this week to distribute the mileage load; if your schedule can't accommodate them, drop or move some and lengthen easy runs, but remember long singles are harder to recover from than split doubles. Monday's 85% 5k strong run should feel strong yet fully aerobic — finish able to run another mile or two. Wednesday's 2-minute reps should feel loose and fartlek-like rather than like a track final, and Saturday is pure time on feet: keep it strictly easy. Review the week and fine-tune the fitness estimate if needed."
+      "notes": "This week adds doubles and your first real taste of 5k speed, so organization matters as much as effort. Keep the morning runs genuinely very easy. They are there to add aerobic volume without stealing from Wednesday or Friday, not to sneak in extra moderate running. Monday's sustained work at 85% of 5k pace should feel controlled from the start, because drifting above the target early turns a threshold style session into a race. On Wednesday, run the 100-102% repetitions fast but relaxed, and stop forcing pace if your form breaks down. Saturday's rolling hills are easy effort, so let pace float with the terrain. After the week, revise your fitness estimate. Use how the sessions actually felt, not one good day, and adjust future targets only if the evidence is consistent."
     },
     {
       "week": 3,
       "phase": "general",
-      "goal_mileage": {"peak-85": "70", "peak-95": "76"},
+      "goal_mileage": {
+        "peak-85": "70",
+        "peak-95": "76"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 8 × 1 km at 95% 5k with 2 min jog / 2 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 8 mi at 85% 5k pace / 2 mi easy cool-down", "difficulty": "7.5/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "7–9 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "4 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy to moderate with 40 min of (1 min at ~95% 5k effort, 3 min easy to moderate) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive + 4 strides / 13–14 mi at 80% 5k through rolling hills / 0.5 mi easy cool-down", "difficulty": "8/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "5–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 8 × 1 km at 95% 5k with 2 min jog / 2 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 8 mi at 85% 5k pace / 2 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy to moderate with 40 min of (1 min at ~95% 5k effort, 3 min easy to moderate) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive + 4 strides / 13–14 mi at 80% 5k through rolling hills / 0.5 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Monday's 8 × 1 km is relaxed 8k–10k-effort work: controlled early, finish feeling like another rep or two is possible. Wednesday's strong run adds a mile — finish ready for one more, and if the intensity (not the volume) is what's tiring you, you're running too fast. Mid-run pickups debut inside Friday's easy run: ~10k effort by feel, legs better afterward than before. Saturday brings the first long moderate run — start a touch slow and progress to 80% 5k on the flats."
+      "notes": "Volume climbs to 70 or 76 miles, and the week asks for durability from several directions. Monday's kilometre repetitions at 95% of 5k pace need even pacing. The first few should not be your fastest, because the session only works if you can hold mechanics through the last one. Wednesday is longer and steadier at 85%, so settle in and resist the urge to make the middle miles heroic. Friday's short pickups are about rhythm, not fatigue, which is why the surrounding running stays easy to moderate. Saturday is the anchor: 13-14 miles at 80% of 5k pace over rolling hills. Fuel during it, wear shoes you trust for long work, and judge effort by breathing on climbs rather than defending a split. Sunday stays very easy even if you feel surprisingly good."
     },
     {
       "week": 4,
       "phase": "general",
-      "goal_mileage": {"peak-85": "60", "peak-95": "65"},
+      "goal_mileage": {
+        "peak-85": "60",
+        "peak-95": "65"
+      },
       "revise_fitness_estimate": true,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 2 × (4-3-2-1 min at 96-98-100-102% 5k with 1 min moderate (~70–80% 5k) between reps and 2–3 min jog between sets) / 2 mi easy cool-down", "difficulty": "8/10", "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "6–8 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 7–8 × 4 min at 90–92% 5k with 1 min jog / 2 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "6–8 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "8–10 mi easy with 30 min of (30 sec at ~5k effort, 2.5 min easy)", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 2 × (4-3-2-1 min at 96-98-100-102% 5k with 1 min moderate (~70–80% 5k) between reps and 2–3 min jog between sets) / 2 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 7–8 × 4 min at 90–92% 5k with 1 min jog / 2 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi easy with 30 min of (30 sec at ~5k effort, 2.5 min easy)",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "A down week: lower volume, two quality sessions, no long run — freshen up and consolidate. Tuesday's 4-3-2-1 fartlek works from ~8k–10k effort down to an optimistic 5k finish, with floating recoveries inside sets; hills or XC keep it playful. Friday's cruise intervals should feel almost too easy — cap reps to hold 7/10. When revising the fitness estimate, weight the 85% 5k strong runs and 90–92% cruise intervals; Sunday's pickups are regenerative, by feel."
+      "notes": "This is a down week in total miles, but not a week off from intensity. Tuesday's descending ladder gets faster as the repetitions get shorter, so the discipline is in the recoveries. Keep the moderate running between repetitions truly moderate, and use the longer jog between sets to reset your breathing and form. Friday's 90-92% work should feel noticeably more controlled than Tuesday, even though the short jogs keep pressure on. The doubles and easy days exist to absorb the previous three weeks, so do not fill the lighter schedule with extra moderate miles. Sunday's brief surges at about 5k effort are for leg speed and coordination, with plenty of easy running around them. Revise your fitness estimate at the end of the week, then let the next block build from that updated picture."
     },
     {
       "week": 5,
       "phase": "general",
-      "goal_mileage": {"peak-85": "72", "peak-95": "78"},
+      "goal_mileage": {
+        "peak-85": "72",
+        "peak-95": "78"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 5 × 1 mi at 95% 5k with 3 min jog / 2 mi easy cool-down", "difficulty": "7.5–8/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy or easy to moderate with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 9–10 mi at 85% 5k pace / 2 mi easy cool-down", "difficulty": "7.5–8/10", "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "16–18 mi easy through rolling hills", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "5–7 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 5 × 1 mi at 95% 5k with 3 min jog / 2 mi easy cool-down",
+              "difficulty": "7.5–8/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy or easy to moderate with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 9–10 mi at 85% 5k pace / 2 mi easy cool-down",
+              "difficulty": "7.5–8/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "16–18 mi easy through rolling hills",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5–7 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Optional doubles continue — schedule them by feel and mileage needs, moving them between days but never onto long-run Saturday. The 5 × 1 mi session is deliberately rare: runners overcook mile reps chasing splits, so hold honest 8k–10k effort with short recoveries and finish wanting one more. Thursday's 85% 5k strong run should bring late heaviness without intensity strain — fast but sustainable and relaxed. Saturday stays strictly easy; use hills or fuel experiments for variety."
+      "notes": "You step up to 72 or 78 miles, with the longest easy run so far on Saturday. Monday's mile repetitions at 95% of 5k pace are long enough to punish a fast start, so run the first one at target effort and let the session come to you. Thursday's 9-10 miles at 85% is the other major stress. Treat it like a controlled tempo, not a time trial, because Saturday still needs decent legs. The optional morning doubles are exactly that: optional. Take them when sleep, fueling, and soreness say yes, and skip them without guilt when they would compromise the main sessions. On Saturday's 16-18 miles through rolling hills, practice drinking and taking carbohydrate before you feel depleted. Easy effort on hills means slowing uphill and staying relaxed downhill."
     },
     {
       "week": 6,
       "phase": "general",
-      "goal_mileage": {"peak-85": "78", "peak-95": "84"},
+      "goal_mileage": {
+        "peak-85": "78",
+        "peak-95": "84"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 2 × (3 km, 2 km, 1 km) at 86–88% 5k with 2 min walk between all repeats / 2 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 7 × (1200m at 90–92% 5k, 400m at 80% 5k) / 2 mi easy cool-down", "difficulty": "8/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 15–16 mi at 80% 5k through rolling hills / 0.5 mi very easy cool-down", "difficulty": "8–8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 2 × (3 km, 2 km, 1 km) at 86–88% 5k with 2 min walk between all repeats / 2 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 7 × (1200m at 90–92% 5k, 400m at 80% 5k) / 2 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 15–16 mi at 80% 5k through rolling hills / 0.5 mi very easy cool-down",
+              "difficulty": "8–8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Monday's 3-2-1 km session breaks up the 85% 5k strong-run stimulus into intervals — high volume but controlled, feeling between marathon and half-marathon pace. Wednesday introduces float-recovery cruise intervals: run them on a track or flat loop, don't over-slow at the end of each 1200m or surge the next one. Saturday's long moderate run is a green light to push a little via hills or the top of the distance range. Convert the 5k-based fitness estimate to marathon pace at week's end, weighing recent work at 80–90% 5k (84% is the default assumption)."
-    },    {
+      "notes": "This closes the general phase at 78 or 84 miles, so expect accumulated fatigue and plan around it. Monday's long repetitions at 86-88% of 5k pace use walk recoveries for a reason. Walk, breathe, and start each repeat composed instead of jogging to prove toughness. Wednesday alternates faster 1200s with 400s at 80%, which means the float segments are part of the workout. Keep them purposeful without letting them creep toward the faster pace. Friday's pickups should stay crisp inside otherwise easy running. Saturday's 15-16 miles at 80% over rolling hills is the biggest sustained effort yet. Start conservatively, fuel early and regularly, and use race shoes only if they are already familiar. Sunday can include the optional second run, but recovery is the priority before the supportive phase raises the intensity."
+    },
+    {
       "week": 7,
       "phase": "supportive",
-      "goal_mileage": {"peak-85": "83", "peak-95": "90"},
+      "goal_mileage": {
+        "peak-85": "83",
+        "peak-95": "90"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 30 min of (30 sec at ~5k effort, 2.5 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "2 mi progressive warm-up + 4 strides / 3 sets of: 2 km at 108% MP, 2 min walk/jog, 1 km at 110–112% MP, 4–5 min walk/jog / 2 mi easy cool-down", "difficulty": "8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "8–10 mi very easy or easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "5–7 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy progressing to moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 10–11 mi at 100% MP / 1.5 mi easy cool-down", "difficulty": "8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 30 min of (30 sec at ~5k effort, 2.5 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "2 mi progressive warm-up + 4 strides / 3 sets of: 2 km at 108% MP, 2 min walk/jog, 1 km at 110–112% MP, 4–5 min walk/jog / 2 mi easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi very easy or easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–7 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy progressing to moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 10–11 mi at 100% MP / 1.5 mi easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Marathon-supportive phase begins. If last weekend's long fast run left fatigue, take an extra easy day before Tuesday and shift the week — Friday's session has three easy days behind it, so you'll reconnect. Tuesday's 2 km/1 km session is demanding through volume and short rests: extend recoveries or pull the 1 km reps back to 110% MP if needed, keeping within-set recovery at 2 min. Friday's 10–11 mi at 100% MP tests whether the marathon pace estimate feels like a controlled steady-state — the distance comes later."
+      "notes": "The supportive phase shifts the target from 5k pace toward marathon pace, and the percentages will feel different. Tuesday pairs 2 km repetitions at 108% of marathon pace with 1 km repetitions at 110-112%. Those are brisk but still controlled, so run them by effort and keep the walk or jog recoveries complete enough to repeat the quality. Friday's 10-11 miles at 100% of marathon pace is your first long, specific rehearsal. It should feel like work you could extend, not like a race. If marathon pace feels frantic early, that is useful information, not a reason to force it. The surrounding easy and moderate days, plus Monday's short surges, keep volume high at 83 or 90 miles. Eat and sleep like the training matters, because recovery is now a limiting factor."
     },
     {
       "week": 8,
       "phase": "supportive",
-      "goal_mileage": {"peak-85": "75", "peak-95": "82"},
+      "goal_mileage": {
+        "peak-85": "75",
+        "peak-95": "82"
+      },
       "revise_fitness_estimate": true,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 40 min of (1 min at ~110% MP effort, 3 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "2 mi progressive + 4 strides / 6 × (1600m at 105–107% MP, 400m at 95–98% MP) / 2 mi easy cool-down", "difficulty": "8–8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "8–10 mi very easy to easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "5–7 mi easy progressing to moderate", "difficulty": "4–5/10", "optional": false, "alternatives": null}, {"slot": "PM", "workout": "5–7 mi moderate progressing to strong", "difficulty": "4–5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 4 km at 101% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 3 km at 102% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 2 km at 103% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 1 km at 103% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 2 mi easy cool-down", "difficulty": "7.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "8–10 mi easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 40 min of (1 min at ~110% MP effort, 3 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive + 4 strides / 6 × (1600m at 105–107% MP, 400m at 95–98% MP) / 2 mi easy cool-down",
+              "difficulty": "8–8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi very easy to easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–7 mi easy progressing to moderate",
+              "difficulty": "4–5/10",
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "5–7 mi moderate progressing to strong",
+              "difficulty": "4–5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 4 km at 101% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 3 km at 102% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 2 km at 103% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 1 km at 103% MP, 2 min walk, 1 km at 105% MP, 2 min walk / 2 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "A gentle down week — Peak trims volume less aggressively than lower frameworks, favoring consistency, so the daily rhythm barely changes. Tuesday's 1600m float-recovery session extends Week 6's 1200s: longer reps, faster floats (target 98% MP, 95% if control slips), 8/10 ideal. Friday's moderate/strong double adds high-end aerobic volume at only ~4/10 so Saturday stays fresh. Saturday reframes marathon-specific speed as traditional intervals with walks — 'optimistic marathon pace' (101–103% MP) on a flat, uninterrupted course."
+      "notes": "Mileage eases to 75 or 82, but the marathon specific work keeps sharpening. Tuesday's alternating 1600s and 400s teach you to recover while still moving close to marathon pace, so do not jog the 400s. Hold the prescribed 95-98% and let your breathing settle without giving the pace away. Friday is split into two moderate leaning runs. Keep both honest and separate them as much as your schedule allows, because the value comes from accumulated controlled work rather than one hard push. Saturday's descending segments around 101-105% of marathon pace reward patience. The walk breaks are built in, so use them and run each segment at its own target instead of averaging the whole day. Revise your fitness estimate after this week. Three weeks of marathon pace work should tell you whether the target is realistic."
     },
     {
       "week": 9,
       "phase": "supportive",
-      "goal_mileage": {"peak-85": "85", "peak-95": "95"},
+      "goal_mileage": {
+        "peak-85": "85",
+        "peak-95": "95"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "2 mi progressive + 4 strides / 5 × 2 km at 108–110% MP with 4 min jog / 2 mi easy cool-down", "difficulty": "8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi very easy to easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 12 × (1 min fast, 1 min easy run) in the middle (fast: ~112–115% MP)", "difficulty": "4/10", "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "5–7 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–11 mi easy progressing to moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 17–19 mi at 90–92% MP through rolling hills / 0.5 mi very easy cool-down", "difficulty": "8–8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "4–6 mi very easy", "difficulty": null, "optional": true, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "2 mi progressive + 4 strides / 5 × 2 km at 108–110% MP with 4 min jog / 2 mi easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi very easy to easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 12 × (1 min fast, 1 min easy run) in the middle (fast: ~112–115% MP)",
+              "difficulty": "4/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–7 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–11 mi easy progressing to moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 17–19 mi at 90–92% MP through rolling hills / 0.5 mi very easy cool-down",
+              "difficulty": "8–8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Peak mileage week — expect residual fatigue and possibly flat workouts ahead; that's normal. Tuesday's 5 × 2 km at 8k–10k effort starts at 108% MP and can build to 110% when feeling good; keep within-rep pacing metronomic (1 km auto-splits help off the track). Thursday's pickups add speed with minimal stress — ~5k feel, no split-watching. Saturday's 17–19 mi long fast run should feel controlled: up to 8.5/10 difficulty, but driven by distance and hills while always feeling like 5% more is available. Fuel 30–50 g/hr carbs; more intensity is coming, so leave headroom."
+      "notes": "This is a peak volume week at 85 or 95 miles, so protect the two sessions that matter most. Tuesday's 2 km repetitions at 108-110% of marathon pace need full concentration and generous jog recoveries. Run them strong and even, not all out. Thursday's short fast minutes inside easy running are for turnover, and the low difficulty rating is your reminder to keep them snappy rather than exhausting. Saturday's 17-19 miles at 90-92% of marathon pace through rolling hills is the centerpiece. Judge it by effort on the climbs, fuel from early on at at least 30-50 g/hr of carbs, and practice the bottles, gels, and shoes you may use on race day. The optional doubles help reach the mileage only if you are absorbing the work. If sleep or soreness deteriorates, cut optional volume first and keep the key sessions intact."
     },
     {
       "week": 10,
       "phase": "supportive",
-      "goal_mileage": {"peak-85": "85", "peak-95": "95"},
+      "goal_mileage": {
+        "peak-85": "85",
+        "peak-95": "95"
+      },
       "revise_fitness_estimate": true,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "5–6 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy progressing to moderate with 30 min of (30 sec at 5k effort, 2.5 min moderate) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "Double threshold — AM: 1.5 mi progressive warm-up + 4 strides / 7 × 1 km at 103–106% MP with 1 min jog / 0.5 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": "Single-threshold alternative (replaces the full double-threshold day): 6 × 1 km progressing 102–105% MP with 1 min walk; 3 min rest; then 10 × 500m at 106–108% MP with 30 sec walk (note the slower paces)."}, {"slot": "PM", "workout": "Double threshold — PM: 1.5 mi progressive warm-up + 4 strides / 12 × 500m at 108–110% MP with 30 sec walk rest / 1 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "8–10 mi very easy or easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "5–6 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–11 mi easy progressing to moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 12–13 mi at 100% MP / 1 mi very easy cool-down", "difficulty": "8–8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "5–7 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "5–7 mi very easy", "difficulty": null, "optional": true, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy progressing to moderate with 30 min of (30 sec at 5k effort, 2.5 min moderate) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "Double threshold — AM: 1.5 mi progressive warm-up + 4 strides / 7 × 1 km at 103–106% MP with 1 min jog / 0.5 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": "Single-threshold alternative (replaces the full double-threshold day): 6 × 1 km progressing 102–105% MP with 1 min walk; 3 min rest; then 10 × 500m at 106–108% MP with 30 sec walk (note the slower paces)."
+            },
+            {
+              "slot": "PM",
+              "workout": "Double threshold — PM: 1.5 mi progressive warm-up + 4 strides / 12 × 500m at 108–110% MP with 30 sec walk rest / 1 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi very easy or easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–11 mi easy progressing to moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 12–13 mi at 100% MP / 1 mi very easy cool-down",
+              "difficulty": "8–8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–7 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "5–7 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Double threshold workouts debut — optional; use the pared-down single session if the day doesn't fit the schedule. Each half stays controlled around 7/10: the evening 500s feel threshold-like despite 8k–10k pace, with short reps and recoveries blending into a quasi-steady-state. Saturday's 12–13 mi at 100% MP may open near 98% if the estimate feels uncertain — then settle in. Fuel 50–60 g/hr on marathon-like terrain."
+      "notes": "Wednesday introduces double threshold work, with a morning session and an evening session that each stay below a maximal effort. The whole idea fails if you race the morning. Run the kilometre repetitions at 103-106% of marathon pace with control, refuel and rest during the day, then keep the 500s at 108-110% crisp rather than desperate. If recovery, work, or life makes two quality sessions a poor choice, use the listed alternative exactly: Single-threshold alternative (replaces the full double-threshold day): 6 × 1 km progressing 102–105% MP with 1 min walk; 3 min rest; then 10 × 500m at 106–108% MP with 30 sec walk (note the slower paces). Saturday's 12-13 miles at 100% of marathon pace then tests whether that pace still feels sustainable, so fuel that run at 50-60 g/hr and keep it on marathon-like terrain. Revise your fitness estimate afterward, using both Wednesday and Saturday as evidence."
     },
     {
       "week": 11,
       "phase": "supportive",
-      "goal_mileage": {"peak-85": "85", "peak-95": "95"},
+      "goal_mileage": {
+        "peak-85": "85",
+        "peak-95": "95"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "5–6 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "5–7 mi moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 10 × (1 km at 105% MP, 1 km at 90–92% MP) / 2 mi easy cool-down", "difficulty": "8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "8–10 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "5–6 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–11 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 5 mi at 90% MP / 5 mi at 92% MP / 5 mi at 94% MP / 3–5 mi at 96% MP / No cool-down", "difficulty": "8.5–9/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "4–6 mi very easy", "difficulty": null, "optional": true, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "5–7 mi moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 10 × (1 km at 105% MP, 1 km at 90–92% MP) / 2 mi easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–11 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 5 mi at 90% MP / 5 mi at 92% MP / 5 mi at 94% MP / 3–5 mi at 96% MP / No cool-down",
+              "difficulty": "8.5–9/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Day-to-day variability increases: three easy-to-moderate days precede Wednesday's session, so bigger workouts land on fresher legs even at the same weekly total. Wednesday's alternating kilometers should feel near half-marathon pace on the fast reps — pace the floats honestly rather than 'cheating' the first 20–30 seconds easy. Saturday's stepwise progression ramps late: manageable through 94% MP, then the final 96% segment sets the challenge — modulate via the final segment's distance, not its pace. Fuel 60+ g/hr carbs on race-specific terrain."
+      "notes": "Another 85 or 95 mile week, and Wednesday is a long alternation session: 1 km at 105% of marathon pace, then 1 km at 90-92%, repeated ten times. The slower kilometres are not rest, but they are also not a chance to chase the average. Settle quickly after each faster kilometre and let breathing come down while you keep moving. Tuesday and Friday add moderate running and pickups around it, so keep those days in their lane. Saturday builds from 90% to 96% of marathon pace across 18-20 miles with no cool-down. That structure rewards a conservative first hour. Fuel as you would in a race, at at least 60 g/hr of carbs if your stomach can tolerate it, because underfueling here can look exactly like a fitness problem. If the final segment requires a big form breakdown to hold pace, note it honestly and recover hard on Sunday."
     },
     {
       "week": 12,
       "phase": "supportive",
-      "goal_mileage": {"peak-85": "80", "peak-95": "90"},
+      "goal_mileage": {
+        "peak-85": "80",
+        "peak-95": "90"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "5–6 mi easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "Special block — AM: 3 mi progressing from easy to 95% MP, then: 5–6 × 2 km at 103% MP with 2 min walk rest / 0.5 mi very easy cool-down", "difficulty": "8/10", "optional": false, "alternatives": "Single-workout alternative (replaces the full special block day): standard 2 mi progressive warm-up, then 3 × 2 km at 103% MP with 2 min walk; 4 min rest; then 4 km continuous at 108% MP — still hefty, but not as tough as the special block."}, {"slot": "PM", "workout": "Special block — PM: 3 mi progressing from easy to 95% MP, then: 4 × 500m at 108–110% MP with 30 sec walk, 4 min rest, then 3–5 km continuous at 108–110% MP / 0.5 mi very easy cool-down", "difficulty": "9/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "6–8 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi very easy to easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 6 × (3 km at 100% MP, 1 km at 90% MP) / 1 mi very easy cool-down", "difficulty": "8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "Off or 4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "Special block — AM: 3 mi progressing from easy to 95% MP, then: 5–6 × 2 km at 103% MP with 2 min walk rest / 0.5 mi very easy cool-down",
+              "difficulty": "8/10",
+              "optional": false,
+              "alternatives": "Single-workout alternative (replaces the full special block day): standard 2 mi progressive warm-up, then 3 × 2 km at 103% MP with 2 min walk; 4 min rest; then 4 km continuous at 108% MP — still hefty, but not as tough as the special block."
+            },
+            {
+              "slot": "PM",
+              "workout": "Special block — PM: 3 mi progressing from easy to 95% MP, then: 4 × 500m at 108–110% MP with 30 sec walk, 4 min rest, then 3–5 km continuous at 108–110% MP / 0.5 mi very easy cool-down",
+              "difficulty": "9/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi very easy to easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 6 × (3 km at 100% MP, 1 km at 90% MP) / 1 mi very easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Wednesday's special block delivers a denser stimulus than a normal midweek session — both halves open with a longer structured progressive warm-up, and the evening finishes with a no-rest continuous chunk at 108–110% MP; manage difficulty through distance and take an extra recovery day after if needed (Saturday can slide to Sunday). The single-session alternative keeps the workout hefty without the double. Saturday's 6 × (3 km/1 km) is about internalizing 100% MP: smooth, controlled 3 km reps and genuinely recovering floats — dial in on flat ground first, then move to race-specific terrain with 50–60 g/hr carbs."
-    },    {
+      "notes": "Wednesday is the special block, two demanding sessions in one day, and it needs to be treated like an event. Fuel before the morning, eat and rest seriously between sessions, and do not add extra easy miles to reach a number. The morning repetitions at 103% of marathon pace should be controlled enough that the evening still has purpose. In the evening, the short repetitions come first and the continuous segment at 108-110% is where focus matters most. If that full day is not appropriate for your recovery or schedule, use the listed alternative exactly: Single-workout alternative (replaces the full special block day): standard 2 mi progressive warm-up, then 3 × 2 km at 103% MP with 2 min walk; 4 min rest; then 4 km continuous at 108% MP - still hefty, but not as tough as the special block. Saturday then alternates 3 km at marathon pace with 1 km at 90%, so keep the float honest and take in 50-60 g/hr of carbs during that workout. Sunday off or very easy is part of the training."
+    },
+    {
       "week": 13,
       "phase": "specific",
-      "goal_mileage": {"peak-85": "70–78", "peak-95": "78–85"},
+      "goal_mileage": {
+        "peak-85": "70–78",
+        "peak-95": "78–85"
+      },
       "revise_fitness_estimate": true,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "5–6 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 4–5 × 3 km at 103–105% MP w/ 2–3 min walk / 2 mi easy cool-down", "difficulty": "8–8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "5–8 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 20–22 mi at 95% MP / No cool-down", "difficulty": "9–9.5/10", "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 4–5 × 3 km at 103–105% MP w/ 2–3 min walk / 2 mi easy cool-down",
+              "difficulty": "8–8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "5–8 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy with 40 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 20–22 mi at 95% MP / No cool-down",
+              "difficulty": "9–9.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Marathon-specific phase begins. Wednesday swaps float recoveries for walk breaks to keep 103–105% MP manageable — 4 reps at 103% when worn down, up to 5 at 105% when ready, on flat uninterrupted terrain for consistent pacing. Keep non-workout days genuinely easy through this dense stretch. Sunday is among the plan's toughest sessions: target 20 mi, stretch to 21–22 only if feeling good, on race-specific terrain with 60+ g/hr carbs. When revising the fitness estimate, weight the 100% MP weekend work most, with supporting evidence from 95% and 105% sessions. Adjust weekly mileage within the range to stay recovered."
+      "notes": "The specific phase begins, and Sunday becomes the main event: 20-22 miles at 95% of marathon pace with no cool-down. Mileage for the week is lower than the supportive peak, which is deliberate. You are trading some volume for sessions that look more like the race. Wednesday's 3 km repetitions at 103-105% of marathon pace should be strong and repeatable, with walk recoveries used fully. Saturday stays easy with strides so you arrive at Sunday ready. For the long run, simulate race morning as closely as you can: same wake up routine, same shoes, fueling at at least 60 g/hr of carbs throughout, and a course that resembles your race terrain if possible. Start at target effort even if you feel fresh. Revise your fitness estimate after this week, because this long run is one of the clearest signals you will get."
     },
     {
       "week": 14,
       "phase": "specific",
-      "goal_mileage": {"peak-85": "75–80", "peak-95": "80–85"},
+      "goal_mileage": {
+        "peak-85": "75–80",
+        "peak-95": "80–85"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "8–10 mi easy with 30 min of (30 sec at ~5k effort, 2.5 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "Double threshold — AM: 1.5 mi progressive warm-up + 4 strides / 3 km at 102% MP, 2 min walk / 2 km at 103% MP, 2 min walk / 2 × 1 km at 104–106% MP with 2 min walk / 0.5 mi very easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": "Single-threshold alternative (replaces the full double-threshold day): 3-2-1-1 km at 102–106% MP, skipping the 400m repeats completely."}, {"slot": "PM", "workout": "Double threshold — PM: 1.5 mi progressive warm-up + 4 strides / 12–15 × 400m at 108–110% MP with 25 sec walk / 0.5 mi very easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 6 × (4 km at 100% MP, 1 km at 90% MP) / 1 mi easy cool-down", "difficulty": "8.5–9/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "4–6 mi very easy", "difficulty": null, "optional": true, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "8–10 mi easy with 30 min of (30 sec at ~5k effort, 2.5 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "Double threshold — AM: 1.5 mi progressive warm-up + 4 strides / 3 km at 102% MP, 2 min walk / 2 km at 103% MP, 2 min walk / 2 × 1 km at 104–106% MP with 2 min walk / 0.5 mi very easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": "Single-threshold alternative (replaces the full double-threshold day): 3-2-1-1 km at 102–106% MP, skipping the 400m repeats completely."
+            },
+            {
+              "slot": "PM",
+              "workout": "Double threshold — PM: 1.5 mi progressive warm-up + 4 strides / 12–15 × 400m at 108–110% MP with 25 sec walk / 0.5 mi very easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 6 × (4 km at 100% MP, 1 km at 90% MP) / 1 mi easy cool-down",
+              "difficulty": "8.5–9/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Expect to open the week sore — keep easy running truly easy, even 30–60 sec/mi slower than usual, and trust the rebound. Wednesday's double threshold is deliberately low-stress: controlled marathon-supportive and specific speed, capped at 7.5/10 in the evening — a regenerative day, not a hammer session; the single-threshold alternative drops the 400s. Saturday's 6 × (4 km/1 km) calibrates marathon-pace feel at high volume — 8.5/10 is the target, 9/10 acceptable — on race-specific terrain with race-day fueling."
+      "notes": "Wednesday brings back double threshold work, but the shape is different from week 10. The morning builds through longer segments at 102-106% of marathon pace, and the evening is short 400s at 108-110% with very brief walk rests. Keep the morning controlled so the evening repetitions stay quick and relaxed. Chasing pace late in the day usually means the morning was too hard. If two sessions do not fit your recovery, use the listed alternative exactly: Single-threshold alternative (replaces the full double-threshold day): 3-2-1-1 km at 102–106% MP, skipping the 400m repeats completely. Saturday alternates 4 km at marathon pace with 1 km at 90%, six times. That is a long time near race effort, so fuel during it and keep the float kilometres disciplined. Monday and Thursday are recovery in the truest sense. Let them be very easy."
     },
     {
       "week": 15,
       "phase": "specific",
-      "goal_mileage": {"peak-85": "70–75", "peak-95": "80–85"},
+      "goal_mileage": {
+        "peak-85": "70–75",
+        "peak-95": "80–85"
+      },
       "revise_fitness_estimate": true,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "5–6 mi easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "5–7 mi moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "5–6 mi easy progressing to strong (~98% MP)", "difficulty": "5/10", "optional": false, "alternatives": null}, {"slot": "PM", "workout": "1.5 mi progressive + 4 strides / 8–10 × 3 min at 104–107% MP with 30 sec jog / 1.5 mi easy cool-down", "difficulty": "7.5/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "6–8 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 7 mi at 92% MP / 6 mi at 94% MP / 5 mi at 96% MP / 2–4 mi at 96–98% MP / No cool-down", "difficulty": "9–9.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "Off or 4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "5–7 mi moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "5–6 mi easy progressing to strong (~98% MP)",
+              "difficulty": "5/10",
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "1.5 mi progressive + 4 strides / 8–10 × 3 min at 104–107% MP with 30 sec jog / 1.5 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 7 mi at 92% MP / 6 mi at 94% MP / 5 mi at 96% MP / 2–4 mi at 96–98% MP / No cool-down",
+              "difficulty": "9–9.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Wednesday borrows the double-threshold structure without being one: an optional effort-based progression in the morning, a throwback to general-phase cruise intervals in the evening — don't force pace if Saturday's session is still in your legs. Saturday's stepwise long fast run is back-loaded: the first 13 miles feel manageable, the final segment is the test — push it toward 98% MP, managing difficulty through the final segment's length (first-timers cap at 9/10 with a 2-mile finale, never all-out). Race-specific fueling and terrain as usual."
+      "notes": "Saturday is one of the hardest long runs in Peak: 20-22 miles building from 92% to as high as 98% of marathon pace, with no cool-down. The early segments should feel almost restrained. If you spend the first hour proving fitness, the final miles will collect the debt. Fuel on your race schedule, wear your race shoes if they are broken in, and practice staying relaxed when the effort rises. Wednesday is split, with a morning run progressing toward about 98% of marathon pace and an evening session of short repetitions at 104-107%. Keep the morning from becoming a second workout. It sets up the evening rather than competing with it. Optional doubles should be the first thing to go if fatigue is building. Revise your fitness estimate after this week and be honest about what Saturday showed."
     },
     {
       "week": 16,
       "phase": "specific",
-      "goal_mileage": {"peak-85": "67–72", "peak-95": "78–83"},
+      "goal_mileage": {
+        "peak-85": "67–72",
+        "peak-95": "78–83"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": false, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy with 32 min of (1 min at ~110% MP effort, 3 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "AM", "workout": "4–5 mi easy progressing to moderate", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "2 mi progressive warm-up + 4 strides / 12 × 500m at 108–110% MP with 30 sec walk / 2 mi easy cool-down", "difficulty": "7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "8–10 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / 6 km at 98–100% MP, 1 km at 90% MP / 5 km at 100% MP, 1 km at 90% MP / 4 km at 100% MP, 1 km at 90% MP / 3 km at 100% MP, 1 km at 90% MP / 2 km at 101% MP, 1 km at 90% MP (optional) / 1 km at 102% MP (optional) / 1 mi easy cool-down", "difficulty": "8–8.5/10", "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "4–6 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy with 32 min of (1 min at ~110% MP effort, 3 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi easy progressing to moderate",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "2 mi progressive warm-up + 4 strides / 12 × 500m at 108–110% MP with 30 sec walk / 2 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8–10 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / 6 km at 98–100% MP, 1 km at 90% MP / 5 km at 100% MP, 1 km at 90% MP / 4 km at 100% MP, 1 km at 90% MP / 3 km at 100% MP, 1 km at 90% MP / 2 km at 101% MP, 1 km at 90% MP (optional) / 1 km at 102% MP (optional) / 1 mi easy cool-down",
+              "difficulty": "8–8.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "4–6 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "The week's first half is pure recovery — keep easy runs genuinely easy even if pace sags for a few days. Wednesday is a light regenerative session to get the legs ready to run fast again: start at the slow end of the range (it's fine if the whole thing sits at 108% MP), and skip the optional morning progressive run if still beat up. Saturday is the marathon dress rehearsal: open 6 km paced like the race start (even or progressive), click off the 4 km and 3 km smoothly, and only run the optional closing 2 km/1 km if difficulty stays at or below 8.5/10. Full race gear, race-day fueling, race-specific terrain."
+      "notes": "Volume continues to come down while Saturday keeps a large amount of marathon pace work. The long session alternates segments at 98-101% of marathon pace with 1 km floats at 90%, and the final two segments are optional. Treat that optionality seriously. Add them only if your form, breathing, and fueling are still under control, because finishing strong teaches more than surviving extra kilometres. Wednesday's 500s at 108-110% keep speed in the picture without a huge cost, provided you use the walk rests and stay relaxed. Tuesday's short pickups inside easy running serve the same purpose. The taper is starting to do its work now, even though the week still holds real training. Protect sleep, keep easy days easy, and do not test yourself on moderate runs just because your legs feel fresher."
     },
     {
       "week": 17,
       "phase": "specific",
-      "goal_mileage": {"peak-85": "60–65", "peak-95": "67–72"},
+      "goal_mileage": {
+        "peak-85": "60–65",
+        "peak-95": "67–72"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "6–8 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy progressing to moderate", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "6–8 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 8 × (1 km at 103–105% MP, 1 km at 92–94% MP) / 2 mi easy cool-down", "difficulty": "8/10", "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "6–8 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "6–8 mi easy with 24 min of (30 sec at ~5k effort, 2.5 min easy) in the middle", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 2 × 2 km at 107% MP with 3 min jog; 2–4 × 1 km at 108–110% MP with 2–3 min jog / 2 mi easy cool-down", "difficulty": "7.5/10", "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy progressing to moderate",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 8 × (1 km at 103–105% MP, 1 km at 92–94% MP) / 2 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "6–8 mi easy with 24 min of (30 sec at ~5k effort, 2.5 min easy) in the middle",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 2 × 2 km at 107% MP with 3 min jog; 2–4 × 1 km at 108–110% MP with 2–3 min jog / 2 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Thursday's alternating kilometers add finishing touches — the float recovery is up to 94% MP now, and 105% MP may feel brisk this deep into specific training; hold 103% if needed but keep the floats honest and the session at or under 8/10. Sunday revisits marathon-supportive speed; trim to two or three 1 km reps for a bigger taper or a Saturday race. That 108–110% MP feels tougher than expected is normal this late — a little of it makes marathon pace feel easier. Stick to the low end of the range if 110% feels too hot."
+      "notes": "This is a true taper week, down to 60-65 or 67-72 miles, with intensity kept but volume reduced. Thursday's alternation between 103-105% and 92-94% of marathon pace is the main session. It should remind your legs what race rhythm feels like without leaving a mark that lasts into next week. Sunday's shorter repetitions at 107-110% are about sharpness, and the range on the 1 km repetitions lets you stop while you still look and feel smooth. Everything else is easy, very easy, or brief pickups. Feeling restless or unusually energetic is normal now and is not a reason to add work. Use the extra time for sleep, regular meals, and final race logistics. Confirm your shoes, fuel, and travel plan this week so race week asks as few decisions of you as possible."
     },
     {
       "week": 18,
       "phase": "specific",
-      "goal_mileage": {"peak-85": "n/a", "peak-95": "n/a"},
+      "goal_mileage": {
+        "peak-85": "n/a",
+        "peak-95": "n/a"
+      },
       "revise_fitness_estimate": false,
       "days": [
-        {"day": "M", "sessions": [{"slot": "single", "workout": "6–8 mi very easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "AM", "workout": "4–5 mi very easy", "difficulty": null, "optional": true, "alternatives": null}, {"slot": "PM", "workout": "7–9 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "W", "sessions": [{"slot": "single", "workout": "2 mi progressive warm-up + 4 strides / 6–8 × 3 min at 105–107% MP with 45 sec jog / 2 mi easy cool-down", "difficulty": "6–7/10", "optional": false, "alternatives": null}]},
-        {"day": "T", "sessions": [{"slot": "single", "workout": "6–8 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "F", "sessions": [{"slot": "single", "workout": "5–7 mi easy", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "4–5 mi easy with 5 × 25 sec strides", "difficulty": null, "optional": false, "alternatives": null}]},
-        {"day": "S", "sessions": [{"slot": "single", "workout": "1.5 mi progressive warm-up + 4 strides / Marathon race", "difficulty": "10/10", "optional": false, "alternatives": null}]}
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi very easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "AM",
+              "workout": "4–5 mi very easy",
+              "difficulty": null,
+              "optional": true,
+              "alternatives": null
+            },
+            {
+              "slot": "PM",
+              "workout": "7–9 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "2 mi progressive warm-up + 4 strides / 6–8 × 3 min at 105–107% MP with 45 sec jog / 2 mi easy cool-down",
+              "difficulty": "6–7/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–8 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5–7 mi easy",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "4–5 mi easy with 5 × 25 sec strides",
+              "difficulty": null,
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides / Marathon race",
+              "difficulty": "10/10",
+              "optional": false,
+              "alternatives": null
+            }
+          ]
+        }
       ],
-      "notes": "Race week stays deliberately boring. Optional doubles happen only if (a) they won't disrupt sleep and (b) doubling has been consistent enough that skipping would feel disruptive. For a Saturday race, drop Thursday, shift Friday and Saturday back a day, and run 6 × 3 min on Wednesday. Wednesday's session is a relaxed throwback to the early cruise intervals: smooth and controlled just above marathon pace, adjusting reps to finish feeling good. Lean toward the high end of each run's range unless experience says a sharper taper races better. Approach the marathon like any other hard workout — it's simply the next step in the progression you've been rehearsing."
+      "notes": "Race week is about arriving fresh, not getting fitter. Monday through Friday keep some easy running and strides, and Wednesday's short repetitions at 105-107% of marathon pace should feel like a reminder, not a workout you need to recover from. Stop while you still feel springy. Saturday is short and easy with strides. Eat familiar food, hydrate normally through the week rather than forcing fluids at the last minute, and lay out your race shoes, kit, and fuel the night before. If your race is on Saturday instead of Sunday, shift the whole week back one day: the short easy run with strides becomes Friday, Wednesday's session moves to Tuesday, and you take the extra rest where the schedule opens up rather than adding a run. On race morning, warm up as listed, start at controlled marathon effort, fuel early, and let the race come to you."
     }
   ],
   "conflicts_resolved": [
-    {"week": 2, "day": "W", "kindle": "10 × 2 min at 100% 5k with 1.5 min jog", "pdf": "10 × 2 min at 100–102% 5k w/ 1.5 min jog", "used": "pdf"},
-    {"week": 7, "day": "T", "kindle": "1 km at 112% MP", "pdf": "1 km at 110–112% MP", "used": "pdf"},
-    {"week": 8, "day": "T", "kindle": "6 × (1600m at 105–106% MP, 400m at 95–98% MP)", "pdf": "6 × (1600m at 105–107% MP, 400m at 95–98% MP)", "used": "pdf"},
-    {"week": 15, "day": "W", "kindle": "8–10 × 3 min at 105–107% MP with 30 sec jog", "pdf": "8–10 × 3 min at 104–107% MP w/ 30 sec jog", "used": "pdf"}
+    {
+      "week": 2,
+      "day": "W",
+      "kindle": "10 × 2 min at 100% 5k with 1.5 min jog",
+      "pdf": "10 × 2 min at 100–102% 5k w/ 1.5 min jog",
+      "used": "pdf"
+    },
+    {
+      "week": 7,
+      "day": "T",
+      "kindle": "1 km at 112% MP",
+      "pdf": "1 km at 110–112% MP",
+      "used": "pdf"
+    },
+    {
+      "week": 8,
+      "day": "T",
+      "kindle": "6 × (1600m at 105–106% MP, 400m at 95–98% MP)",
+      "pdf": "6 × (1600m at 105–107% MP, 400m at 95–98% MP)",
+      "used": "pdf"
+    },
+    {
+      "week": 15,
+      "day": "W",
+      "kindle": "8–10 × 3 min at 105–107% MP with 30 sec jog",
+      "pdf": "8–10 × 3 min at 104–107% MP w/ 30 sec jog",
+      "used": "pdf"
+    }
   ]
 }
