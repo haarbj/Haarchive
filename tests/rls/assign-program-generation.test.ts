@@ -513,3 +513,154 @@ describe("assign_program_generation: optional sessions and single-session altern
     expect(row.alternative_text).toBeNull();
   });
 });
+
+// Regression coverage for the double-session data-loss bug fixed by
+// 20261208010000: the occupied-day guard used to re-check live table
+// state once per p_days iteration, so an authored AM/PM double's own
+// first-inserted session made its sibling on the same day look
+// "occupied" and silently dropped it. The fix snapshots occupied dates
+// once, before the insert loop, so a call's own new rows never collide
+// with each other, while a genuinely pre-existing workout still blocks
+// and is still reported skipped.
+describe("assign_program_generation: AM/PM double-session day", () => {
+  const doublePhases = JSON.stringify([
+    { phaseDefinitionId: phaseDefA.id, phaseKey: "General", name: null, startDate: "2027-08-02", endDate: "2027-08-15" },
+  ]);
+  const doubleDaysJson = JSON.stringify([
+    {
+      sourceProgramDayId: programDayA.id,
+      scheduledDate: "2027-08-02",
+      dayLabel: "AM shakeout",
+      sessionSlot: "AM",
+      plannedDistanceM: 5000,
+      steps: [],
+      extras: [],
+    },
+    {
+      sourceProgramDayId: programDayA.id,
+      scheduledDate: "2027-08-02",
+      dayLabel: "PM threshold",
+      sessionSlot: "PM",
+      plannedDistanceM: 8000,
+      steps: [],
+      extras: [],
+    },
+    {
+      sourceProgramDayId: programDayA.id,
+      scheduledDate: "2027-08-03",
+      dayLabel: "Easy",
+      sessionSlot: null,
+      plannedDistanceM: 10000,
+      steps: [],
+      extras: [],
+    },
+  ]);
+  const doubleWeeksJson = JSON.stringify([{ weekStart: "2027-08-02", targetVolumeMin: 60, label: null }]);
+
+  it("inserts both the AM and PM session on first assignment, with no day silently dropped", async () => {
+    const result = await asUser(IDS.coachA, (c) =>
+      c
+        .query("select assign_program_generation($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb) as result", [
+          programA.id,
+          variantA.id,
+          IDS.athleteA,
+          doublePhases,
+          doubleDaysJson,
+          doubleWeeksJson,
+        ])
+        .then((r) => r.rows[0].result),
+    );
+    // 3 authored sessions in doubleDaysJson -- all 3 must land, not 2.
+    expect(result.workoutsCreated).toBe(3);
+    expect(result.skippedDates).toEqual([]);
+  });
+
+  it("both sessions are independently queryable, with the right slot and no cross-contamination of content", async () => {
+    const rows = await asUser(IDS.coachA, (c) =>
+      c
+        .query("select assign_program_generation($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb)", [
+          programA.id,
+          variantA.id,
+          IDS.athleteA,
+          doublePhases,
+          doubleDaysJson,
+          doubleWeeksJson,
+        ])
+        .then(() =>
+          c.query(
+            "select day_label, session_slot from public.scheduled_workouts where athlete_id = $1 and scheduled_date = '2027-08-02' order by session_slot",
+            [IDS.athleteA],
+          ),
+        )
+        .then((r) => r.rows),
+    );
+    expect(rows).toEqual([
+      { day_label: "AM shakeout", session_slot: "AM" },
+      { day_label: "PM threshold", session_slot: "PM" },
+    ]);
+  });
+
+  it("a workout that genuinely pre-existed on that date is left untouched and reported skipped, not duplicated or clobbered", async () => {
+    await asUser(IDS.coachA, async (c) => {
+      // Simulate a workout that already existed before this assignment --
+      // not one this call itself is about to create.
+      await c.query(
+        `insert into public.scheduled_workouts (athlete_id, coach_id, scheduled_date, day_label)
+         values ($1, $2, '2027-08-02', 'Pre-existing manual workout')`,
+        [IDS.athleteA, IDS.coachA],
+      );
+
+      const result = await c
+        .query("select assign_program_generation($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb) as result", [
+          programA.id,
+          variantA.id,
+          IDS.athleteA,
+          doublePhases,
+          doubleDaysJson,
+          doubleWeeksJson,
+        ])
+        .then((r) => r.rows[0].result);
+
+      // Both authored sessions for 08-02 are skipped (reported once, not
+      // twice), but 08-03 -- a different, non-overlapping date -- still
+      // gets its new workout.
+      expect(result.skippedDates).toEqual(["2027-08-02"]);
+      expect(result.workoutsCreated).toBe(1);
+
+      const rows = await c.query(
+        "select day_label, session_slot from public.scheduled_workouts where athlete_id = $1 and scheduled_date = '2027-08-02'",
+        [IDS.athleteA],
+      );
+      // Still exactly the one pre-existing row -- not duplicated, not
+      // clobbered by either the AM or the PM session.
+      expect(rows.rows).toEqual([{ day_label: "Pre-existing manual workout", session_slot: null }]);
+
+      const nextDayRows = await c.query(
+        "select day_label from public.scheduled_workouts where athlete_id = $1 and scheduled_date = '2027-08-03'",
+        [IDS.athleteA],
+      );
+      expect(nextDayRows.rows).toEqual([{ day_label: "Easy" }]);
+    });
+  });
+
+  it("a single-session (non-doubling) assignment is unaffected by this fix", async () => {
+    // Exercises the same code path as every pre-existing test in this
+    // file (daysJson has one session, sessionSlot null) -- confirms the
+    // snapshot-based guard still behaves identically for the common case.
+    const result = await asUser(IDS.coachA, (c) =>
+      c
+        .query("select assign_program_generation($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb) as result", [
+          programA.id,
+          variantA.id,
+          IDS.athleteA,
+          phasesJson,
+          daysJson,
+          weeksJson,
+        ])
+        .then((r) => r.rows[0].result),
+    );
+    expect(result.phasesCreated).toBe(1);
+    expect(result.workoutsCreated).toBe(1);
+    expect(result.skippedDates).toEqual([]);
+  });
+});
