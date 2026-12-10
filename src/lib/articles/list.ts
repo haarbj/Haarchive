@@ -59,9 +59,15 @@ export function selectRelatedArticles(
   currentSlug: string,
   tags: string[],
   limit = 3,
+  // Every other article in the current one's own series, if it has one --
+  // a Series Navigator already lists them, so they must never also appear
+  // immediately below it as a "recommendation" (see the Series Navigator's
+  // own mandatory dedup rule).
+  excludeSlugs: string[] = [],
 ): PublishedArticleListItem[] {
   const currentTags = new Set(tags);
-  const candidates = all.filter((article) => article.slug !== currentSlug);
+  const excluded = new Set([currentSlug, ...excludeSlugs]);
+  const candidates = all.filter((article) => !excluded.has(article.slug));
 
   const scored = candidates.map((article) => ({
     article,

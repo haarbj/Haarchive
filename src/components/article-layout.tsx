@@ -14,11 +14,13 @@ import { countTopLevelSections, estimateReadingMinutes } from "@/lib/reading-tim
 import type { PublicCitation } from "@/lib/articles/citations";
 import type { ArticleAttribution } from "@/lib/articles/attribution";
 import type { PublishedArticleListItem } from "@/lib/articles/list";
+import type { ArticleSeriesContext } from "@/lib/articles/series";
 import { ArticleCitations } from "@/components/article-citations";
 import { ArticleOverview } from "@/components/article-overview";
 import { ChapterNav } from "@/components/chapter-nav";
 import { ContentBlocks } from "@/components/content-blocks";
 import { ContinueReading } from "@/components/continue-reading";
+import { SeriesNavigator } from "@/components/series-navigator";
 import { QuestionsCta } from "@/components/questions-cta";
 import { ReadingProgressBar } from "@/components/reading-progress-bar";
 import { TableOfContents, type TocHeading } from "@/components/table-of-contents";
@@ -52,9 +54,15 @@ type ArticleLayoutProps = {
   coverImageUrl?: string | null;
   // Same DB-backed-only scope again -- see selectRelatedArticles in
   // lib/articles/list.ts for how these are chosen (existing article data
-  // only, no invented metadata). Renders as "Continue Reading" near the
-  // end of the page, right after Sources.
+  // only, no invented metadata; already excludes this article's own
+  // series siblings, see [slug]/page.tsx). Renders as "Continue Reading"
+  // near the end of the page, right after Sources / the Series Navigator.
   relatedArticles?: PublishedArticleListItem[];
+  // Same DB-backed-only scope again -- set only when this article belongs
+  // to a series (see loadSeriesContextForArticle). Renders the Series
+  // Navigator directly before Continue Reading.
+  articleId?: string;
+  seriesContext?: ArticleSeriesContext | null;
 };
 
 // Extracted from the isArticle branch of [slug]/page.tsx -- the sticky
@@ -73,6 +81,8 @@ export async function ArticleLayout({
   citations,
   coverImageUrl,
   relatedArticles,
+  articleId,
+  seriesContext,
 }: ArticleLayoutProps) {
   const headings: TocHeading[] = content
     .filter((block) => block.type === "heading")
@@ -208,6 +218,7 @@ export async function ArticleLayout({
 
       {attribution ? (
         <>
+          {seriesContext && articleId ? <SeriesNavigator context={seriesContext} currentArticleId={articleId} /> : null}
           <ContinueReading articles={relatedArticles ?? []} />
           {/* "Continue Exploring" -- plain text links to the four domains,
               not a giant CTA card. The archive itself is the CTA. */}

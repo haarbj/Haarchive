@@ -10,6 +10,7 @@ import type { ContentBlock } from "@/lib/sections";
 import { ALLOWED_ARTICLE_TRANSITIONS } from "@/lib/articles/constants";
 import { StatusPanel } from "./status-panel";
 import { ContributorsPanel, type ContributorRow } from "./contributors-panel";
+import { SeriesPanel, type SeriesMembershipInfo, type SeriesOption } from "./series-panel";
 import { BackLink } from "@/components/ui/back-link";
 import { Container } from "@/components/ui/container";
 import { Heading } from "@/components/ui/heading";
@@ -37,6 +38,8 @@ type CitationRow = {
 };
 type CommentRow = { id: string; user_id: string | null; block_index: number | null; comment: string; resolved: boolean };
 type ContributorRawRow = { id: string; user_id: string; contributor_role: string };
+type SeriesRow = { id: string; title: string };
+type MembershipRow = { id: string; series_id: string; position: number; is_announced: boolean };
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -49,35 +52,49 @@ export default async function AdminArticleDetailPage({ params }: { params: Promi
   const { id } = await params;
   const admin = createServiceRoleClient();
 
-  const [{ data: article }, { data: citations }, { data: comments }, { data: contributorRows }, allUsers, eligibleUsers] =
-    await Promise.all([
-      admin.from("articles").select("*").eq("id", id).maybeSingle<ArticleRow>(),
-      admin
-        .from("article_citations")
-        .select("paper_title, authors, year, link_or_doi, topic, claim_supported")
-        .eq("article_id", id)
-        .returns<CitationRow[]>(),
-      admin
-        .from("article_comments")
-        .select("id, user_id, block_index, comment, resolved")
-        .eq("article_id", id)
-        .order("created_at", { ascending: true })
-        .returns<CommentRow[]>(),
-      admin
-        .from("article_contributors")
-        .select("id, user_id, contributor_role")
-        .eq("article_id", id)
-        .returns<ContributorRawRow[]>(),
-      // Full, unfiltered list -- needed to resolve display names for
-      // contributors already assigned to this article even if their
-      // content_contributor/reviewer permission was later revoked.
-      loadAllUsers(),
-      // Filtered to actual content_contributor/reviewer permission holders
-      // -- what the "add a contributor" picker should offer (see
-      // loadEligibleContributors' own comment for why loadAllUsers itself
-      // can't be filtered: /admin/users needs the full list too).
-      loadEligibleContributors(),
-    ]);
+  const [
+    { data: article },
+    { data: citations },
+    { data: comments },
+    { data: contributorRows },
+    allUsers,
+    eligibleUsers,
+    { data: allSeries },
+    { data: ownMembership },
+  ] = await Promise.all([
+    admin.from("articles").select("*").eq("id", id).maybeSingle<ArticleRow>(),
+    admin
+      .from("article_citations")
+      .select("paper_title, authors, year, link_or_doi, topic, claim_supported")
+      .eq("article_id", id)
+      .returns<CitationRow[]>(),
+    admin
+      .from("article_comments")
+      .select("id, user_id, block_index, comment, resolved")
+      .eq("article_id", id)
+      .order("created_at", { ascending: true })
+      .returns<CommentRow[]>(),
+    admin
+      .from("article_contributors")
+      .select("id, user_id, contributor_role")
+      .eq("article_id", id)
+      .returns<ContributorRawRow[]>(),
+    // Full, unfiltered list -- needed to resolve display names for
+    // contributors already assigned to this article even if their
+    // content_contributor/reviewer permission was later revoked.
+    loadAllUsers(),
+    // Filtered to actual content_contributor/reviewer permission holders
+    // -- what the "add a contributor" picker should offer (see
+    // loadEligibleContributors' own comment for why loadAllUsers itself
+    // can't be filtered: /admin/users needs the full list too).
+    loadEligibleContributors(),
+    admin.from("article_series").select("id, title").order("created_at", { ascending: true }).returns<SeriesRow[]>(),
+    admin
+      .from("article_series_memberships")
+      .select("id, series_id, position, is_announced")
+      .eq("article_id", id)
+      .maybeSingle<MembershipRow>(),
+  ]);
 
   if (!article) notFound();
 
@@ -95,6 +112,18 @@ export default async function AdminArticleDetailPage({ params }: { params: Promi
   // picker entirely once assigned.
   const assignedUserIds = new Set(contributors.map((c) => c.userId));
   const addableUsers = eligibleUsers.filter((u) => !assignedUserIds.has(u.id));
+
+  const seriesOptions: SeriesOption[] = (allSeries ?? []).map((s) => ({ id: s.id, title: s.title }));
+  const seriesTitleById = new Map(seriesOptions.map((s) => [s.id, s.title]));
+  const membership: SeriesMembershipInfo | null = ownMembership
+    ? {
+        id: ownMembership.id,
+        seriesId: ownMembership.series_id,
+        seriesTitle: seriesTitleById.get(ownMembership.series_id) ?? "Series",
+        position: ownMembership.position,
+        isAnnounced: ownMembership.is_announced,
+      }
+    : null;
 
   return (
     <Container variant="dashboard">
@@ -144,6 +173,13 @@ export default async function AdminArticleDetailPage({ params }: { params: Promi
           <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Contributors</h2>
           <div className="mt-3">
             <ContributorsPanel articleId={article.id} contributors={contributors} users={addableUsers} />
+          </div>
+        </Card>
+
+        <Card padding="md">
+          <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Series</h2>
+          <div className="mt-3">
+            <SeriesPanel articleId={article.id} membership={membership} seriesOptions={seriesOptions} />
           </div>
         </Card>
 

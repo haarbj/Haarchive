@@ -20,6 +20,13 @@ type ArticleHeroProps = {
   contentSlug: string;
   content: ContentBlock[];
   initialBookmarked: boolean;
+  // "Fueling Fridays · Part 3" -- only set for an article belonging to a
+  // series (see seriesEyebrowText in series-navigator.tsx). A separate
+  // line from the type/evidence eyebrow above, rendered directly above
+  // the existing subtitle rather than merged into that line -- the
+  // subtitle itself is untouched either way (see this feature's own
+  // "the existing subtitle remains intact and editable" rule).
+  seriesEyebrow?: string | null;
 };
 
 // Text-only hero: eyebrow (+ Save/Notes inline on the same line), serif
@@ -38,6 +45,7 @@ export function ArticleHero({
   contentSlug,
   content,
   initialBookmarked,
+  seriesEyebrow,
 }: ArticleHeroProps) {
   const { authors, contributors, reviewers, publishedAt, evidenceCategory } = attribution;
   const evidenceLabel =
@@ -120,6 +128,11 @@ export function ArticleHero({
       <h1 className="font-serif mt-3 text-4xl leading-[1.1] font-medium tracking-tight text-balance text-zinc-900 sm:text-5xl lg:text-6xl dark:text-white">
         {title}
       </h1>
+      {seriesEyebrow ? (
+        <p className="mt-4 text-xs font-semibold tracking-[0.2em] text-zinc-500 uppercase dark:text-zinc-400">
+          {seriesEyebrow}
+        </p>
+      ) : null}
       {mission ? <p className="mt-4 max-w-3xl text-lg leading-8 text-zinc-600 dark:text-zinc-300">{mission}</p> : null}
       {creditsRow}
       {supportingCredits}

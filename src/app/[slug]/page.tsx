@@ -20,6 +20,8 @@ import { buildArticleAttribution, type ArticleAttribution } from "@/lib/articles
 import { ARTICLE_TYPE_LABELS, type ArticleType } from "@/lib/articles/constants";
 import { mapPublicCitationRow, type PublicCitation } from "@/lib/articles/citations";
 import { loadPublishedArticleList, selectRelatedArticles } from "@/lib/articles/list";
+import { loadPublicSeriesGroups, loadSeriesContextForArticle, seriesEyebrowText } from "@/lib/articles/series";
+import { SeriesIndexSection } from "@/components/series-index-section";
 import { getBookmarkStatus } from "@/app/bookmark-actions";
 import type { Article } from "@/lib/articles/types";
 import { formatDate, titleCase } from "@/lib/format";
@@ -531,14 +533,24 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
     // lists alongside the hand-authored essays are the contributor
     // pipeline's actual output (see /contribute/articles).
     const allPublishedArticles = section.articleSlugs ? await loadPublishedArticleList() : [];
+    // Every publicly-visible Series group -- rendered between Featured and
+    // the standalone list below. A published article belonging to any
+    // series is excluded from Featured and the standalone list (it
+    // appears once, inside its own series group, never twice) -- see this
+    // feature's own "never duplicate a series article" rule.
+    const seriesGroups = section.articleSlugs ? await loadPublicSeriesGroups() : [];
+    const seriesArticleSlugs = new Set(
+      seriesGroups.flatMap((group) => group.installments.filter((i) => i.isPublished).map((i) => i.slug)),
+    );
+    const standaloneCandidates = allPublishedArticles.filter((article) => !seriesArticleSlugs.has(article.slug));
     // Tags are stored lowercase (see parseTags in validation/articles.ts),
     // and the tag pill links pass the raw stored value through untouched
     // -- titleCase() only ever applies at render time -- so this is a
     // plain, exact, case-sensitive match against real data, not a fuzzy
     // text search.
     const publishedArticles = activeTag
-      ? allPublishedArticles.filter((article) => article.tags.includes(activeTag))
-      : allPublishedArticles;
+      ? standaloneCandidates.filter((article) => article.tags.includes(activeTag))
+      : standaloneCandidates;
 
     // An essay reached via the Articles index (sections.ts' articleSlugs)
     // should link back to Articles, not the broader Writing & Resources
@@ -627,6 +639,8 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
             </div>
           ) : null}
 
+          <SeriesIndexSection groups={seriesGroups} />
+
           <div className="mt-4 divide-y divide-black/10 border-t border-black/10 dark:divide-white/10 dark:border-white/10">
             {section.articleSlugs.map((articleSlug) => {
               const article = sectionMap.get(articleSlug);
@@ -713,13 +727,20 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
     notFound();
   }
 
-  const [attribution, citations, publishedArticles, initialBookmarked] = await Promise.all([
+  const [attribution, citations, publishedArticles, initialBookmarked, seriesContext] = await Promise.all([
     loadArticleAttribution(article),
     loadArticleCitations(article.id),
     loadPublishedArticleList(),
     getBookmarkStatus(article.slug),
+    loadSeriesContextForArticle(article.id),
   ]);
-  const relatedArticles = selectRelatedArticles(publishedArticles, article.slug, article.tags);
+  // Same-series siblings are already shown in the Series Navigator just
+  // above -- a mandatory exclusion so one is never also listed as a
+  // "recommendation" immediately below it (see selectRelatedArticles's own
+  // excludeSlugs param).
+  const seriesSiblingSlugs = seriesContext?.installments.map((i) => i.slug) ?? [];
+  const relatedArticles = selectRelatedArticles(publishedArticles, article.slug, article.tags, 3, seriesSiblingSlugs);
+  const seriesEyebrow = seriesContext ? seriesEyebrowText(seriesContext.series.title, seriesContext.currentPosition) : null;
   const parentCategory = categoryMap.get("archive")!;
   // Every DB-backed article belongs to the Articles pipeline (see
   // /contribute/articles), never to the broader Library category directly
@@ -751,8 +772,11 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
         contentSlug={dbSection.slug}
         content={dbSection.content!}
         initialBookmarked={initialBookmarked}
+        seriesEyebrow={seriesEyebrow}
       />
       <ArticleLayout
+        articleId={article.id}
+        seriesContext={seriesContext}
         section={dbSection}
         category={parentCategory}
         content={dbSection.content!}

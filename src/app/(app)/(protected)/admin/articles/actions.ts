@@ -161,3 +161,164 @@ export async function deleteArticleDraft(articleId: string): Promise<void> {
   await admin.from("articles").delete().eq("id", articleId);
   revalidatePath("/admin/articles");
 }
+
+// --- Article series (e.g. "Fueling Fridays") -- see
+// 20261210020000_article_series.sql for the schema, and
+// src/lib/articles/series.ts for how this data gets resolved for public
+// rendering. No separate publishing workflow here: a series' own fields
+// (title/description/planned_total/cadence_label/is_completed) and an
+// installment's position/is_announced are the whole authoring surface.
+
+export async function createSeries(_prevState: ArticleAdminState, formData: FormData): Promise<ArticleAdminState> {
+  const session = await requireAdmin();
+  if (!session) return { error: "Not authorized." };
+
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  if (!title || !description) return { error: "Title and description are required." };
+
+  const plannedTotalRaw = String(formData.get("plannedTotal") ?? "").trim();
+  const plannedTotal = plannedTotalRaw ? Number(plannedTotalRaw) : null;
+  if (plannedTotal !== null && (!Number.isInteger(plannedTotal) || plannedTotal <= 0)) {
+    return { error: "Planned total must be a positive whole number, or left blank for open-ended." };
+  }
+  const cadenceLabel = String(formData.get("cadenceLabel") ?? "").trim() || null;
+
+  const admin = createServiceRoleClient();
+  const { error } = await admin.from("article_series").insert({
+    title,
+    description,
+    planned_total: plannedTotal,
+    cadence_label: cadenceLabel,
+  });
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/articles/series");
+  revalidatePath("/articles");
+  return { success: true };
+}
+
+export async function updateSeries(_prevState: ArticleAdminState, formData: FormData): Promise<ArticleAdminState> {
+  const session = await requireAdmin();
+  if (!session) return { error: "Not authorized." };
+
+  const seriesId = formData.get("seriesId");
+  if (typeof seriesId !== "string") return { error: "Missing series." };
+
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  if (!title || !description) return { error: "Title and description are required." };
+
+  const plannedTotalRaw = String(formData.get("plannedTotal") ?? "").trim();
+  const plannedTotal = plannedTotalRaw ? Number(plannedTotalRaw) : null;
+  if (plannedTotal !== null && (!Number.isInteger(plannedTotal) || plannedTotal <= 0)) {
+    return { error: "Planned total must be a positive whole number, or left blank for open-ended." };
+  }
+  const cadenceLabel = String(formData.get("cadenceLabel") ?? "").trim() || null;
+  const isCompleted = formData.get("isCompleted") === "on";
+
+  const admin = createServiceRoleClient();
+  const { error } = await admin
+    .from("article_series")
+    .update({
+      title,
+      description,
+      planned_total: plannedTotal,
+      cadence_label: cadenceLabel,
+      is_completed: isCompleted,
+    })
+    .eq("id", seriesId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/admin/articles/series");
+  revalidatePath("/articles");
+  return { success: true };
+}
+
+// Assigns an article to a series at a given editorial position -- an
+// article can belong to at most one series (article_id is unique on
+// article_series_memberships), and (series_id, position) must be unique,
+// so a position collision surfaces as a plain, real error rather than a
+// silently overwritten row.
+export async function assignArticleToSeries(
+  _prevState: ArticleAdminState,
+  formData: FormData,
+): Promise<ArticleAdminState> {
+  const session = await requireAdmin();
+  if (!session) return { error: "Not authorized." };
+
+  const articleId = formData.get("articleId");
+  const seriesId = formData.get("seriesId");
+  const positionRaw = String(formData.get("position") ?? "").trim();
+  if (typeof articleId !== "string" || typeof seriesId !== "string" || !seriesId) {
+    return { error: "Choose a series." };
+  }
+  const position = Number(positionRaw);
+  if (!Number.isInteger(position) || position <= 0) {
+    return { error: "Position must be a positive whole number." };
+  }
+
+  const admin = createServiceRoleClient();
+  const { error } = await admin.from("article_series_memberships").insert({
+    article_id: articleId,
+    series_id: seriesId,
+    position,
+  });
+  if (error) {
+    if (error.code === "23505") return { error: "That position is already taken in this series, or this article is already in a series." };
+    return { error: error.message };
+  }
+
+  revalidatePath(`/admin/articles/${articleId}`);
+  revalidatePath("/articles");
+  return { success: true };
+}
+
+// Moving an article to a different series, or changing its position,
+// both go through here -- either way the eyebrow/dashboard
+// grouping/navigator everywhere are purely derived from this one row, so
+// nothing else needs updating (see series.ts's own comment on automatic
+// numbering).
+export async function updateSeriesMembership(
+  membershipId: string,
+  articleId: string,
+  fields: { seriesId?: string; position?: number; isAnnounced?: boolean },
+): Promise<{ error?: string }> {
+  const session = await requireAdmin();
+  if (!session) return { error: "Not authorized." };
+
+  const update: { series_id?: string; position?: number; is_announced?: boolean } = {};
+  if (fields.seriesId !== undefined) update.series_id = fields.seriesId;
+  if (fields.position !== undefined) {
+    if (!Number.isInteger(fields.position) || fields.position <= 0) {
+      return { error: "Position must be a positive whole number." };
+    }
+    update.position = fields.position;
+  }
+  if (fields.isAnnounced !== undefined) update.is_announced = fields.isAnnounced;
+
+  const admin = createServiceRoleClient();
+  const { error } = await admin.from("article_series_memberships").update(update).eq("id", membershipId);
+  if (error) {
+    if (error.code === "23505") return { error: "That position is already taken in this series." };
+    return { error: error.message };
+  }
+
+  revalidatePath(`/admin/articles/${articleId}`);
+  revalidatePath("/articles");
+  return {};
+}
+
+// Removing an article from a series restores its standalone presentation
+// everywhere (Featured eligibility, the standalone list, recommendations)
+// -- purely a consequence of the membership row no longer existing, no
+// other field to reset.
+export async function removeArticleFromSeries(membershipId: string, articleId: string): Promise<void> {
+  const session = await requireAdmin();
+  if (!session) return;
+
+  const admin = createServiceRoleClient();
+  await admin.from("article_series_memberships").delete().eq("id", membershipId);
+  revalidatePath(`/admin/articles/${articleId}`);
+  revalidatePath("/articles");
+}
