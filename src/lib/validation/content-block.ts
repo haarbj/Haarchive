@@ -69,7 +69,54 @@ export const contentBlockSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("figure"),
-    figureId: z.enum(["boston-marathon-fueling", "gastric-emptying-explorer", "carbohydrate-transport-diagram"]),
+    // Kept in sync BY HAND with the figureId union in sections.ts -- this
+    // list had drifted to only its first 3 entries (everything added
+    // since was never appended here), which broke re-saving any existing
+    // article whose content already contained one of the missing figure
+    // ids. Add a new entry here in the same change that adds one to
+    // sections.ts's ContentBlock["figure"]["figureId"] union.
+    figureId: z.enum([
+      "boston-marathon-fueling",
+      "gastric-emptying-explorer",
+      "carbohydrate-transport-diagram",
+      "intensity-domains-diagram",
+      "oxygen-delivery-pipeline",
+      "lactate-shuttle",
+      "size-principle-explorer",
+      "oxygen-debt",
+      "breathing-rhythm-explorer",
+      "crossover-point",
+      "pacing-template",
+      "supercompensation-explorer",
+      "capillary-densification",
+      "deflection-point",
+      "double-threshold-split",
+      "polarized-poles",
+      "interval-bouts",
+      "radcliffe-longitudinal",
+      "heart-rate-lag",
+      "cardiac-drift",
+      "dfa-alpha1-crossing",
+      "race-pace-curve",
+      "race-time-distribution",
+      "three-prediction-models",
+      "prediction-error-widening",
+      "fueling-window",
+      "carb-ceiling",
+      "gut-training-progression",
+      "diverging-recovery-clocks",
+      "soreness-vs-tone",
+      "sleep-injury-risk",
+      "overtraining-cluster",
+      "cycle-framework-vs-evidence",
+      "refueling-window-comparison",
+      "heart-rate-myth-vs-talk-test",
+      "vena-cava-compression",
+      "central-vs-peripheral-vo2max",
+      "recovery-spacing-by-decade",
+      "centenarian-decathlon",
+      "energy-systems-contribution",
+    ]),
   }),
 ]);
 
