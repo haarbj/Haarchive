@@ -52,6 +52,12 @@ export type ReleaseNote = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    date: "2026-12-10",
+    headline: "Mental Training launch announcement added for every account",
+    detail:
+      "Signed-in accounts now see a one-time banner pointing to Mental Training the next time they sign in, with a short release page at /updates/mental-training explaining what it is and how it works. Dismissing the banner, or clicking through to the release page, hides it for good on that account across every device; it also stops showing on its own after March 10, 2027 if nobody has seen it by then.",
+  },
+  {
     date: "2026-12-06",
     headline: "Fixed: unassigning a Mental Training routine, and the View-as account menu, both silently did nothing",
     detail:
