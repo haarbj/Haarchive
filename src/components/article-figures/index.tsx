@@ -40,6 +40,7 @@ import { VenaCavaCompressionDiagram } from "@/components/article-figures/vena-ca
 import { CentralVsPeripheralVo2MaxDiagram } from "@/components/article-figures/central-vs-peripheral-vo2max-diagram";
 import { RecoverySpacingByDecadeDiagram } from "@/components/article-figures/recovery-spacing-by-decade-diagram";
 import { CentenarianDecathlonDiagram } from "@/components/article-figures/centenarian-decathlon-diagram";
+import { EnergySystemsContributionDiagram } from "@/components/article-figures/energy-systems-contribution-diagram";
 
 type FigureBlock = Extract<ContentBlock, { type: "figure" }>;
 export type ArticleFigureId = FigureBlock["figureId"];
@@ -89,6 +90,7 @@ const articleFigures: Record<ArticleFigureId, ComponentType> = {
   "central-vs-peripheral-vo2max": CentralVsPeripheralVo2MaxDiagram,
   "recovery-spacing-by-decade": RecoverySpacingByDecadeDiagram,
   "centenarian-decathlon": CentenarianDecathlonDiagram,
+  "energy-systems-contribution": EnergySystemsContributionDiagram,
 };
 
 type ArticleFigureProps = {

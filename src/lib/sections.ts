@@ -158,7 +158,8 @@ export type ContentBlock =
         | "vena-cava-compression"
         | "central-vs-peripheral-vo2max"
         | "recovery-spacing-by-decade"
-        | "centenarian-decathlon";
+        | "centenarian-decathlon"
+        | "energy-systems-contribution";
     };
 
 export type Section = {
