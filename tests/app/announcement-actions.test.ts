@@ -22,6 +22,7 @@ import type { AppSession } from "@/lib/auth/session";
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 function baseSession(overrides: Partial<NonNullable<AppSession>> = {}): AppSession {
@@ -95,6 +96,20 @@ describe("loadUndismissedAnnouncements", () => {
 
     const result = await loadUndismissedAnnouncements();
     expect(result.find((a) => a.key === "mental-training-launch")).toBeDefined();
+  });
+
+  it("excludes an expired announcement even when never dismissed", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-11T00:00:00Z"));
+    vi.mocked(getAppSession).mockResolvedValue(baseSession());
+    const { client } = createScriptedSupabaseClient(
+      [{ table: "announcement_dismissals", result: { data: [], error: null } }],
+      "user-1",
+    );
+    vi.mocked(createServiceRoleClient).mockReturnValue(client as never);
+
+    const result = await loadUndismissedAnnouncements();
+    expect(result.find((a) => a.key === "mental-training-launch")).toBeUndefined();
   });
 });
 

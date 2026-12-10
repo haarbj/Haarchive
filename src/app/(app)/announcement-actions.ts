@@ -36,7 +36,11 @@ export async function loadUndismissedAnnouncements(): Promise<AnnouncementState[
     .returns<{ announcement_key: string; dismissed_at: string | null }[]>();
 
   const dismissedKeys = new Set((data ?? []).filter((r) => r.dismissed_at != null).map((r) => r.announcement_key));
-  return announcements.filter((a) => !dismissedKeys.has(a.key)).map((a) => ({ key: a.key, notificationText: a.notificationText, releaseHref: a.releaseHref }));
+  const now = Date.now();
+  return announcements
+    .filter((a) => !dismissedKeys.has(a.key))
+    .filter((a) => !a.expiresAt || new Date(a.expiresAt).getTime() > now)
+    .map((a) => ({ key: a.key, notificationText: a.notificationText, releaseHref: a.releaseHref }));
 }
 
 /** Records that the banner was shown this session, without dismissing it -- a user who hasn't acted on it yet should still see it next time. Upsert, since a later call (another tab, another day) just restates the same fact. */
