@@ -28,8 +28,8 @@ export function SeriesNavigator({ context, currentArticleId }: { context: Articl
         {series.cadenceLabel ? ` · ${series.cadenceLabel}` : ""}
       </p>
       <p className="mt-4 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
-        Every installment is independently readable on its own. This order reflects the editorial progression of the
-        subject, not a prerequisite -- start wherever is most useful to you.
+        Every installment is independently readable. Read in order for the full progression, or jump to the part
+        that answers your question.
       </p>
 
       <ol className="mt-6 divide-y divide-black/10 dark:divide-white/10" aria-label={`Installments in ${series.title}`}>
