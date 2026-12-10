@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader } from "next/font/google";
 
+import { AccountAnnouncementBanner } from "@/components/account-announcement-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -125,6 +126,7 @@ export default function RootLayout({
             redaction logic. */}
         <div id="page-content">
           <SiteHeader />
+          <AccountAnnouncementBanner />
           <main>{children}</main>
           <SiteFooter />
         </div>

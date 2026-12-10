@@ -55,6 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: article.published_at ?? undefined,
     })),
     { url: "https://brodyhaar.com/faq" },
+    { url: "https://brodyhaar.com/updates/mental-training" },
     { url: "https://brodyhaar.com/privacy-policy" },
     { url: "https://brodyhaar.com/release-notes", lastModified: mostRecentSiteUpdate },
     { url: "https://brodyhaar.com/questions" },
