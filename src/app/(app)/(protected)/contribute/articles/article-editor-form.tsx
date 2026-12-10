@@ -7,7 +7,8 @@ import { ARTICLE_TYPES, ARTICLE_TYPE_LABELS, EVIDENCE_CATEGORIES, EVIDENCE_CATEG
 import type { TagOption } from "@/lib/articles/tag-options";
 import { fieldClass as baseFieldClass, labelClass } from "@/lib/form-styles";
 import { titleCase } from "@/lib/format";
-import { createArticleDraft, updateArticleDraft, uploadArticleImage, type ArticleDraftState } from "./actions";
+import { createArticleDraft, updateArticleDraft, createArticleImageUploadUrl, type ArticleDraftState } from "./actions";
+import { uploadImageDirect } from "@/lib/storage/direct-upload";
 import { ContentBlockEditor } from "./content-block-editor";
 import { CitationsEditor, type CitationDraft } from "./citations-editor";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,8 @@ import { ImageUrlField } from "@/components/ui/image-url-field";
 const fieldClass = `w-full ${baseFieldClass}`;
 
 const MAX_TAGS = 8;
+
+const uploadArticleImage = (file: Blob) => uploadImageDirect(file, "article-images", createArticleImageUploadUrl);
 
 export type ArticleEditorInitial = {
   title: string;

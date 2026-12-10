@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ALLOWED_IMAGE_TYPES, resolveImageType, withResolvedContentType } from "@/lib/validation/image-upload";
+import { ALLOWED_IMAGE_TYPES, extensionForImageType, resolveImageType, withResolvedContentType } from "@/lib/validation/image-upload";
 
 // Real file header bytes, not invented -- the exact signature each format
 // actually starts with.
@@ -45,6 +45,21 @@ describe("resolveImageType", () => {
   it("returns null for a genuinely unsupported file, declared or not", async () => {
     expect(await resolveImageType(blobOf(TEXT_BYTES, ""))).toBeNull();
     expect(await resolveImageType(blobOf(TEXT_BYTES, "text/plain"))).toBe(null);
+  });
+});
+
+describe("extensionForImageType", () => {
+  // jpeg is the one irregular case (the MIME subtype doesn't match the
+  // conventional file extension) -- every other allowed type's extension
+  // is just its MIME subtype as-is.
+  it("maps image/jpeg to the 'jpg' extension", () => {
+    expect(extensionForImageType("image/jpeg")).toBe("jpg");
+  });
+
+  it("uses the MIME subtype directly for every other allowed type", () => {
+    expect(extensionForImageType("image/png")).toBe("png");
+    expect(extensionForImageType("image/webp")).toBe("webp");
+    expect(extensionForImageType("image/gif")).toBe("gif");
   });
 });
 

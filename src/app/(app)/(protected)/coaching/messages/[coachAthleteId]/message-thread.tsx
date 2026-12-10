@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { createClient } from "@/lib/db/client";
 import { formatRelativeTime } from "@/lib/format";
-import { sendCoachAthleteMessage, markThreadRead, type SendMessageState } from "../actions";
+import { MAX_IMAGE_BYTES, MAX_IMAGE_BYTES_LABEL, resolveImageType, withResolvedContentType } from "@/lib/validation/image-upload";
+import { sendCoachAthleteMessage, createMessageImageUploadUrl, markThreadRead, type SendMessageState } from "../actions";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 
@@ -47,10 +48,20 @@ export function MessageThread({
   // blip shouldn't wipe a real, already-loaded conversation, only flag
   // that the most recent refresh didn't succeed.
   const [loadError, setLoadError] = useState<string | null>(initialLoadError);
-  const [state, formAction, isPending] = useActionState<SendMessageState, FormData>(
+  const [state, dispatch, isPending] = useActionState<SendMessageState, FormData>(
     sendCoachAthleteMessage.bind(null, coachAthleteId),
     {},
   );
+  // The image (if any) now has to be uploaded directly to Supabase Storage
+  // from this component before dispatch() ever runs -- see
+  // lib/storage/direct-upload.ts's own comment for why: a Server Action's
+  // request body is capped at a hard, platform-level 4.5 MB, well under
+  // what this app's own (now-removed) size check assumed was fine. That
+  // upload step can itself fail, which is a distinct error from anything
+  // sendCoachAthleteMessage itself can return, hence its own state here
+  // rather than overloading `state.error`.
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -136,7 +147,54 @@ export function MessageThread({
 
   function clearSelectedImage() {
     setSelectedImage(null);
+    setUploadError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  // Replaces a plain `<form action={dispatch}>` -- an image (if any) has
+  // to be uploaded directly to Supabase Storage first (see the
+  // isUploadingImage state's own comment), and only once that succeeds
+  // does the real send action run, now carrying the already-uploaded
+  // path instead of the raw file.
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!formRef.current) return;
+    const formData = new FormData(formRef.current);
+    formData.delete("image");
+    setUploadError(null);
+
+    if (selectedImage) {
+      if (selectedImage.size > MAX_IMAGE_BYTES) {
+        setUploadError(`Image is too large. Keep it under ${MAX_IMAGE_BYTES_LABEL}.`);
+        return;
+      }
+      const resolvedType = await resolveImageType(selectedImage);
+      if (!resolvedType) {
+        setUploadError("Unsupported image type. Use PNG, JPEG, WebP, or GIF.");
+        return;
+      }
+      setIsUploadingImage(true);
+      const minted = await createMessageImageUploadUrl(coachAthleteId, resolvedType);
+      if ("error" in minted) {
+        setIsUploadingImage(false);
+        setUploadError(minted.error);
+        return;
+      }
+      const supabase = createClient();
+      const { error } = await supabase.storage
+        .from("message-images")
+        .uploadToSignedUrl(minted.path, minted.token, withResolvedContentType(selectedImage, resolvedType), {
+          contentType: resolvedType,
+        });
+      setIsUploadingImage(false);
+      if (error) {
+        setUploadError(error.message);
+        return;
+      }
+      formData.set("imagePath", minted.path);
+    }
+
+    dispatch(formData);
   }
 
   // A message just finished sending -- poll immediately instead of waiting
@@ -229,7 +287,7 @@ export function MessageThread({
         </div>
       ) : null}
 
-      <form ref={formRef} action={formAction} className="mt-3 flex items-start gap-2">
+      <form ref={formRef} onSubmit={handleSubmit} className="mt-3 flex items-start gap-2">
         <textarea
           name="body"
           rows={1}
@@ -250,10 +308,11 @@ export function MessageThread({
             className="hidden"
           />
         </label>
-        <Button type="submit" size="sm" disabled={isPending}>
-          {isPending ? "Sending…" : "Send"}
+        <Button type="submit" size="sm" disabled={isPending || isUploadingImage}>
+          {isUploadingImage ? "Uploading…" : isPending ? "Sending…" : "Send"}
         </Button>
       </form>
+      {uploadError && <FormError className="mt-2">{uploadError}</FormError>}
       {state.error && <FormError className="mt-2">{state.error}</FormError>}
     </div>
   );

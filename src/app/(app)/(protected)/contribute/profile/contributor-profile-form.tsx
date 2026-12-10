@@ -4,12 +4,15 @@ import { useActionState, useId, useState } from "react";
 
 import { fieldClass as baseFieldClass, labelClass } from "@/lib/form-styles";
 import { updateContributorProfile } from "./actions";
-import { uploadAvatarImage } from "@/app/(app)/(protected)/settings/avatar-actions";
+import { createAvatarUploadUrl } from "@/app/(app)/(protected)/settings/avatar-actions";
+import { uploadImageDirect } from "@/lib/storage/direct-upload";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { ImageUrlField } from "@/components/ui/image-url-field";
 
 const fieldClass = `w-full ${baseFieldClass}`;
+
+const uploadAvatar = (file: Blob) => uploadImageDirect(file, "avatars", createAvatarUploadUrl);
 
 type Props = {
   displayName: string;
@@ -45,7 +48,7 @@ export function ContributorProfileForm({
           inputId={`${baseId}-avatar`}
           value={avatarPreview}
           onChange={setAvatarPreview}
-          uploadAction={uploadAvatarImage}
+          uploadAction={uploadAvatar}
           placeholder="https://…"
         />
         <input type="hidden" name="avatarUrl" value={avatarPreview} />

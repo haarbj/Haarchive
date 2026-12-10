@@ -14,6 +14,15 @@ export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 export const MAX_IMAGE_BYTES_LABEL = "8 MB";
 
+// The shared return shape of every "mint a signed upload URL" server
+// action (createAvatarUploadUrl, createArticleImageUploadUrl,
+// createMessageImageUploadUrl) -- see lib/storage/direct-upload.ts for why
+// these exist instead of a server action that accepts the file directly.
+// publicUrl is omitted by createMessageImageUploadUrl: message-images is a
+// private bucket, so there's no public URL to hand back -- the caller
+// already knows `path` is what gets stored on the message row.
+export type MintUploadUrlResult = { path: string; token: string; publicUrl?: string } | { error: string };
+
 // Real file header signatures for the four allowed formats -- the
 // fallback for resolveImageType below, when the browser couldn't supply a
 // usable `file.type`. WebP needs two separate checks (a RIFF container
@@ -94,4 +103,11 @@ export async function resolveImageType(file: Blob): Promise<string | null> {
  */
 export function withResolvedContentType(file: Blob, resolvedType: string): Blob {
   return file.type === resolvedType ? file : new Blob([file], { type: resolvedType });
+}
+
+// The one place that decides a stored file's extension from its resolved
+// MIME type -- was duplicated as the same inline ternary in three upload
+// actions before being extracted here.
+export function extensionForImageType(resolvedType: string): string {
+  return resolvedType === "image/jpeg" ? "jpg" : resolvedType.split("/")[1];
 }

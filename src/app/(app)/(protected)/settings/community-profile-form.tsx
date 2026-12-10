@@ -7,11 +7,14 @@ import { fieldClass as baseFieldClass, labelClass } from "@/lib/form-styles";
 import { useAutoSaveForm } from "@/lib/use-auto-save-form";
 import { RACE_DISTANCES } from "@/lib/race-distances";
 import { updateCommunityProfile } from "./actions";
-import { uploadAvatarImage } from "@/app/(app)/(protected)/settings/avatar-actions";
+import { createAvatarUploadUrl } from "@/app/(app)/(protected)/settings/avatar-actions";
+import { uploadImageDirect } from "@/lib/storage/direct-upload";
 import { AutoSaveStatus } from "@/components/ui/auto-save-status";
 import { ImageUrlField } from "@/components/ui/image-url-field";
 
 const fieldClass = `w-full ${baseFieldClass}`;
+
+const uploadAvatar = (file: Blob) => uploadImageDirect(file, "avatars", createAvatarUploadUrl);
 
 type CommunityProfileFormProps = {
   userId: string;
@@ -54,7 +57,7 @@ export function CommunityProfileForm({
             setAvatarUrl(url);
             scheduleSave();
           }}
-          uploadAction={uploadAvatarImage}
+          uploadAction={uploadAvatar}
           placeholder="https://…"
         />
         <input type="hidden" name="avatarUrl" value={avatarUrl} />

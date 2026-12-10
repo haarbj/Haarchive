@@ -7,7 +7,7 @@ import { getAppSession } from "@/lib/auth/session";
 import { hasContentPermission } from "@/lib/auth/permissions";
 import { createServiceRoleClient } from "@/lib/db/service-role";
 import { articleDraftSchema, citationsSchema, type CitationInput } from "@/lib/validation/articles";
-import { MAX_IMAGE_BYTES, MAX_IMAGE_BYTES_LABEL, resolveImageType, withResolvedContentType } from "@/lib/validation/image-upload";
+import { ALLOWED_IMAGE_TYPES, extensionForImageType, type MintUploadUrlResult } from "@/lib/validation/image-upload";
 import { isArticleAuthor } from "@/lib/articles/is-author";
 import { isReservedSlug, slugifyTitle } from "@/lib/articles/slugify";
 
@@ -198,29 +198,30 @@ export async function updateArticleDraft(
   return { success: true };
 }
 
-export type ImageUploadState = { url?: string; error?: string };
-
 // Lets a contributor use a photo they took themselves (no existing URL) --
 // same authorization gate as createArticleDraft, but doesn't require an
 // article to already exist since this is called mid-edit, before a draft
 // might even be saved yet.
-export async function uploadArticleImage(formData: FormData): Promise<ImageUploadState> {
+//
+// This only mints a short-lived signed Storage upload URL/token -- it
+// never receives the file's bytes. See
+// lib/storage/direct-upload.ts's own comment for why: Vercel Functions cap
+// every Server Action's request body at a hard, platform-level 4.5 MB,
+// well under what this app's own MAX_IMAGE_BYTES (8 MB) and
+// next.config.ts's bodySizeLimit (9 MB) suggest is fine -- a file in that
+// gap used to clear every check this app controls, then get silently
+// rejected by the platform before this action's own code ever ran.
+export async function createArticleImageUploadUrl(contentType: string): Promise<MintUploadUrlResult> {
   const session = await getAppSession();
   if (!session || (!session.isAdmin && !hasContentPermission(session.permissions, "content_contributor"))) {
     return { error: "Not authorized." };
   }
 
-  const file = formData.get("file");
-  if (!(file instanceof File)) return { error: "No file provided." };
-  if (file.size > MAX_IMAGE_BYTES) {
-    return { error: `Image is too large. Keep it under ${MAX_IMAGE_BYTES_LABEL}.` };
-  }
-  const resolvedType = await resolveImageType(file);
-  if (!resolvedType) {
+  if (!ALLOWED_IMAGE_TYPES.has(contentType)) {
     return { error: "Unsupported image type. Use PNG, JPEG, WebP, or GIF." };
   }
 
-  const extension = resolvedType === "image/jpeg" ? "jpg" : resolvedType.split("/")[1];
+  const extension = extensionForImageType(contentType);
   const path = `${session.userId}/${crypto.randomUUID()}.${extension}`;
 
   // Defense in depth: ImageUrlField's own caller already catches a thrown
@@ -231,15 +232,13 @@ export async function uploadArticleImage(formData: FormData): Promise<ImageUploa
   // as an unhandled server action error either.
   try {
     const admin = createServiceRoleClient();
-    const { error: uploadError } = await admin.storage
-      .from("article-images")
-      .upload(path, withResolvedContentType(file, resolvedType), { contentType: resolvedType });
-    if (uploadError) return { error: uploadError.message };
+    const { data: signed, error } = await admin.storage.from("article-images").createSignedUploadUrl(path);
+    if (error) return { error: error.message };
 
     const { data } = admin.storage.from("article-images").getPublicUrl(path);
-    return { url: data.publicUrl };
+    return { path: signed.path, token: signed.token, publicUrl: data.publicUrl };
   } catch {
-    return { error: "Couldn't upload that image. Try again." };
+    return { error: "Couldn't start that upload. Try again." };
   }
 }
 

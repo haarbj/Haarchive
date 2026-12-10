@@ -9,7 +9,7 @@ import { MAX_IMAGE_BYTES, MAX_IMAGE_BYTES_LABEL } from "@/lib/validation/image-u
 
 const fieldClass = `w-full ${baseFieldClass}`;
 
-export type ImageUploadAction = (formData: FormData) => Promise<{ url?: string; error?: string }>;
+export type ImageUploadAction = (file: Blob) => Promise<{ url?: string; error?: string }>;
 
 type ImageUrlFieldProps = {
   value: string;
@@ -40,36 +40,35 @@ export function ImageUrlField({ value, onChange, uploadAction, inputId, placehol
   // from a fresh file selection, not from re-cropping an existing `value`.
   const [pendingFile, setPendingFile] = useState<File | null>(null);
 
-  function uploadFile(file: Blob, filename: string) {
+  function uploadFile(file: Blob) {
     setUploadError(null);
-    // Checked here, before ever building the request, so an oversized file
+    // Checked here, before ever starting the upload, so an oversized file
     // (a full-resolution phone photo easily clears 8-10MB) gets a normal
-    // inline message immediately -- rather than reaching Next's own
-    // serverActions.bodySizeLimit (next.config.ts), which rejects the
-    // request before the upload action's own size check ever runs.
+    // inline message immediately. uploadAction now uploads the file's
+    // bytes directly from this browser to Supabase Storage (see
+    // lib/storage/direct-upload.ts) rather than sending them through a
+    // Server Action, so this is purely a friendly UX check now -- the
+    // bucket's own file_size_limit is the real backstop.
     if (file.size > MAX_IMAGE_BYTES) {
       setUploadError(`Image is too large. Keep it under ${MAX_IMAGE_BYTES_LABEL}.`);
       return;
     }
     startUpload(async () => {
       try {
-        const formData = new FormData();
-        formData.set("file", file, filename);
-        const result = await uploadAction(formData);
+        const result = await uploadAction(file);
         if (result.error) {
           setUploadError(result.error);
           return;
         }
         if (result.url) onChange(result.url);
       } catch {
-        // uploadAction's underlying fetch can reject instead of resolving
-        // -- e.g. a body-size-limit rejection that slipped past the check
-        // above (a differently-encoded file can still land over the wire
-        // limit), or any other unexpected server-side throw. Without this
-        // catch, that rejection propagates out of this useTransition
-        // callback and React treats it as a render error, bubbling to the
-        // nearest error boundary (a full-page "Something went wrong"
-        // crash) instead of the normal inline message this gives instead.
+        // A thrown rejection instead of a normal { error } result -- e.g.
+        // an unexpected network failure talking to Supabase Storage
+        // directly, or any other unhandled throw. Without this catch, that
+        // rejection propagates out of this useTransition callback and
+        // React treats it as a render error, bubbling to the nearest error
+        // boundary (a full-page "Something went wrong" crash) instead of
+        // the normal inline message this gives instead.
         setUploadError("Couldn't upload that image. Try again.");
       }
     });
@@ -140,14 +139,14 @@ export function ImageUrlField({ value, onChange, uploadAction, inputId, placehol
           onCancel={closeCropModal}
           onConfirm={(blob) => {
             closeCropModal();
-            uploadFile(blob, "cropped.jpg");
+            uploadFile(blob);
           }}
           onSkip={
             pendingFile
               ? () => {
                   const file = pendingFile;
                   closeCropModal();
-                  uploadFile(file, file.name);
+                  uploadFile(file);
                 }
               : undefined
           }

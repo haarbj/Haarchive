@@ -8,9 +8,12 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ImageUrlField } from "@/components/ui/image-url-field";
 import { FormattableEditable, InlineFormattableField } from "./formattable-editable";
-import { uploadArticleImage } from "./actions";
+import { createArticleImageUploadUrl } from "./actions";
+import { uploadImageDirect } from "@/lib/storage/direct-upload";
 
 const fieldClass = `w-full ${baseFieldClass}`;
+
+const uploadArticleImage = (file: Blob) => uploadImageDirect(file, "article-images", createArticleImageUploadUrl);
 
 // "calculator" is deliberately excluded here -- it's a hand-authored-only
 // block type (see the ContentBlock union in lib/sections.ts), so it never
