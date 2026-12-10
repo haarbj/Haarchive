@@ -43,14 +43,13 @@ export function AccountAnnouncementBanner() {
     dismissAnnouncement(key);
   }
 
-  // Clicking through only marks it seen (already true from the mount
-  // effect above, repeated here for clarity) -- it does NOT dismiss. Only
-  // the explicit close button does that. A reader who clicked through
-  // without using the close button still sees the banner next session;
-  // that's the literal spec ("clicking it... marks it seen", a separate
-  // thing from dismissal), not an oversight.
+  // Clicking through counts as acting on it -- same as the explicit close
+  // button, this suppresses the banner for good (dismissAnnouncement sets
+  // both seen_at and dismissed_at). Showing the same launch banner again
+  // on a later session, after the reader already opened the release page,
+  // would read as nagging rather than informing.
   function openReleasePage(key: string) {
-    markAnnouncementSeen(key);
+    dismiss(key);
   }
 
   return (
