@@ -227,7 +227,7 @@ export async function ArticleLayout({
           {seriesContext && articleId ? (
             <SeriesNavigator context={seriesContext} currentArticleId={articleId} viewerTimeZone={viewerTimeZone ?? "UTC"} />
           ) : null}
-          <ContinueReading articles={relatedArticles ?? []} />
+          <ContinueReading articles={relatedArticles ?? []} viewerTimeZone={viewerTimeZone ?? "UTC"} />
           {/* "Continue Exploring" -- plain text links to the four domains,
               not a giant CTA card. The archive itself is the CTA. */}
           <div className="mt-16 border-t border-black/10 pt-10 dark:border-white/10">

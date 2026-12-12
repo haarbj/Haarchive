@@ -9,7 +9,18 @@ import Link from "next/link";
 // even when only the pure, re-exported names are actually used.
 import type { SeriesGroup, SeriesInstallment } from "@/lib/articles/series-logic";
 import { computeDashboardVisibility, isWithinNewWindow, publicationSummary, twoDigitNumber } from "@/lib/articles/series-logic";
-import { formatDate } from "@/lib/format";
+import { formatPublishedDate } from "@/lib/format";
+
+// A Client Component, so there's no cookie dance here -- it can read the
+// browser's own zone directly and synchronously, same established
+// pattern as viewerToday() in the coaching schedule's date-range-picker.
+function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
 
 // The Series Index: appears between Featured and the standalone list on
 // /articles (see [slug]/page.tsx's "articles" index branch). One
@@ -100,7 +111,7 @@ function SeriesInstallmentRow({ installment, isNew }: { installment: SeriesInsta
           </span>
           <p className="mt-1 text-xs font-semibold tracking-[0.1em] text-zinc-500 uppercase dark:text-zinc-400">
             Coming soon
-            {installment.publishedAt ? ` · ${formatDate(installment.publishedAt.slice(0, 10))}` : ""}
+            {installment.publishedAt ? ` · ${formatPublishedDate(installment.publishedAt, browserTimeZone())}` : ""}
           </p>
         </div>
       </div>
@@ -123,7 +134,7 @@ function SeriesInstallmentRow({ installment, isNew }: { installment: SeriesInsta
         ) : null}
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           {installment.readingMinutes} min read
-          {installment.publishedAt ? ` · ${formatDate(installment.publishedAt.slice(0, 10))}` : ""}
+          {installment.publishedAt ? ` · ${formatPublishedDate(installment.publishedAt, browserTimeZone())}` : ""}
         </p>
       </div>
     </Link>

@@ -1,14 +1,22 @@
 import Link from "next/link";
 
 import type { PublishedArticleListItem } from "@/lib/articles/list";
-import { formatDate } from "@/lib/format";
+import { formatPublishedDate } from "@/lib/format";
 
 // Simple editorial text list, not a "you might also like" card carousel --
 // no dedicated related-articles component existed before this (ChapterNav
 // is Foundations-linear-order only and doesn't apply to DB articles). 2-3
 // entries, no invented metadata (see selectRelatedArticles in
 // lib/articles/list.ts for how these are chosen), sparing image use.
-export function ContinueReading({ articles }: { articles: PublishedArticleListItem[] }) {
+export function ContinueReading({
+  articles,
+  viewerTimeZone,
+}: {
+  articles: PublishedArticleListItem[];
+  // See ArticleHero's matching prop comment for why this is the viewer's
+  // zone, not the server's.
+  viewerTimeZone: string;
+}) {
   if (articles.length === 0) return null;
 
   return (
@@ -33,7 +41,7 @@ export function ContinueReading({ articles }: { articles: PublishedArticleListIt
               </h3>
               <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                 {article.readingMinutes} min read
-                {article.publishedAt ? ` · ${formatDate(article.publishedAt.slice(0, 10))}` : ""}
+                {article.publishedAt ? ` · ${formatPublishedDate(article.publishedAt, viewerTimeZone)}` : ""}
               </p>
             </div>
           </Link>
