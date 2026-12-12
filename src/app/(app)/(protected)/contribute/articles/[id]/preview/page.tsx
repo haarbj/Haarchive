@@ -10,6 +10,7 @@ import { mapArticleRow, type ArticleRow } from "@/lib/articles/map-row";
 import { mapPublicCitationRow } from "@/lib/articles/citations";
 import { categoryMap, type Section } from "@/lib/sections";
 import { estimateReadingMinutes } from "@/lib/reading-time";
+import { getViewerTimeZone } from "@/lib/viewer-timezone";
 import { ArticleHero } from "@/components/article-hero";
 import { ArticleLayout } from "@/components/article-layout";
 import { BackLink } from "@/components/ui/back-link";
@@ -167,6 +168,7 @@ export default async function PreviewArticlePage({
         // A still-unpublished draft can't have a real bookmark yet -- no
         // query needed, this is trivially always false in a preview.
         initialBookmarked={false}
+        viewerTimeZone={await getViewerTimeZone()}
       />
       <ArticleLayout
         section={previewSection}

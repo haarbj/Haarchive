@@ -9,12 +9,12 @@ It's also home to ["The Onus to Quit,"](https://brodyhaar.com/articles) an essay
 <!-- RELEASE_STATUS:START -->
 ### Current status
 
-**Latest update ([Dec 10, 2026](https://brodyhaar.com/release-notes)):** Mental Training launch announcement added for every account
+**Latest update ([Dec 11, 2026](https://brodyhaar.com/release-notes)):** Fixed: an article published in the evening could show tomorrow's date
 
 Recent highlights:
+- Mental Training launch announcement added for every account (Dec 10, 2026)
 - Fixed: unassigning a Mental Training routine, and the View-as account menu, both silently did nothing (Dec 6, 2026)
 - Fixed: a coach's View-as preview could record a practice on the wrong account (Dec 6, 2026)
-- Fixed: password-reset requests silently failed to send an email (Dec 5, 2026)
 
 Full history: [brodyhaar.com/release-notes](https://brodyhaar.com/release-notes)
 

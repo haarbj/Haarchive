@@ -117,10 +117,20 @@ export function shiftMonth(monthIso: string, deltaMonths: number): string {
 // caller already used before this fix), so a bad zone is never worse
 // than the pre-fix behavior, only a missed improvement.
 export function todayInTimeZone(timeZone: string): string {
+  return calendarDateInTimeZone(new Date(), timeZone);
+}
+
+// The same question as todayInTimeZone, but for an arbitrary instant
+// rather than "right now" -- e.g. an article's published_at. A full
+// instant's UTC calendar date is routinely a day ahead of the zone it was
+// actually published in (anyone publishing in the evening across most of
+// the Americas), the exact mislabeling todayInTimeZone's own comment
+// describes, just applied to a past moment instead of the current one.
+export function calendarDateInTimeZone(at: Date, timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
   } catch {
-    return new Date().toISOString().slice(0, 10);
+    return at.toISOString().slice(0, 10);
   }
 }
 

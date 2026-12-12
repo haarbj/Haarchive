@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type { ArticleSeriesContext } from "@/lib/articles/series";
 import { publicationSummary, twoDigitNumber } from "@/lib/articles/series";
-import { formatDate } from "@/lib/format";
+import { formatPublishedDate } from "@/lib/format";
 
 // Below the article, before general recommendations (see article-layout.tsx)
 // -- always fully expanded (this is a short, curated list of publicly
@@ -10,7 +10,17 @@ import { formatDate } from "@/lib/format";
 // loadSeriesContextForArticle's own comment). Same hairline/serif/eyebrow
 // vocabulary as ContinueReading, just with one more state per row
 // (published/current/announced-upcoming) instead of one.
-export function SeriesNavigator({ context, currentArticleId }: { context: ArticleSeriesContext; currentArticleId: string }) {
+export function SeriesNavigator({
+  context,
+  currentArticleId,
+  viewerTimeZone,
+}: {
+  context: ArticleSeriesContext;
+  currentArticleId: string;
+  // See ArticleHero's matching prop comment for why this is the viewer's
+  // zone, not the server's.
+  viewerTimeZone: string;
+}) {
   const { series, installments } = context;
   const publishedCount = installments.filter((i) => i.isPublished).length;
 
@@ -88,7 +98,7 @@ export function SeriesNavigator({ context, currentArticleId }: { context: Articl
                   </span>
                   <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
                     {installment.readingMinutes} min read
-                    {installment.publishedAt ? ` · ${formatDate(installment.publishedAt.slice(0, 10))}` : ""}
+                    {installment.publishedAt ? ` · ${formatPublishedDate(installment.publishedAt, viewerTimeZone)}` : ""}
                   </p>
                 </div>
               </Link>

@@ -52,6 +52,12 @@ export type ReleaseNote = {
 
 export const releaseNotes: ReleaseNote[] = [
   {
+    date: "2026-12-11",
+    headline: "Fixed: an article published in the evening could show tomorrow's date",
+    detail:
+      "Published dates on article pages (the hero byline, the Articles index, and the Series Navigator) were read off the UTC calendar date of the publish timestamp, which is a day ahead of reality for most evening publishes across the Americas. These now resolve in the viewer's own timezone, the same fix already in place for \"today\" elsewhere on the site.",
+  },
+  {
     date: "2026-12-10",
     headline: "Mental Training launch announcement added for every account",
     detail:

@@ -63,6 +63,11 @@ type ArticleLayoutProps = {
   // Navigator directly before Continue Reading.
   articleId?: string;
   seriesContext?: ArticleSeriesContext | null;
+  // Threaded through to SeriesNavigator -- see that component's own prop
+  // comment and ArticleHero's matching one for why this is the viewer's
+  // zone, not the server's. Only ever consumed when seriesContext is also
+  // set (a Foundations page has neither), so omitting it elsewhere is fine.
+  viewerTimeZone?: string;
 };
 
 // Extracted from the isArticle branch of [slug]/page.tsx -- the sticky
@@ -83,6 +88,7 @@ export async function ArticleLayout({
   relatedArticles,
   articleId,
   seriesContext,
+  viewerTimeZone,
 }: ArticleLayoutProps) {
   const headings: TocHeading[] = content
     .filter((block) => block.type === "heading")
@@ -218,7 +224,9 @@ export async function ArticleLayout({
 
       {attribution ? (
         <>
-          {seriesContext && articleId ? <SeriesNavigator context={seriesContext} currentArticleId={articleId} /> : null}
+          {seriesContext && articleId ? (
+            <SeriesNavigator context={seriesContext} currentArticleId={articleId} viewerTimeZone={viewerTimeZone ?? "UTC"} />
+          ) : null}
           <ContinueReading articles={relatedArticles ?? []} />
           {/* "Continue Exploring" -- plain text links to the four domains,
               not a giant CTA card. The archive itself is the CTA. */}

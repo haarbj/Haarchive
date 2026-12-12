@@ -1,4 +1,5 @@
 import { MILE_METERS } from "@/lib/race-distances";
+import { calendarDateInTimeZone } from "@/lib/week";
 
 export function formatDistance(meters: number): string {
   if (meters >= 42195) return "Marathon";
@@ -28,6 +29,18 @@ export function formatDate(dateStr: string): string {
     month: "short",
     day: "numeric",
   });
+}
+
+// For a full instant (an article's published_at), not a plain calendar
+// date -- formatDate's own callers used to do `publishedAt.slice(0, 10)`,
+// which reads the UTC calendar date straight off the timestamp. That's a
+// day ahead of the actual date for anyone publishing in the evening
+// across most of the Americas, since their local evening has already
+// crossed into UTC's next day (see calendarDateInTimeZone in week.ts,
+// which this resolves through instead). timeZone is the viewer's own
+// (see getViewerTimeZone in viewer-timezone.ts), not the server's.
+export function formatPublishedDate(isoTimestamp: string, timeZone: string): string {
+  return formatDate(calendarDateInTimeZone(new Date(isoTimestamp), timeZone));
 }
 
 // Same output as formatDate, but defensive on both ends: accepts a plain

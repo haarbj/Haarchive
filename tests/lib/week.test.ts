@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   addDays,
+  calendarDateInTimeZone,
   daysBetween,
   monthGridDates,
   mostRecentCompletedMonday,
@@ -182,6 +183,26 @@ describe("todayInTimeZone (resolves 'today' in the VIEWER's zone, not the server
     expect(todayInTimeZone("America/Phoenix")).toBe("2026-10-19");
     expect(todayInTimeZone("UTC")).toBe("2026-10-20");
     expect(todayInTimeZone("Australia/Sydney")).toBe("2026-10-20");
+  });
+});
+
+describe("calendarDateInTimeZone (todayInTimeZone's same question, for an arbitrary instant)", () => {
+  it("the reported case: an article published_at of 02:18 UTC on Dec 12 reads as Dec 11 for a US viewer", () => {
+    // 2026-12-12T02:18:58Z is 20:18 Dec 11 in America/Chicago and 21:18
+    // Dec 11 in America/New_York -- the exact instant that prompted this
+    // fix (an evening publish immediately after midnight UTC).
+    const publishedAt = new Date("2026-12-12T02:18:58.561Z");
+    expect(calendarDateInTimeZone(publishedAt, "America/Chicago")).toBe("2026-12-11");
+    expect(calendarDateInTimeZone(publishedAt, "America/New_York")).toBe("2026-12-11");
+  });
+
+  it("a UTC viewer sees the UTC date, same as before this function existed", () => {
+    const publishedAt = new Date("2026-12-12T02:18:58.561Z");
+    expect(calendarDateInTimeZone(publishedAt, "UTC")).toBe("2026-12-12");
+  });
+
+  it("falls back to the UTC date for a zone Intl doesn't recognize, rather than throwing", () => {
+    expect(calendarDateInTimeZone(new Date("2026-10-19T12:00:00Z"), "Not/ARealZone")).toBe("2026-10-19");
   });
 });
 

@@ -24,7 +24,8 @@ import { loadPublicSeriesGroups, loadSeriesContextForArticle, seriesEyebrowText 
 import { SeriesIndexSection } from "@/components/series-index-section";
 import { getBookmarkStatus } from "@/app/bookmark-actions";
 import type { Article } from "@/lib/articles/types";
-import { formatDate, titleCase } from "@/lib/format";
+import { formatPublishedDate, titleCase } from "@/lib/format";
+import { getViewerTimeZone } from "@/lib/viewer-timezone";
 import { estimateReadingMinutes } from "@/lib/reading-time";
 import { ContactPage } from "@/components/contact-page";
 import { CoachingLibraryHome } from "@/components/coaches/coaching-library-home";
@@ -272,6 +273,11 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
   const { tag: activeTag } = await searchParams;
   const section = sectionMap.get(slug);
   const category = categoryMap.get(slug);
+  // The viewer's own zone, not the server's (Vercel renders in UTC) --
+  // every published-date display on this page resolves through it so an
+  // evening US publish doesn't read a calendar day ahead (see
+  // formatPublishedDate's own comment).
+  const viewerTimeZone = await getViewerTimeZone();
 
   // Category landing page
   if (category) {
@@ -632,7 +638,7 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
                   ) : null}
                   <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
                     {featured.readingMinutes} min read
-                    {featured.publishedAt ? ` · ${formatDate(featured.publishedAt.slice(0, 10))}` : ""}
+                    {featured.publishedAt ? ` · ${formatPublishedDate(featured.publishedAt, viewerTimeZone)}` : ""}
                   </p>
                 </div>
               </div>
@@ -670,7 +676,7 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
                 <p className="mt-3 flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
                   <span>
                     {article.readingMinutes} min read
-                    {article.publishedAt ? ` · ${formatDate(article.publishedAt.slice(0, 10))}` : ""}
+                    {article.publishedAt ? ` · ${formatPublishedDate(article.publishedAt, viewerTimeZone)}` : ""}
                   </span>
                   <span aria-hidden="true" className="opacity-0 transition group-hover:opacity-100">
                     →
@@ -773,10 +779,12 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
         content={dbSection.content!}
         initialBookmarked={initialBookmarked}
         seriesEyebrow={seriesEyebrow}
+        viewerTimeZone={viewerTimeZone}
       />
       <ArticleLayout
         articleId={article.id}
         seriesContext={seriesContext}
+        viewerTimeZone={viewerTimeZone}
         section={dbSection}
         category={parentCategory}
         content={dbSection.content!}

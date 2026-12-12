@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateSafe, formatMiles, formatRelativeTime, formatWeekday } from "@/lib/format";
+import { formatDateSafe, formatMiles, formatPublishedDate, formatRelativeTime, formatWeekday } from "@/lib/format";
 
 function isoMinutesAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60 * 1000).toISOString();
@@ -50,6 +50,24 @@ describe("formatMiles", () => {
   it("converts an arbitrary (non-round) GPS distance to one decimal of miles", () => {
     expect(formatMiles(9977)).toBe("6.2 mi");
     expect(formatMiles(11426.3)).toBe("7.1 mi");
+  });
+});
+
+describe("formatPublishedDate", () => {
+  // Regression for the exact production report: "The Energy Behind 26.2
+  // Miles" published at 2026-12-12T02:18:58Z (an evening publish in US
+  // time) displayed as "Dec 12" when it was still Dec 11 for the
+  // publisher. formatDate(publishedAt.slice(0, 10)) read the UTC calendar
+  // date straight off the instant; formatPublishedDate resolves it in the
+  // viewer's own zone via calendarDateInTimeZone instead.
+  it("resolves the reported instant to Dec 11 for a US viewer, not Dec 12", () => {
+    const publishedAt = "2026-12-12T02:18:58.561+00:00";
+    expect(formatPublishedDate(publishedAt, "America/Chicago")).toBe(formatDateSafe("2026-12-11"));
+    expect(formatPublishedDate(publishedAt, "America/New_York")).toBe(formatDateSafe("2026-12-11"));
+  });
+
+  it("a UTC viewer still sees the UTC date for the same instant", () => {
+    expect(formatPublishedDate("2026-12-12T02:18:58.561+00:00", "UTC")).toBe(formatDateSafe("2026-12-12"));
   });
 });
 

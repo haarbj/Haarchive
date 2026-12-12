@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import type { ContentBlock } from "@/lib/sections";
-import { formatDate } from "@/lib/format";
+import { formatPublishedDate } from "@/lib/format";
 import { ARTICLE_TYPE_LABELS, EVIDENCE_CATEGORY_LABELS, type ArticleType, type EvidenceCategory } from "@/lib/articles/constants";
 import type { ArticleAttribution, ContributorAttribution } from "@/lib/articles/attribution";
 import { ArticleNotes } from "@/components/notes/article-notes";
@@ -27,6 +27,11 @@ type ArticleHeroProps = {
   // subtitle itself is untouched either way (see this feature's own
   // "the existing subtitle remains intact and editable" rule).
   seriesEyebrow?: string | null;
+  // The viewer's own IANA zone (see getViewerTimeZone in viewer-timezone.ts)
+  // -- publishedAt below is a full instant, and resolving its calendar date
+  // in the server's own zone (UTC on Vercel) mislabels it a day ahead for
+  // anyone who published in the evening (see formatPublishedDate's comment).
+  viewerTimeZone: string;
 };
 
 // Text-only hero: eyebrow (+ Save/Notes inline on the same line), serif
@@ -46,6 +51,7 @@ export function ArticleHero({
   content,
   initialBookmarked,
   seriesEyebrow,
+  viewerTimeZone,
 }: ArticleHeroProps) {
   const { authors, contributors, reviewers, publishedAt, evidenceCategory } = attribution;
   const evidenceLabel =
@@ -82,7 +88,7 @@ export function ArticleHero({
         </span>
         {authors.length === 1 && authors[0].title ? ` · ${authors[0].title}` : ""}
         {` · ${readingMinutes} min read`}
-        {publishedAt ? ` · ${formatDate(publishedAt.slice(0, 10))}` : ""}
+        {publishedAt ? ` · ${formatPublishedDate(publishedAt, viewerTimeZone)}` : ""}
       </p>
     </div>
   );
