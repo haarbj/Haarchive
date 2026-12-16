@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phaseBasisFor, tableEasyPacePercentForDayLabel, isCeilingPaceDayLabel, EASY_TABLE_DAY_LABELS } from "@/lib/private-coaching/easy-pace-table";
+import { phaseBasisFor, tableEasyPacePercentForDayLabel, isCeilingPaceDayLabel, isFemaleSex, EASY_TABLE_DAY_LABELS } from "@/lib/private-coaching/easy-pace-table";
 
 describe("phaseBasisFor", () => {
   it("anchors Supportive and Specific to marathon pace", () => {
@@ -57,6 +57,57 @@ describe("tableEasyPacePercentForDayLabel", () => {
     for (const label of EASY_TABLE_DAY_LABELS) {
       expect(tableEasyPacePercentForDayLabel(label, "5k")).not.toBeNull();
     }
+  });
+});
+
+describe("tableEasyPacePercentForDayLabel -- female adjustment (isFemale=true)", () => {
+  it("Very Easy's ceiling moves +3, in both bases", () => {
+    expect(tableEasyPacePercentForDayLabel("Very Easy", "5k", true)).toEqual({ basis: "5k", min: 53, max: null, isCeiling: true });
+    expect(tableEasyPacePercentForDayLabel("Very Easy", "marathon", true)).toEqual({ basis: "marathon", min: 73, max: null, isCeiling: true });
+  });
+
+  it("Recovery NEVER adjusts, even when isFemale is explicitly true -- always the standard ceiling", () => {
+    expect(tableEasyPacePercentForDayLabel("Recovery", "5k", true)).toEqual({ basis: "5k", min: 50, max: null, isCeiling: true });
+    expect(tableEasyPacePercentForDayLabel("Recovery", "marathon", true)).toEqual({ basis: "marathon", min: 70, max: null, isCeiling: true });
+  });
+
+  it("Easy/Easy + Strides/Easy LR shift the whole band +3", () => {
+    const expected5k = { basis: "5k", min: 53, max: 63, isCeiling: false };
+    expect(tableEasyPacePercentForDayLabel("Easy", "5k", true)).toEqual(expected5k);
+    expect(tableEasyPacePercentForDayLabel("Easy + Strides", "5k", true)).toEqual(expected5k);
+    expect(tableEasyPacePercentForDayLabel("Easy LR", "5k", true)).toEqual(expected5k);
+    expect(tableEasyPacePercentForDayLabel("Easy", "marathon", true)).toEqual({ basis: "marathon", min: 73, max: 83, isCeiling: false });
+  });
+
+  it("Kenyan Progression: only the floor moves (+3), the ceiling (Strong's own max) is untouched", () => {
+    expect(tableEasyPacePercentForDayLabel("Kenyan Progression Run", "5k", true)).toEqual({ basis: "5k", min: 53, max: 85, isCeiling: false });
+    expect(tableEasyPacePercentForDayLabel("Kenyan Progression Run", "marathon", true)).toEqual({ basis: "marathon", min: 73, max: 100, isCeiling: false });
+  });
+
+  it("Moderate and Strong are completely unchanged for female athletes", () => {
+    expect(tableEasyPacePercentForDayLabel("Moderate", "5k", true)).toEqual(tableEasyPacePercentForDayLabel("Moderate", "5k", false));
+    expect(tableEasyPacePercentForDayLabel("Strong", "5k", true)).toEqual(tableEasyPacePercentForDayLabel("Strong", "5k", false));
+    expect(tableEasyPacePercentForDayLabel("Moderate", "marathon", true)).toEqual(tableEasyPacePercentForDayLabel("Moderate", "marathon", false));
+    expect(tableEasyPacePercentForDayLabel("Strong", "marathon", true)).toEqual(tableEasyPacePercentForDayLabel("Strong", "marathon", false));
+  });
+
+  it("isFemale defaults to false -- every pre-existing call site (seed enrichment) stays byte-identical to standard Table 4.2", () => {
+    for (const label of EASY_TABLE_DAY_LABELS) {
+      expect(tableEasyPacePercentForDayLabel(label, "5k")).toEqual(tableEasyPacePercentForDayLabel(label, "5k", false));
+    }
+  });
+});
+
+describe("isFemaleSex", () => {
+  it("true only for the literal string 'female'", () => {
+    expect(isFemaleSex("female")).toBe(true);
+  });
+
+  it("false for male, unspecified, null, and undefined -- never inferred, never defaulted to adjusted", () => {
+    expect(isFemaleSex("male")).toBe(false);
+    expect(isFemaleSex("unspecified")).toBe(false);
+    expect(isFemaleSex(null)).toBe(false);
+    expect(isFemaleSex(undefined)).toBe(false);
   });
 });
 

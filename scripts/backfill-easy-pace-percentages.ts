@@ -1,20 +1,31 @@
 #!/usr/bin/env -S npx tsx
-// Backfills Davis Table 4.2 percentages (easy-pace-table.ts) onto already-
-// assigned scheduled_workouts that lack them -- the seed-time enrichment
-// (easy-pace-seed-enrichment.ts, wired into seed-framework-programs.ts)
-// only ever affects FUTURE seeds, never rows already materialized onto a
-// real athlete's schedule. One-off, not run in CI, same manual-invoke
-// convention as every other scripts/*.ts in this directory.
+// Backfills Davis Table 4.2 percentages (easy-pace-table.ts), including the
+// female sub-LT1 adjustment, onto already-assigned scheduled_workouts --
+// the seed-time enrichment (easy-pace-seed-enrichment.ts, wired into
+// seed-framework-programs.ts) only ever affects FUTURE seeds, never rows
+// already materialized onto a real athlete's schedule, and a template has
+// no athlete to read a sex from anyway. One-off, not run in CI, same
+// manual-invoke convention as every other scripts/*.ts in this directory.
 //
 // Scope, per the task: future (scheduled_date >= today in America/Phoenix,
 // NEVER the database's own UTC current_date), not completed (no row in
-// completed_workouts), day_label is one of EASY_TABLE_DAY_LABELS, and the
-// workout currently has no non-warmup/cooldown step carrying any percent
-// at all (never overwrites a real, already-structured prescription).
+// completed_workouts), day_label is one of EASY_TABLE_DAY_LABELS.
+//
+// RE-DERIVE, not "fill gaps once": this now computes the correct target
+// (basis/min/max) for the row's CURRENT phase and the athlete's CURRENT
+// sex, and writes it onto the day's "main" step whenever that step's
+// stored value differs from the target -- not only when the step has no
+// value at all. This is what makes a later sex correction self-heal: an
+// athlete whose sex changes from unset to female (or female to unset)
+// gets her future easy-type rows re-derived to match, in either
+// direction, the next time this script runs, with no separate manual
+// step. A non-main step that already carries a percent (never expected
+// for these day types, but defensive) is left alone and the row is
+// skipped entirely, never silently overwritten.
 //
 // Dry-run by default -- reports exactly how many rows per athlete WOULD
-// change. Pass --apply to actually write. Idempotent: a second run finds
-// nothing left to do, since every row it touches now has a real percent.
+// change. Pass --apply to actually write. Idempotent: once every row's
+// main step already matches its target, a second run changes nothing.
 //
 // Usage:
 //   npx tsx scripts/backfill-easy-pace-percentages.ts                # dry run, all athletes
@@ -22,7 +33,7 @@
 //   npx tsx scripts/backfill-easy-pace-percentages.ts --athlete-id=<uuid> [--apply]
 
 import { createClient } from "@supabase/supabase-js";
-import { phaseBasisFor, tableEasyPacePercentForDayLabel, EASY_TABLE_DAY_LABELS } from "@/lib/private-coaching/easy-pace-table";
+import { phaseBasisFor, tableEasyPacePercentForDayLabel, isFemaleSex, EASY_TABLE_DAY_LABELS } from "@/lib/private-coaching/easy-pace-table";
 
 function createServiceRoleClient() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -66,6 +77,7 @@ type StepRow = {
   step_type: string;
   target_pace_percent_basis: string | null;
   target_pace_percent_min: number | null;
+  target_pace_percent_max: number | null;
 };
 
 type Admin = ReturnType<typeof createServiceRoleClient>;
@@ -136,7 +148,7 @@ async function main() {
     const chunk = ids.slice(i, i + STEP_FETCH_CHUNK);
     const { data: steps, error: stepsErr } = await admin
       .from("scheduled_workout_steps")
-      .select("id, scheduled_workout_id, step_order, step_type, target_pace_percent_basis, target_pace_percent_min")
+      .select("id, scheduled_workout_id, step_order, step_type, target_pace_percent_basis, target_pace_percent_min, target_pace_percent_max")
       .in("scheduled_workout_id", chunk)
       .returns<StepRow[]>();
     if (stepsErr) throw new Error(`fetching steps (chunk starting at ${i}): ${stepsErr.message}`);
@@ -147,21 +159,51 @@ async function main() {
     }
   }
 
+  // Self-reported only (athlete_profiles.sex, set by the athlete via their
+  // own Settings page) -- never inferred from a name/email/anything else.
+  // Missing entirely (no athlete_profiles row) or 'unspecified' both read
+  // as "no value," same as isFemaleSex's own null/undefined handling.
+  const athleteIds = [...new Set(eligible.map((c) => c.athlete_id))];
+  const sexByAthlete = new Map<string, string | null>();
+  for (let i = 0; i < athleteIds.length; i += ID_FETCH_CHUNK) {
+    const chunk = athleteIds.slice(i, i + ID_FETCH_CHUNK);
+    const { data: profiles, error: sexErr } = await admin.from("athlete_profiles").select("user_id, sex").in("user_id", chunk);
+    if (sexErr) throw new Error(`fetching athlete sex (chunk starting at ${i}): ${sexErr.message}`);
+    for (const p of profiles ?? []) sexByAthlete.set(p.user_id, p.sex);
+  }
+
   const countsByAthlete = new Map<string, number>();
   const writes: { workoutId: string; mainStepId: string | null; nextOrder: number; basis: string; min: number; max: number | null }[] = [];
 
   for (const row of eligible) {
     const workoutSteps = stepsByWorkout.get(row.id) ?? [];
-    const hasWorkPercent = workoutSteps.some(
-      (s) => s.step_type !== "warmup" && s.step_type !== "cooldown" && s.target_pace_percent_basis != null && s.target_pace_percent_min != null,
+    const mainStep = workoutSteps.find((s) => s.step_type === "main");
+    const hasPercentOnNonMainStep = workoutSteps.some(
+      (s) => s.step_type !== "warmup" && s.step_type !== "cooldown" && s.step_type !== "main" && s.target_pace_percent_basis != null && s.target_pace_percent_min != null,
     );
-    if (hasWorkPercent) continue; // already has a real prescription -- never overwritten
+    // Never expected for these day types (strides/interval sub-steps never
+    // carry a percent by design), but if one ever does, that's real
+    // structured content this script didn't write -- skip the row
+    // entirely rather than guess at it.
+    if (hasPercentOnNonMainStep) continue;
 
     const basis = await resolvePhaseBasis(admin, row.athlete_id, row.scheduled_date);
-    const table = tableEasyPacePercentForDayLabel(row.day_label!, basis);
+    const isFemale = isFemaleSex(sexByAthlete.get(row.athlete_id));
+    const table = tableEasyPacePercentForDayLabel(row.day_label!, basis, isFemale);
     if (!table) continue; // shouldn't happen given the day_label filter above, but never assume
 
-    const mainStep = workoutSteps.find((s) => s.step_type === "main");
+    // Re-derive and compare against the target -- not just "is something
+    // already there." A main step whose stored value already matches the
+    // target (the common case on a second run) is a true no-op; one that
+    // differs (no value yet, OR a stale value from before a sex
+    // correction) gets written.
+    const alreadyCorrect =
+      mainStep != null &&
+      mainStep.target_pace_percent_basis === table.basis &&
+      mainStep.target_pace_percent_min === table.min &&
+      (mainStep.target_pace_percent_max ?? null) === table.max;
+    if (alreadyCorrect) continue;
+
     const nextOrder = workoutSteps.length > 0 ? Math.max(...workoutSteps.map((s) => s.step_order)) + 1 : 1;
     writes.push({ workoutId: row.id, mainStepId: mainStep?.id ?? null, nextOrder, basis: table.basis, min: table.min, max: table.max });
     countsByAthlete.set(row.athlete_id, (countsByAthlete.get(row.athlete_id) ?? 0) + 1);

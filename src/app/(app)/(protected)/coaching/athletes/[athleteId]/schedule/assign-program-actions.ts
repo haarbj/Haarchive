@@ -33,6 +33,17 @@ import {
   type StrengthGatingInput,
   type StrengthSelections,
 } from "@/lib/private-coaching/strength-scheduling";
+import { isFemaleSex } from "@/lib/private-coaching/easy-pace-table";
+import { applyFemaleEasyPaceAdjustment } from "@/lib/private-coaching/easy-pace-female-adjustment";
+
+// Self-reported only (athlete_profiles.sex, set by the athlete via their
+// own Settings page) -- never inferred. Shared by both assignment-time
+// integration points below (a fresh assignment and a phase resync) so
+// neither can drift from the other on how "female" is decided.
+async function isFemaleAthlete(supabase: Awaited<ReturnType<typeof createClient>>, athleteId: string): Promise<boolean> {
+  const { data } = await supabase.from("athlete_profiles").select("sex").eq("user_id", athleteId).maybeSingle<{ sex: string | null }>();
+  return isFemaleSex(data?.sex);
+}
 
 export type AssignProgramInput = {
   programId: string;
@@ -371,8 +382,16 @@ async function loadResolvedGeneration(input: AssignProgramInput): Promise<LoadRe
     input.strengthGating,
   );
 
+  // Female sub-LT1 pace adjustment (easy-pace-table.ts) -- applied here,
+  // last, so both the coach's own preview and the real assignment see the
+  // adjusted numbers with no separate step. No-op for a male/unspecified/
+  // no-value athlete (isFemaleAthlete returns false -> applyFemaleEasyPaceAdjustment
+  // returns the exact same array).
+  const isFemale = await isFemaleAthlete(supabase, input.athleteId);
+  const adjustedDays = applyFemaleEasyPaceAdjustment(daysWithStrength, generationResult.result.phases, isFemale);
+
   return {
-    generation: { ...generationResult.result, days: daysWithStrength },
+    generation: { ...generationResult.result, days: adjustedDays },
     appliedStrengthOptions: appliedOptions,
   };
 }
@@ -933,7 +952,18 @@ async function loadPhaseResyncGeneration(
   });
 
   if ("error" in generationResult) return { error: generationResult.error };
-  return { phase: { startDate: phase.start_date, endDate: phase.end_date }, generation: generationResult.result };
+
+  // Same female sub-LT1 adjustment as a fresh assignment (loadResolvedGeneration) --
+  // a resync re-pulls the Program's current content, so it must also
+  // re-derive the adjustment rather than silently reverting a female
+  // athlete's phase back to the unadjusted template values.
+  const isFemale = await isFemaleAthlete(supabase, athleteId);
+  const adjustedDays = applyFemaleEasyPaceAdjustment(generationResult.result.days, generationResult.result.phases, isFemale);
+
+  return {
+    phase: { startDate: phase.start_date, endDate: phase.end_date },
+    generation: { ...generationResult.result, days: adjustedDays },
+  };
 }
 
 export async function previewPhaseResync(phaseId: string, athleteId: string): Promise<{ error?: string; preview?: PhaseResyncPreview }> {

@@ -28,7 +28,7 @@ import {
   type ResolvedPaceReference,
 } from "@/lib/private-coaching/pace-reference";
 import { getAthleteFitnessEstimates, resolvePacePercent } from "@/lib/private-coaching/fitness-estimates";
-import { isCeilingPaceDayLabel } from "@/lib/private-coaching/easy-pace-table";
+import { isCeilingPaceDayLabel, isFemaleSex, isFemaleAdjustedDayLabel, FEMALE_ADJUSTMENT_EXPLANATION } from "@/lib/private-coaching/easy-pace-table";
 import { resolveVolumePercent, resolvedVolumeToFields, type WeekTarget } from "@/lib/private-coaching/volume-reference";
 import type { WorkoutType } from "@/lib/coaching-engine";
 import { formatClock } from "@/lib/running-format";
@@ -293,11 +293,14 @@ export default async function WorkoutDetailPage({
       // as every other athlete_id-keyed fetch on this page. Absent on
       // the athlete's profile degrades to the Fueling Planner's own
       // default weight (workout-fueling.ts), never a fabricated number.
+      // sex alongside weight_kg -- same row, same reasoning (one fetch,
+      // not two): the female sub-LT1 adjustment's own one-line disclosure
+      // below needs to know whether THIS athlete's percent was adjusted.
       supabase
         .from("athlete_profiles")
-        .select("weight_kg")
+        .select("weight_kg, sex")
         .eq("user_id", workout.athlete_id)
-        .maybeSingle<{ weight_kg: number | null }>(),
+        .maybeSingle<{ weight_kg: number | null; sex: string | null }>(),
     ]);
   const workoutWeekTarget: WeekTarget | null = weekTargetRow
     ? { targetVolumeMin: weekTargetRow.target_volume_min, targetVolumeMax: weekTargetRow.target_volume_max, targetVolumeUnit: weekTargetRow.target_volume_unit }
@@ -343,6 +346,7 @@ export default async function WorkoutDetailPage({
   // Programs-generated pace-percent workout (Canyon's own "95% 5k") showed
   // no pace target at all.
   const isCeilingPaceDay = isCeilingPaceDayLabel(workout.day_label);
+  const isFemaleAthlete = isFemaleSex(athleteProfileForFueling?.sex);
   const resolvedWorkoutPace: ResolvedPaceReference | null = workout.pace_reference
     ? resolvePaceReference(workout.pace_reference, mostRecentRace)
     : workout.pace_percent_basis != null && workout.pace_percent_min != null
@@ -562,6 +566,9 @@ export default async function WorkoutDetailPage({
             dayPace.nudge
           )}
         </p>
+      ) : null}
+      {isFemaleAthlete && isFemaleAdjustedDayLabel(workout.day_label) ? (
+        <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-500">{FEMALE_ADJUSTMENT_EXPLANATION}</p>
       ) : null}
       {volumeFields?.volumeSourceLabel ? (
         <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-500">Volume from {volumeFields.volumeSourceLabel}</p>
