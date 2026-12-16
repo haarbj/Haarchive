@@ -92,6 +92,24 @@ describe("formatResolvedPaceText", () => {
   it("renders the unresolved state without inventing a number", () => {
     expect(formatResolvedPaceText(null, "Threshold Pace")).toBe("Threshold Pace — no race on file yet");
   });
+
+  it("accepts a custom no-data message, for a fitness-estimate-based basis rather than a race", () => {
+    expect(formatResolvedPaceText(null, "90% 5K Pace", "no fitness estimate on file yet")).toBe("90% 5K Pace — no fitness estimate on file yet");
+  });
+
+  // Ceiling (Very Easy/Recovery's Table 4.2 "at most N%", see
+  // easy-pace-table.ts): the resolved number is the one real boundary --
+  // rendered as a floor-on-slowness, never an exact target or a range,
+  // since Davis gives no lower bound at all for these two day types.
+  it("renders a ceiling as '<pace> or slower', never an exact target or a range", () => {
+    expect(formatResolvedPaceText({ minSPerMi: 456, maxSPerMi: 456, sourceLabel: "x", isCeiling: true }, "≤50% 5K Pace")).toBe(
+      "7:36/mi or slower (≤50% 5K Pace)",
+    );
+  });
+
+  it("a non-ceiling resolved value never gets 'or slower' even when min === max (a genuine point target)", () => {
+    expect(formatResolvedPaceText({ minSPerMi: 375, maxSPerMi: 375, sourceLabel: "x", isCeiling: false }, "90% 5K Pace")).not.toContain("or slower");
+  });
 });
 
 describe("PACE_REFERENCE_LABELS", () => {

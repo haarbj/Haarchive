@@ -1,0 +1,94 @@
+// The seed-time half of the Davis Table 4.2 fix (easy-pace-table.ts holds
+// the actual percentages/ceiling rule). Runs AFTER framework-structure.ts's
+// own parser (and, for the recovery program, after buildRecoveryProgramSeed)
+// has already attached whatever real, source-stated steps exist -- this
+// module only ever adds a percent to a day that currently has none, using
+// the exact same classification (classifyWorkoutTitle) program-generation.ts
+// uses at assignment time, so a day enriched here reads identically to how
+// it would be labeled/displayed once assigned. Never touches notes,
+// distanceMiMin/Max, title, or an existing percent-bearing step.
+import type { SeedDay } from "./framework-seed";
+import type { SeedDayStep } from "./framework-structure";
+import { classifyWorkoutTitle, type TitleStep } from "./workout-title";
+import { phaseBasisFor, tableEasyPacePercentForDayLabel } from "./easy-pace-table";
+
+function toTitleSteps(steps: SeedDayStep[] | null | undefined): TitleStep[] | null {
+  if (!steps || steps.length === 0) return null;
+  return steps.map((s) => ({
+    stepType: s.stepType,
+    targetPacePercentBasis: s.targetPacePercentBasis,
+    targetPacePercentMin: s.targetPacePercentMin,
+    targetPacePercentMax: s.targetPacePercentMax,
+    repetitions: s.repetitions,
+    restS: s.restS,
+    restMaxS: s.restMaxS,
+  }));
+}
+
+function hasAnyWorkPercent(steps: SeedDayStep[] | null | undefined): boolean {
+  if (!steps) return false;
+  return steps.some((s) => s.stepType !== "warmup" && s.stepType !== "cooldown" && s.targetPacePercentBasis != null && s.targetPacePercentMin != null);
+}
+
+function nextStepOrder(steps: SeedDayStep[] | null | undefined): number {
+  if (!steps || steps.length === 0) return 1;
+  return Math.max(...steps.map((s) => s.stepOrder)) + 1;
+}
+
+export function enrichSeedDayWithEasyPacePercentage(day: SeedDay): SeedDay {
+  // A conditional-variant day has no single real steps/notes to classify
+  // against (see framework-structure.ts's own ConditionalVariant comment)
+  // -- out of scope here, same as it is for the automatic parser.
+  if (day.conditionalVariants && day.conditionalVariants.length > 0) return day;
+  if (hasAnyWorkPercent(day.steps)) return day;
+
+  const label = classifyWorkoutTitle({
+    notes: day.notes,
+    distanceMiMin: day.distanceMiMin ?? null,
+    steps: toTitleSteps(day.steps),
+  });
+  const table = tableEasyPacePercentForDayLabel(label, phaseBasisFor(day.phaseKey));
+  if (!table) return day;
+
+  const existingSteps = day.steps ?? [];
+  // A day that already has a real "main" step (e.g. Easy + Strides' own
+  // easy-progressing-to-moderate segment, or a Kenyan Progression day's
+  // "Kenyan-style progression" main step) gets the percent added onto that
+  // SAME step -- its distance/instructions stay exactly as authored, per
+  // the task's own "do not change distances" instruction. A day with no
+  // steps at all gets exactly one new bare main step carrying only the
+  // percent (no distance/duration -- the day-level distance is untouched).
+  const mainIndex = existingSteps.findIndex((s) => s.stepType === "main");
+  const newSteps: SeedDayStep[] =
+    mainIndex >= 0
+      ? existingSteps.map((s, i) =>
+          i === mainIndex
+            ? { ...s, targetPacePercentBasis: table.basis, targetPacePercentMin: table.min, targetPacePercentMax: table.max }
+            : s,
+        )
+      : [
+          ...existingSteps,
+          {
+            stepOrder: nextStepOrder(existingSteps),
+            stepType: "main",
+            durationS: null,
+            durationMaxS: null,
+            distanceM: null,
+            distanceMaxM: null,
+            targetPacePercentBasis: table.basis,
+            targetPacePercentMin: table.min,
+            targetPacePercentMax: table.max,
+            repetitions: null,
+            repetitionsMax: null,
+            restS: null,
+            restMaxS: null,
+            instructions: null,
+          },
+        ];
+
+  return { ...day, steps: newSteps };
+}
+
+export function enrichSeedDaysWithEasyPacePercentages(days: SeedDay[]): SeedDay[] {
+  return days.map(enrichSeedDayWithEasyPacePercentage);
+}

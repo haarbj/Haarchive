@@ -62,31 +62,44 @@ function toReferenceSecondsByKey(estimates: Partial<Record<PaceReferenceKey, Ath
   return out;
 }
 
-export type ResolvedPacePercent = { minSPerMi: number; maxSPerMi: number; sourceLabel: string };
+export type ResolvedPacePercent = { minSPerMi: number; maxSPerMi: number; sourceLabel: string; isCeiling?: boolean };
 
 // The pace_percent_basis/min/max counterpart of resolvePaceReference --
 // same shape, same "null means nothing to resolve yet" contract, so every
 // consumer of a resolved pace (workout cards, the day view, step summaries)
 // can treat a percent-of-estimate prescription and a named zone/race
 // reference identically once resolved.
+//
+// percentMax is nullable -- a single-percentage prescription (Quality LR's
+// own "Main @ 85% 5K pace", or any other point-value percent) is just as
+// resolvable as a range; `percentMax ?? percentMin` is the whole fix (this
+// used to require both, which is why a single percentage never showed a
+// computed pace anywhere on the platform -- see the task's own Bug A).
+// `isCeiling` (Very Easy/Recovery's Table 4.2 "at most N%", see
+// easy-pace-table.ts) changes only the DISPLAY text below, never the
+// underlying math -- the resolved number is still the one real boundary
+// pace, just rendered as a floor-on-slowness ("or slower") instead of an
+// exact target.
 export function resolvePacePercent(
   basis: PaceReferenceKey,
   percentMin: number,
-  percentMax: number,
+  percentMax: number | null,
   estimates: Partial<Record<PaceReferenceKey, AthleteFitnessEstimate>>,
+  isCeiling = false,
 ): ResolvedPacePercent | null {
   const estimate = estimates[basis];
   if (!estimate) return null;
-  const resolved = computeProgramPaceTarget(basis, percentMin, percentMax, toReferenceSecondsByKey(estimates));
+  const effectiveMax = percentMax ?? percentMin;
+  const resolved = computeProgramPaceTarget(basis, percentMin, effectiveMax, toReferenceSecondsByKey(estimates));
   if (!resolved) return null;
-  const percentText = percentMin === percentMax ? `${percentMin}%` : `${percentMin}-${percentMax}%`;
+  const percentText = isCeiling ? `≤${percentMin}%` : percentMin === effectiveMax ? `${percentMin}%` : `${percentMin}-${effectiveMax}%`;
   // updated_at is a timestamptz, not a plain date -- formatDateSafe handles
   // that (and a null/malformed value) without ever rendering "Invalid
   // Date"; when it can't produce a real date, the whole ", updated ..."
   // clause is omitted rather than shown broken.
   const updatedText = formatDateSafe(estimate.updatedAt);
   const sourceLabel = `${percentText} ${PACE_REFERENCE_LABELS[basis]} (est. ${formatClock(estimate.estimatedTimeS)}${updatedText ? `, updated ${updatedText}` : ""})`;
-  return { minSPerMi: Math.round(resolved.min), maxSPerMi: Math.round(resolved.max), sourceLabel };
+  return { minSPerMi: Math.round(resolved.min), maxSPerMi: Math.round(resolved.max), sourceLabel, isCeiling };
 }
 
 export type FitnessEstimateSuggestion = { timeS: number; sourceLabel: string };

@@ -128,9 +128,30 @@ describe("summarizeStep", () => {
       );
     });
 
+    it("resolves a single percentage (targetPacePercentMax null) just like a range -- the core Bug A fix", () => {
+      const s = step({ targetType: "pace", targetPacePercentBasis: "5k", targetPacePercentMin: 85, targetPacePercentMax: null });
+      expect(summarizeStep(s, { minSPerMi: 358, maxSPerMi: 358, sourceLabel: "85% 5K Pace (est. 16:00)" })).toBe("@ 5:58/mi (85% 5K Pace)");
+    });
+
+    it("isCeiling, bare label (resolution omitted): shows '<=50%', not '50%'", () => {
+      const s = step({ targetType: "pace", targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: null });
+      expect(summarizeStep(s, undefined, true)).toBe("@ ≤50% 5K Pace");
+    });
+
+    it("isCeiling, resolved: the resolved object's own isCeiling flag drives 'or slower'", () => {
+      const s = step({ targetType: "pace", targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: null });
+      expect(summarizeStep(s, { minSPerMi: 456, maxSPerMi: 456, sourceLabel: "irrelevant here", isCeiling: true }, true)).toBe(
+        "@ 7:36/mi or slower (≤50% 5K Pace)",
+      );
+    });
+
     it("shows the no-estimate-on-file state when resolution was attempted and came back null", () => {
+      // Regression: a pace-percent target resolves against a fitness
+      // estimate, not a race -- the fallback wording must say so, not
+      // claim "no race on file yet" (which is only ever true for the
+      // targetPaceReference/race-based branch tested just above).
       const s = step({ targetType: "pace", targetPacePercentBasis: "5k", targetPacePercentMin: 90, targetPacePercentMax: 90 });
-      expect(summarizeStep(s, null)).toBe("@ 90% 5K Pace — no race on file yet");
+      expect(summarizeStep(s, null)).toBe("@ 90% 5K Pace — no fitness estimate on file yet");
     });
 
     it("takes priority over a targetPaceReference if both are somehow set", () => {
@@ -294,6 +315,17 @@ describe("summarizeDayPace", () => {
   it("falls back to a marathon-estimate nudge when the basis is marathon", () => {
     const result = summarizeDayPace({ kind: "percent", basis: "marathon", min: 90, max: 90 }, null, null, null);
     expect(result.nudge).toBe("Add a Marathon estimate in Settings to see your target paces.");
+  });
+
+  it("a ceiling (max null, isCeiling true) renders as a '<=' label and 'or slower' pace, not a range", () => {
+    const result = summarizeDayPace({ kind: "percent", basis: "5k", min: 50, max: null, isCeiling: true }, { minSPerMi: 456, maxSPerMi: 456 }, null, null);
+    expect(result.text).toBe("≤50% 5K Pace · 7:36/mi or slower");
+  });
+
+  it("a ceiling with no fitness estimate on file still shows the <= label, never blank/broken", () => {
+    const result = summarizeDayPace({ kind: "percent", basis: "5k", min: 50, max: null, isCeiling: true }, null, null, null);
+    expect(result.text).toBe("≤50% 5K Pace");
+    expect(result.nudge).toBe("Add a 5K estimate in Settings to see your target paces.");
   });
 
   it("treats a 0% basis as a real, set percent rather than missing (zero-reference edge)", () => {

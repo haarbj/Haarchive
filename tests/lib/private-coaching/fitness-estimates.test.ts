@@ -4,6 +4,7 @@ import { resolvePacePercent, suggestFitnessEstimateFromRace, type AthleteFitness
 import type { PaceReferenceKey, AthleteMostRecentRace } from "@/lib/private-coaching/pace-reference";
 import { predictRaceTime } from "@/lib/coaching-engine";
 import { metersFor } from "@/lib/race-distances";
+import { formatClock } from "@/lib/running-format";
 
 function estimate(referenceKey: PaceReferenceKey, estimatedTimeS: number, updatedAt = "2026-09-01"): AthleteFitnessEstimate {
   return { referenceKey, estimatedTimeS, updatedAt };
@@ -39,6 +40,54 @@ describe("resolvePacePercent", () => {
     expect(result!.sourceLabel).toContain("90-92%");
     expect(result!.sourceLabel).toContain("5K Pace");
     expect(result!.sourceLabel).toContain("16:52"); // 1012s formatted as a clock
+  });
+
+  // Regression (Bug A): a single-percentage prescription (percentMax null
+  // -- Quality LR's own "Main @ 85% 5K pace", or any other point value)
+  // never resolved to a pace anywhere on the platform, because every
+  // caller required both min and max to be non-null before even calling
+  // this function. percentMax ?? percentMin is the whole fix.
+  it("resolves a single percentage (percentMax null) to a point-value pace, not null", () => {
+    const estimates = { "5k": estimate("5k", 945) }; // 15:45 5K
+    const result = resolvePacePercent("5k", 85, null, estimates);
+    expect(result).not.toBeNull();
+    expect(result!.minSPerMi).toBe(result!.maxSPerMi);
+    expect(result!.sourceLabel).toContain("85%");
+    expect(result!.sourceLabel).not.toContain("85-85%");
+  });
+
+  describe("isCeiling (Very Easy/Recovery's Table 4.2 'at most N%')", () => {
+    it("resolves the ceiling pace using the platform's existing percent-of-pace convention (15:45 5K, at most 50% -> 7:36/mi or slower)", () => {
+      // Same Davis-formula pace-percent math every other prescription on
+      // the platform already uses (Pace = RefPace x (2 - percent/100)) --
+      // confirmed as the deliberate, correct convention, not switched to
+      // percent-of-speed, so this stays consistent with every existing
+      // Intervals/Steady-State percent target.
+      const estimates = { "5k": estimate("5k", 945) }; // 15:45 -> 5:04/mi race pace
+      const result = resolvePacePercent("5k", 50, null, estimates, true);
+      expect(result).not.toBeNull();
+      expect(result!.isCeiling).toBe(true);
+      expect(result!.minSPerMi).toBe(result!.maxSPerMi);
+      expect(formatClock(result!.minSPerMi)).toBe("7:36");
+    });
+
+    it("the ceiling's source label shows a <= prefix, never an exact-looking percent or a range", () => {
+      const estimates = { "5k": estimate("5k", 945) };
+      const result = resolvePacePercent("5k", 50, null, estimates, true);
+      expect(result!.sourceLabel).toContain("≤50%");
+      expect(result!.sourceLabel).not.toContain("50-50%");
+    });
+
+    it("a non-ceiling point value (e.g. Quality LR's 90%) never gets the <= prefix", () => {
+      const estimates = { "5k": estimate("5k", 945) };
+      const result = resolvePacePercent("5k", 90, null, estimates, false);
+      expect(result!.sourceLabel).toContain("90%");
+      expect(result!.sourceLabel).not.toContain("≤");
+    });
+  });
+
+  it("no-estimate fallback: returns null (never a fabricated/zero pace) regardless of isCeiling", () => {
+    expect(resolvePacePercent("5k", 50, null, {}, true)).toBeNull();
   });
 
   it("a different basis with no estimate doesn't borrow another basis' number", () => {

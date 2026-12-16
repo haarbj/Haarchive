@@ -40,6 +40,7 @@ import {
   type RawFramework,
 } from "@/lib/private-coaching/framework-seed";
 import { attachFrameworkStructure, type WorksheetEntry } from "@/lib/private-coaching/framework-structure";
+import { enrichSeedDaysWithEasyPacePercentages } from "@/lib/private-coaching/easy-pace-seed-enrichment";
 import { MILE_METERS } from "@/lib/race-distances";
 import { writeLabelingWorksheet } from "./labeling-worksheet";
 
@@ -341,7 +342,11 @@ async function main() {
     const raw = JSON.parse(readFileSync(path.join(SEED_DIR, `${key}.json`), "utf8")) as RawFramework;
     const { plan, worksheet } = attachFrameworkStructure(buildFrameworkSeed(raw), raw);
     worksheetEntries.push(...worksheet);
-    return plan;
+    // Davis Table 4.2 enrichment -- only ever adds a percent to a day with
+    // none (Very Easy/Easy/Easy+Strides/Moderate/Strong/Kenyan Progression),
+    // see easy-pace-seed-enrichment.ts's own header. Runs after the parser
+    // merge above so it never overrides a source-stated percent.
+    return { ...plan, days: enrichSeedDaysWithEasyPacePercentages(plan.days) };
   });
   if (flag("crash-course")) {
     plans.push(
@@ -359,7 +364,8 @@ async function main() {
   // six weeks of days per athlete. Its own distance fields are already
   // hand-filled by post-race.ts (never a parser -- see that file's header).
   if (flag("recovery-program")) {
-    plans.push(buildRecoveryProgramSeed());
+    const recoveryPlan = buildRecoveryProgramSeed();
+    plans.push({ ...recoveryPlan, days: enrichSeedDaysWithEasyPacePercentages(recoveryPlan.days) });
     worksheetEntries.push(...recoveryWorksheetEntries());
   }
   console.log(`Validated ${plans.length} program(s) from ${SEED_DIR}`);

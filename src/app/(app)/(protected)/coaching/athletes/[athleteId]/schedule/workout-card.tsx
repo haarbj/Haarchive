@@ -84,7 +84,7 @@ export function WorkoutCard({
   // omitting `resolved` entirely here would make summarizeStep treat that
   // step's reference as "not applicable" (a template's bare-label
   // rendering) instead of actually resolving it for this real athlete.
-  const { heading, rangeText, stepsSummary, extrasText } = describeWorkoutDetail(workout, {
+  const { heading, rangeText, stepsSummary, stepPaceText, extrasText } = describeWorkoutDetail(workout, {
     workoutPace: resolvedWorkoutPace,
     stepPaces: workout.stepPaceReferences,
   });
@@ -197,6 +197,12 @@ export function WorkoutCard({
       ) : stepsSummary ? (
         <p className="mt-1 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-300">{stepsSummary}</p>
       ) : null}
+      {/* Additional to rangeText, never a replacement for it -- a
+          structured session's own computed step pace (percent or
+          reference) used to be permanently hidden once the workout had a
+          top-level distance, since stepsSummary above only renders when
+          rangeText is absent. See workout-status.ts's own stepPaceText comment. */}
+      {rangeText && stepPaceText ? <p className="mt-1 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-300">{stepPaceText}</p> : null}
 
       {extrasText ? <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{extrasText}</p> : null}
 

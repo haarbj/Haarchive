@@ -12,6 +12,7 @@ import {
   type ResolvedPaceReference,
 } from "@/lib/private-coaching/pace-reference";
 import { getAthleteFitnessEstimates, resolvePacePercent } from "@/lib/private-coaching/fitness-estimates";
+import { isCeilingPaceDayLabel } from "@/lib/private-coaching/easy-pace-table";
 import { resolveVolumePercent, resolvedVolumeToFields, type WeekTarget } from "@/lib/private-coaching/volume-reference";
 import type { CalendarWorkout } from "./calendar-types";
 
@@ -238,10 +239,11 @@ export async function fetchCalendarWorkouts(
     // fitness estimate). See fitness-estimates.ts's own header comment for
     // why a percent-of-pace prescription resolves live here now, exactly
     // like pace_reference always has.
+    const isCeiling = isCeilingPaceDayLabel(w.day_label);
     const resolvedWorkoutPace: ResolvedPaceReference | null = w.pace_reference
       ? resolvePaceReference(w.pace_reference, mostRecentRace)
-      : w.pace_percent_basis != null && w.pace_percent_min != null && w.pace_percent_max != null
-        ? resolvePacePercent(w.pace_percent_basis, w.pace_percent_min, w.pace_percent_max, fitnessEstimates)
+      : w.pace_percent_basis != null && w.pace_percent_min != null
+        ? resolvePacePercent(w.pace_percent_basis, w.pace_percent_min, w.pace_percent_max, fitnessEstimates, isCeiling)
         : null;
     const weekStart = mostRecentMonday(new Date(`${w.scheduled_date}T00:00:00Z`));
     const resolvedVolume = w.planned_volume_percent != null ? resolveVolumePercent(w.planned_volume_percent, weekTargets.get(weekStart) ?? null) : null;
@@ -250,8 +252,8 @@ export async function fetchCalendarWorkouts(
     const stepPaceReferences = steps.map((s) =>
       s.targetPaceReference
         ? resolvePaceReference(s.targetPaceReference, mostRecentRace)
-        : s.targetPacePercentBasis != null && s.targetPacePercentMin != null && s.targetPacePercentMax != null
-          ? resolvePacePercent(s.targetPacePercentBasis, s.targetPacePercentMin, s.targetPacePercentMax, fitnessEstimates)
+        : s.targetPacePercentBasis != null && s.targetPacePercentMin != null
+          ? resolvePacePercent(s.targetPacePercentBasis, s.targetPacePercentMin, s.targetPacePercentMax ?? null, fitnessEstimates, isCeiling)
           : null,
     );
     const calendarWorkout: CalendarWorkout = {

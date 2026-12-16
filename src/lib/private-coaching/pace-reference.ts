@@ -83,6 +83,17 @@ export type ResolvedPaceReference = {
   maxSPerMi: number | null;
   /** e.g. "Peachtree 10K · Jul 4, 2026" -- the "shown transparently" requirement. */
   sourceLabel: string;
+  /**
+   * True only for a Davis Table 4.2 ceiling (Very Easy/Recovery's "at most
+   * N%", see easy-pace-table.ts) -- never set by this function, only by
+   * resolvePacePercent (fitness-estimates.ts), which is the only resolver
+   * that ever produces a ceiling. formatResolvedPaceText below is the one
+   * place this flag changes rendering, from an exact pace to "<pace> or
+   * slower" -- the day/step genuinely has no lower bound to show, so a
+   * range would be dishonest and an exact pace would be a target, not a
+   * ceiling.
+   */
+  isCeiling?: boolean;
 };
 
 const SEC_PER_KM_TO_SEC_PER_MI = MILE_METERS / 1000;
@@ -115,8 +126,9 @@ export function resolvePaceReference(reference: PaceReferenceKey, race: AthleteM
 // The one place this wording lives -- used by both describeWorkoutDetail
 // (workout-status.ts) and summarizeStep (steps.ts) so they can't
 // independently drift into different phrasing for the same reference.
-export function formatResolvedPaceText(resolved: ResolvedPaceReference | null, label: string): string {
-  if (!resolved) return `${label} — no race on file yet`;
+export function formatResolvedPaceText(resolved: ResolvedPaceReference | null, label: string, noDataMessage = "no race on file yet"): string {
+  if (!resolved) return `${label} — ${noDataMessage}`;
+  if (resolved.isCeiling) return `${formatClock(resolved.minSPerMi)}/mi or slower (${label})`;
   const range =
     resolved.maxSPerMi != null && resolved.maxSPerMi !== resolved.minSPerMi
       ? `${formatClock(resolved.minSPerMi)}–${formatClock(resolved.maxSPerMi)}/mi`

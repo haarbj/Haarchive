@@ -5,6 +5,7 @@ import {
   type ResolvedPaceReference,
 } from "./pace-reference";
 import { formatPacePercentRange, formatPaceRange } from "./workout-distance";
+import { formatClock } from "@/lib/running-format";
 
 // Pure logic behind workout_template_steps / scheduled_workout_steps --
 // both tables share this exact shape (see the Phase 1 migration's own
@@ -153,7 +154,7 @@ function formatClockShort(totalSeconds: number): string {
 // a percent target was silently dropped from the summary entirely (the
 // function fell through to the bare step-type label, e.g. "Main" instead
 // of "6-7x 3min @ 90% 5K Pace").
-export function summarizeStep(step: StepInput, resolvedPaceReference?: ResolvedPaceReference | null): string {
+export function summarizeStep(step: StepInput, resolvedPaceReference?: ResolvedPaceReference | null, isCeiling = false): string {
   const parts: string[] = [];
   if (step.repetitions && step.repetitions > 1) {
     parts.push(
@@ -171,9 +172,13 @@ export function summarizeStep(step: StepInput, resolvedPaceReference?: ResolvedP
     parts.push(maxMin && maxMin !== minMin ? `${minMin}-${maxMin}min` : `${minMin}min`);
   }
   if (step.targetPacePercentBasis && step.targetPacePercentMin != null) {
-    const percentText = formatPacePercentRange(step.targetPacePercentMin, step.targetPacePercentMax ?? step.targetPacePercentMin);
+    const percentText = isCeiling
+      ? `≤${step.targetPacePercentMin}%`
+      : formatPacePercentRange(step.targetPacePercentMin, step.targetPacePercentMax ?? step.targetPacePercentMin);
     const label = `${percentText} ${PACE_REFERENCE_LABELS[step.targetPacePercentBasis]}`;
-    parts.push(`@ ${resolvedPaceReference === undefined ? label : formatResolvedPaceText(resolvedPaceReference, label)}`);
+    parts.push(
+      `@ ${resolvedPaceReference === undefined ? label : formatResolvedPaceText(resolvedPaceReference, label, "no fitness estimate on file yet")}`,
+    );
   } else if (step.targetPaceReference) {
     const label = PACE_REFERENCE_LABELS[step.targetPaceReference];
     parts.push(`@ ${resolvedPaceReference === undefined ? label : formatResolvedPaceText(resolvedPaceReference, label)}`);
@@ -220,7 +225,7 @@ export function summarizeStep(step: StepInput, resolvedPaceReference?: ResolvedP
 // plus an actionable nudge, never a blank line or a fabricated number.
 export type DayPaceReference =
   | { kind: "race"; key: PaceReferenceKey }
-  | { kind: "percent"; basis: PaceReferenceKey; min: number; max: number };
+  | { kind: "percent"; basis: PaceReferenceKey; min: number; max: number | null; isCeiling?: boolean };
 
 export type DayPaceSummary = { text: string | null; nudge: string | null; nudgeHref: string | null };
 
@@ -236,9 +241,17 @@ export function summarizeDayPace(
   const label =
     reference.kind === "race"
       ? PACE_REFERENCE_LABELS[reference.key]
-      : `${formatPacePercentRange(reference.min, reference.max)} ${PACE_REFERENCE_LABELS[reference.basis]}`;
+      : `${reference.isCeiling ? `≤${reference.min}%` : formatPacePercentRange(reference.min, reference.max ?? reference.min)} ${PACE_REFERENCE_LABELS[reference.basis]}`;
   if (resolved) {
-    return { text: `${label} · ${formatPaceRange(resolved.minSPerMi, resolved.maxSPerMi)}`, nudge: null, nudgeHref: null };
+    // A ceiling has no lower bound to show as a range -- "<pace> or
+    // slower" is the whole point (see pace-reference.ts's own isCeiling
+    // comment); formatPaceRange would otherwise render it as a plain
+    // point-value pace, indistinguishable from an exact target.
+    const paceText =
+      reference.kind === "percent" && reference.isCeiling
+        ? `${formatClock(resolved.minSPerMi)}/mi or slower`
+        : formatPaceRange(resolved.minSPerMi, resolved.maxSPerMi);
+    return { text: `${label} · ${paceText}`, nudge: null, nudgeHref: null };
   }
   return reference.kind === "race"
     ? { text: label, nudge: "Add a recent race result in Settings to see your target paces.", nudgeHref: "/settings#race-results" }

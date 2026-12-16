@@ -2,6 +2,7 @@ import { getWorkoutPlannedDistanceM, formatDistanceRange, formatDurationRange, f
 import { summarizeStep, type StepInput } from "./steps";
 import { formatResolvedPaceText, PACE_REFERENCE_LABELS, type PaceReferenceKey, type ResolvedPaceReference } from "./pace-reference";
 import { formatResolvedVolumeText } from "./volume-reference";
+import { isCeilingPaceDayLabel } from "./easy-pace-table";
 
 // The DB's scheduled_workout_status enum defines 'missed'/'skipped' values
 // that no application code actually writes -- status is always derived at
@@ -43,6 +44,17 @@ export type WorkoutDetailSummary = {
   rangeText: string | null;
   /** Per-step breakdown, only meaningful when rangeText is absent (see WorkoutCard's own precedent: a structured workout with no top-level range shows its steps instead of a number). */
   stepsSummary: string | null;
+  /**
+   * Just the steps that carry a pace target (a percent or a reference),
+   * joined -- shown ADDITIONALLY alongside rangeText (never a replacement
+   * for it), so a workout with a top-level distance (every structured
+   * session, after the planned-distance fix) still surfaces its own
+   * computed step-level pace on the card instead of that info being
+   * permanently hidden behind rangeText's own "else" branch. Null when no
+   * step has a pace target at all, or when rangeText is itself null (the
+   * full stepsSummary fallback below already shows this).
+   */
+  stepPaceText: string | null;
   /** Extras, with their count when set, e.g. "4x Strides · Mobility." */
   extrasText: string | null;
 };
@@ -149,12 +161,25 @@ export function describeWorkoutDetail(
       : null;
   const rangeText = [distanceText, durationText, paceText].filter(Boolean).join(" · ") || volumeUnresolvedText;
 
+  const isCeiling = isCeilingPaceDayLabel(workout.dayLabel);
   const stepsSummary =
     workout.steps.length > 0
-      ? workout.steps.map((step, i) => summarizeStep(step, resolved?.stepPaces[i])).join(" · ")
+      ? workout.steps.map((step, i) => summarizeStep(step, resolved?.stepPaces[i], isCeiling)).join(" · ")
       : null;
+  // Bug B fix: previously, any step-level pace (percent or reference) only
+  // ever surfaced via stepsSummary, which WorkoutCard only renders when
+  // rangeText is absent -- so once a structured session has a top-level
+  // distance (every one of them, after the planned-distance fix), its own
+  // resolved step pace became permanently invisible on the card. This is
+  // the same per-step text, filtered to just the paced steps, so it can be
+  // shown ADDITIONALLY alongside rangeText instead of only ever replacing it.
+  const pacedSteps = workout.steps
+    .map((step, i) => ({ step, i }))
+    .filter(({ step }) => step.targetPaceReference != null || (step.targetPacePercentBasis != null && step.targetPacePercentMin != null));
+  const stepPaceText =
+    rangeText && pacedSteps.length > 0 ? pacedSteps.map(({ step, i }) => summarizeStep(step, resolved?.stepPaces[i], isCeiling)).join(" · ") : null;
   const extrasText =
     workout.extras.length > 0 ? workout.extras.map((e) => (e.count != null ? `${e.count}x ${e.kind}` : e.kind)).join(" · ") : null;
 
-  return { heading, rangeText, stepsSummary, extrasText };
+  return { heading, rangeText, stepsSummary, stepPaceText, extrasText };
 }

@@ -28,6 +28,7 @@ import {
   type ResolvedPaceReference,
 } from "@/lib/private-coaching/pace-reference";
 import { getAthleteFitnessEstimates, resolvePacePercent } from "@/lib/private-coaching/fitness-estimates";
+import { isCeilingPaceDayLabel } from "@/lib/private-coaching/easy-pace-table";
 import { resolveVolumePercent, resolvedVolumeToFields, type WeekTarget } from "@/lib/private-coaching/volume-reference";
 import type { WorkoutType } from "@/lib/coaching-engine";
 import { formatClock } from "@/lib/running-format";
@@ -341,10 +342,11 @@ export default async function WorkoutDetailPage({
   // pattern -- this page previously only ever checked pace_reference, so a
   // Programs-generated pace-percent workout (Canyon's own "95% 5k") showed
   // no pace target at all.
+  const isCeilingPaceDay = isCeilingPaceDayLabel(workout.day_label);
   const resolvedWorkoutPace: ResolvedPaceReference | null = workout.pace_reference
     ? resolvePaceReference(workout.pace_reference, mostRecentRace)
-    : workout.pace_percent_basis != null && workout.pace_percent_min != null && workout.pace_percent_max != null
-      ? resolvePacePercent(workout.pace_percent_basis, workout.pace_percent_min, workout.pace_percent_max, fitnessEstimates)
+    : workout.pace_percent_basis != null && workout.pace_percent_min != null
+      ? resolvePacePercent(workout.pace_percent_basis, workout.pace_percent_min, workout.pace_percent_max, fitnessEstimates, isCeilingPaceDay)
       : null;
   const volumeFields =
     workout.planned_volume_percent != null
@@ -395,8 +397,8 @@ export default async function WorkoutDetailPage({
   // formatPaceRange(null, null).
   const dayPaceReference: DayPaceReference | null = workout.pace_reference
     ? { kind: "race", key: workout.pace_reference }
-    : workout.pace_percent_basis != null && workout.pace_percent_min != null && workout.pace_percent_max != null
-      ? { kind: "percent", basis: workout.pace_percent_basis, min: workout.pace_percent_min, max: workout.pace_percent_max }
+    : workout.pace_percent_basis != null && workout.pace_percent_min != null
+      ? { kind: "percent", basis: workout.pace_percent_basis, min: workout.pace_percent_min, max: workout.pace_percent_max, isCeiling: isCeilingPaceDay }
       : null;
   const dayPace = summarizeDayPace(dayPaceReference, resolvedWorkoutPace, workout.planned_pace_s_per_mi, workout.planned_pace_max_s_per_mi);
   const volumeUnresolvedText =
@@ -601,9 +603,10 @@ export default async function WorkoutDetailPage({
                   },
                   step.target_pace_reference
                     ? resolvePaceReference(step.target_pace_reference, mostRecentRace)
-                    : step.target_pace_percent_basis != null && step.target_pace_percent_min != null && step.target_pace_percent_max != null
-                      ? resolvePacePercent(step.target_pace_percent_basis, step.target_pace_percent_min, step.target_pace_percent_max, fitnessEstimates)
+                    : step.target_pace_percent_basis != null && step.target_pace_percent_min != null
+                      ? resolvePacePercent(step.target_pace_percent_basis, step.target_pace_percent_min, step.target_pace_percent_max, fitnessEstimates, isCeilingPaceDay)
                       : undefined,
+                  isCeilingPaceDay,
                 )}
               </p>
               {step.instructions ? <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{step.instructions}</p> : null}
