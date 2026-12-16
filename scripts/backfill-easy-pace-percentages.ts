@@ -110,21 +110,41 @@ async function main() {
   // belt-and-suspenders direct check costs nothing and matches the task's
   // own explicit "no completion" wording).
   const ids = candidates.map((c) => c.id);
-  const { data: completions } = await admin.from("completed_workouts").select("scheduled_workout_id").in("scheduled_workout_id", ids);
-  const completedIds = new Set((completions ?? []).map((c) => c.scheduled_workout_id));
+  const ID_FETCH_CHUNK = 150;
+  const completedIds = new Set<string>();
+  for (let i = 0; i < ids.length; i += ID_FETCH_CHUNK) {
+    const chunk = ids.slice(i, i + ID_FETCH_CHUNK);
+    const { data: completions, error: compErr } = await admin.from("completed_workouts").select("scheduled_workout_id").in("scheduled_workout_id", chunk);
+    if (compErr) throw new Error(`fetching completions (chunk starting at ${i}): ${compErr.message}`);
+    for (const c of completions ?? []) completedIds.add(c.scheduled_workout_id);
+  }
   const eligible = candidates.filter((c) => !completedIds.has(c.id));
 
-  // Fetch every existing step for these workouts in one pass.
-  const { data: steps } = await admin
-    .from("scheduled_workout_steps")
-    .select("id, scheduled_workout_id, step_order, step_type, target_pace_percent_basis, target_pace_percent_min")
-    .in("scheduled_workout_id", ids)
-    .returns<StepRow[]>();
+  // Fetch every existing step for these workouts, chunked -- a single
+  // .in() with the full id list blows past PostgREST's ~16KB header limit
+  // once there are a few hundred candidates (confirmed in production: a
+  // 520-id .in() produced a 20KB request URL and failed outright). That
+  // failure was previously swallowed by `steps ?? []`, which silently
+  // treated the error as "nobody has any steps" -- exactly the bug that
+  // caused a real production run to attempt an INSERT against rows that
+  // already had a real main step, colliding on scheduled_workout_steps'
+  // own (scheduled_workout_id, step_order) unique constraint. Every query
+  // below now throws loudly on error instead of defaulting to empty.
+  const STEP_FETCH_CHUNK = 150;
   const stepsByWorkout = new Map<string, StepRow[]>();
-  for (const s of steps ?? []) {
-    const list = stepsByWorkout.get(s.scheduled_workout_id) ?? [];
-    list.push(s);
-    stepsByWorkout.set(s.scheduled_workout_id, list);
+  for (let i = 0; i < ids.length; i += STEP_FETCH_CHUNK) {
+    const chunk = ids.slice(i, i + STEP_FETCH_CHUNK);
+    const { data: steps, error: stepsErr } = await admin
+      .from("scheduled_workout_steps")
+      .select("id, scheduled_workout_id, step_order, step_type, target_pace_percent_basis, target_pace_percent_min")
+      .in("scheduled_workout_id", chunk)
+      .returns<StepRow[]>();
+    if (stepsErr) throw new Error(`fetching steps (chunk starting at ${i}): ${stepsErr.message}`);
+    for (const s of steps ?? []) {
+      const list = stepsByWorkout.get(s.scheduled_workout_id) ?? [];
+      list.push(s);
+      stepsByWorkout.set(s.scheduled_workout_id, list);
+    }
   }
 
   const countsByAthlete = new Map<string, number>();
@@ -158,7 +178,12 @@ async function main() {
     return;
   }
 
+  // Each write runs independently -- a failure on one row (a stale
+  // mainStepId, an unexpected constraint) is reported and skipped rather
+  // than aborting the whole run and leaving an unknown number of the
+  // remaining rows unapplied with no record of where it stopped.
   let applied = 0;
+  const failures: { workoutId: string; message: string }[] = [];
   for (const w of writes) {
     if (w.mainStepId) {
       // target_type must become 'pace' too -- the DB's own
@@ -170,7 +195,10 @@ async function main() {
         .from("scheduled_workout_steps")
         .update({ target_type: "pace", target_pace_percent_basis: w.basis, target_pace_percent_min: w.min, target_pace_percent_max: w.max })
         .eq("id", w.mainStepId);
-      if (updErr) throw new Error(`update step for workout ${w.workoutId}: ${updErr.message}`);
+      if (updErr) {
+        failures.push({ workoutId: w.workoutId, message: `update: ${updErr.message}` });
+        continue;
+      }
     } else {
       const { error: insErr } = await admin.from("scheduled_workout_steps").insert({
         scheduled_workout_id: w.workoutId,
@@ -181,11 +209,18 @@ async function main() {
         target_pace_percent_min: w.min,
         target_pace_percent_max: w.max,
       });
-      if (insErr) throw new Error(`insert step for workout ${w.workoutId}: ${insErr.message}`);
+      if (insErr) {
+        failures.push({ workoutId: w.workoutId, message: `insert: ${insErr.message}` });
+        continue;
+      }
     }
     applied += 1;
   }
   console.log(`Applied ${applied} row(s).`);
+  if (failures.length > 0) {
+    console.log(`${failures.length} row(s) FAILED -- not applied, no partial/duplicate writes:`);
+    for (const f of failures) console.log(`  ${f.workoutId}: ${f.message}`);
+  }
 }
 
 main().catch((err) => {
