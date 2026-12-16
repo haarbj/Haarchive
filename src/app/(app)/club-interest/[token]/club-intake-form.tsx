@@ -41,8 +41,8 @@ export function ClubIntakeForm({ token }: { token: string }) {
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-zinc-600 dark:text-zinc-300">
           <li>A GPS watch. Workouts are prescribed by pace and time; logging needs real data. No watch, no plan.</li>
           <li>
-            Running regularly now. The 6-week base phase (from Nov 9) is designed to build you up, no hard mileage
-            gate. Most athletes will peak around 40-50 mpw.
+            Running regularly now. The 6-week base phase (from Mon, Dec 21) is designed to build you up, no hard
+            mileage gate, then a 12-week plan to the race. Most athletes will peak around 40-50 mpw.
           </li>
           <li>Available to run 5-7 days a week through the buildup.</li>
           <li>

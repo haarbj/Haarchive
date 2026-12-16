@@ -203,7 +203,7 @@ export async function submitClubIntake(
         userId: session.userId,
         type: "club_intake_interest_1on1",
         content:
-          "Thanks, you're in the interest pool for 1-on-1 coaching. Here's how this works: I'm taking ~15-20 athletes. Selection is based on meeting the minimum requirements, current mileage, and first-come, everyone else gets the waitlist, plus a free plan either way. You'll hear back by the week of Nov 2. I'll announce pricing before anyone commits to anything, no one's locked in by filling out this form. Nothing to do now, keep running.",
+          "Thanks, you're in the interest pool for 1-on-1 coaching. Here's how this works: I'm taking ~15-20 athletes. Selection is based on meeting the minimum requirements, current mileage, and first-come, everyone else gets the waitlist, plus a free plan either way. Plans will be assigned before Monday, Dec 21, 2026 -- base training starts that day. I'll announce pricing before anyone commits to anything, no one's locked in by filling out this form. Nothing to do now, keep running.",
       });
     }
   } else {
