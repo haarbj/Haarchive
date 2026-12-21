@@ -567,7 +567,11 @@ export default async function WorkoutDetailPage({
           )}
         </p>
       ) : null}
-      {isFemaleAthlete && isFemaleAdjustedDayLabel(workout.day_label) ? (
+      {/* Coach-only: this is Brody's own experimental call on the
+          prescription, not something an athlete needs surfaced about
+          their own body -- same effectiveIsCoach gate as missedGuidance/
+          InjuryTriagePanel above. */}
+      {isFemaleAthlete && isFemaleAdjustedDayLabel(workout.day_label) && effectiveIsCoach ? (
         <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-500">{FEMALE_ADJUSTMENT_EXPLANATION}</p>
       ) : null}
       {volumeFields?.volumeSourceLabel ? (
