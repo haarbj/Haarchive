@@ -84,6 +84,39 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "Mitochondrial density, capillary networks and cardiac structure, plus the tendon and bone toughness that lets you keep training at all. This is the groundwork resilience is later built on.",
   },
   {
+    id: "easy-plus-strides",
+    name: "Easy run with strides",
+    phase: "any",
+    whatItIs:
+      "An ordinary easy run that finishes with a handful of short, relaxed accelerations. The strides themselves are brief -- rarely more than 20 to 25 seconds -- and run at a quick but controlled pace, well short of a sprint.",
+    howToExecute:
+      "Run the easy portion exactly as easy as any other easy day; the strides don't change that. Save them for the end, when the legs are warm, and build into each one gradually rather than snapping into top speed -- relaxed and fast, not forced.",
+    whatItBuilds:
+      "Neuromuscular coordination and leg speed -- the fast-twitch recruitment and turnover that distance training alone lets atrophy. A few strides a week keep that capacity on hand without the fatigue cost of an actual speed session.",
+  },
+  {
+    id: "moderate-effort",
+    name: "Moderate run",
+    phase: "any",
+    whatItIs:
+      "A run at a genuinely harder effort than easy, but well short of anything quality -- often the back half of an 'easy progressing to moderate' day, or occasionally a standalone session. Comfortably sustainable, not comfortable.",
+    howToExecute:
+      "Let the effort build into itself rather than targeting a pace. If you're running alongside an easy stretch, the shift to moderate should be a clear, deliberate change in effort, not a gradual drift.",
+    whatItBuilds:
+      "The upper end of the aerobic system -- a stimulus harder than easy running provides, without the recovery cost of a dedicated quality session. It's the notch between base building and real intensity.",
+  },
+  {
+    id: "mp-progression",
+    name: "Marathon-pace progression run",
+    phase: "any",
+    whatItIs:
+      "A run broken into several named segments, each one a stated percentage of marathon pace faster than the one before it -- for example 88%, then 90%, then 92%, then 95% MP. Unlike a Kenyan-style progression run, every segment has a real number attached; this isn't paced by feel.",
+    howToExecute:
+      "Hit each segment's stated pace deliberately rather than letting the early, easier segments drift faster than prescribed -- the point is a controlled step up, not a head start.",
+    whatItBuilds:
+      "Efficiency across a working range just above and below marathon pace, plus the discipline of accelerating on command rather than by feel -- closer to what the last miles of an actual race can demand.",
+  },
+  {
     id: "strong-run",
     name: "Strong run",
     phase: "general",
@@ -392,8 +425,8 @@ type MatchRule = {
 };
 
 const INTERVAL_LABELS = ["intervals", "interval", "vo₂", "vo2", "reps", "repeats", "long repeats"];
-const STEADY_LABELS = ["steady state", "steady", "tempo", "threshold", "fast continuous", "fast continuous run"];
-const LONG_LABELS = ["lr", "long run", "mlr", "medium long run", "long fast run"];
+const STEADY_LABELS = ["steady state", "steady", "tempo", "threshold", "fast continuous", "fast continuous run", "cruise intervals", "strong"];
+const LONG_LABELS = ["lr", "long run", "mlr", "medium long run", "long fast run", "quality lr"];
 
 const MATCH_RULES: MatchRule[] = [
   // Pace-conditioned rules, most specific first.
@@ -410,11 +443,14 @@ const MATCH_RULES: MatchRule[] = [
   { entryId: "long-fast-90", labels: LONG_LABELS, basis: "marathon", percentMax: 92.5 },
 
   // Bare-label rules.
-  { entryId: "progression-run", labels: ["kenyan progression", "progression", "progression run"] },
+  { entryId: "progression-run", labels: ["kenyan progression", "kenyan progression run", "progression", "progression run"] },
+  { entryId: "easy-plus-strides", labels: ["easy + strides"] },
+  { entryId: "moderate-effort", labels: ["moderate"] },
+  { entryId: "mp-progression", labels: ["mp progression"] },
   { entryId: "strides", labels: ["strides"] },
   { entryId: "mid-run-pickups", labels: ["pickups", "mid-run pickups", "fartlek"] },
-  { entryId: "long-moderate", labels: ["mlr", "medium long run", "long moderate"] },
-  { entryId: "long-easy", labels: ["lr", "long run", "long easy"] },
+  { entryId: "long-moderate", labels: ["mlr", "medium long run", "long moderate", "moderate lr"] },
+  { entryId: "long-easy", labels: ["lr", "long run", "long easy", "easy lr"] },
   { entryId: "doubles", labels: ["double", "doubles", "am/pm"] },
   { entryId: "low-key-race", labels: ["race", "low-key race"] },
   { entryId: "easy-running", labels: ["easy", "very easy", "recovery", "shakeout"] },

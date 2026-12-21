@@ -16,6 +16,51 @@ describe("getWorkoutGlossaryEntry", () => {
     expect(getWorkoutGlossaryEntry("Very Easy")?.id).toBe("easy-running");
   });
 
+  // classifyWorkoutTitle's own real output is "Kenyan Progression Run"
+  // (three words) -- the two-word "Kenyan Progression" rule above never
+  // actually matched this literal day_label, which is what silently
+  // dropped the "Why this workout" section once this label started
+  // rendering correctly instead of drifting to "Steady State".
+  it("resolves the real three-word Kenyan Progression Run label classifyWorkoutTitle produces", () => {
+    expect(getWorkoutGlossaryEntry("Kenyan Progression Run")?.id).toBe("progression-run");
+  });
+
+  // These five labels are classifyWorkoutTitle's own real output for day
+  // types that already have a glossary entry, just reachable (before this
+  // fix) only via a different literal string -- same silent-absence bug
+  // as Kenyan Progression Run, for different day types.
+  it("resolves every day type whose real label previously had no matching rule", () => {
+    expect(getWorkoutGlossaryEntry("Easy LR")?.id).toBe("long-easy");
+    expect(getWorkoutGlossaryEntry("Moderate LR")?.id).toBe("long-moderate");
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "5k", min: 90, max: 92 })?.id).toBe("cruise-intervals");
+    expect(getWorkoutGlossaryEntry("Strong", { basis: "5k", min: 82, max: 85 })?.id).toBe("strong-run");
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "marathon", min: 92, max: 95 })?.id).toBe("long-fast-95");
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "marathon", min: 88, max: 90 })?.id).toBe("long-fast-90");
+  });
+
+  // A 5K-basis Quality LR (a General-phase quality long run, before the
+  // marathon-pace conversion) has no covering rule -- long-fast-90/95 are
+  // both marathon-basis only. Known, deliberately left open.
+  it("still has no entry for a 5K-basis Quality LR", () => {
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "5k", min: 85, max: 85 })).toBeNull();
+  });
+
+  // The three new entries this fix adds -- real day types that genuinely
+  // had no existing entry to link to.
+  it("resolves the three newly-authored entries", () => {
+    expect(getWorkoutGlossaryEntry("Easy + Strides")?.id).toBe("easy-plus-strides");
+    expect(getWorkoutGlossaryEntry("Moderate")?.id).toBe("moderate-effort");
+    expect(getWorkoutGlossaryEntry("MP Progression")?.id).toBe("mp-progression");
+  });
+
+  // A bare "Intervals" day at 90% 5K pace (General-phase cruise-interval
+  // effort, shaped as timed reps rather than a float-recovery pair) falls
+  // between intervals-95-5k's 92% floor and nothing below it. Known,
+  // deliberately left open pending a decision on widening vs. a new band.
+  it("still has no entry for Intervals at 90% 5K pace", () => {
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 90, max: 90 })).toBeNull();
+  });
+
   it("is case-insensitive and tolerates a parenthetical detail", () => {
     expect(getWorkoutGlossaryEntry("STRIDES")?.id).toBe("strides");
     expect(getWorkoutGlossaryEntry("long run")?.id).toBe("long-easy");
