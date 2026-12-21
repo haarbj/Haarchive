@@ -173,6 +173,12 @@ function GroupRow({
           >
             Base phase
           </Link>
+          <Link
+            href={`/coaching/roster/groups/${group.id}/schedule`}
+            className="font-semibold text-zinc-500 underline underline-offset-2 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+          >
+            Schedule
+          </Link>
           {!isRenaming && (
             <button
               type="button"
@@ -225,6 +231,7 @@ function GroupRow({
                 <MemberRow
                   key={member.membershipId}
                   membershipId={member.membershipId}
+                  athleteId={member.athleteId}
                   athleteName={nameById.get(member.athleteId) ?? "Athlete"}
                   groupName={group.name}
                 />
@@ -245,16 +252,23 @@ function GroupRow({
 
 function MemberRow({
   membershipId,
+  athleteId,
   athleteName,
   groupName,
 }: {
   membershipId: string;
+  athleteId: string;
   athleteName: string;
   groupName: string;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-black/10 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-zinc-900">
-      <span className="text-zinc-900 dark:text-white">{athleteName}</span>
+      <Link
+        href={`/coaching/athletes/${athleteId}/schedule`}
+        className="text-zinc-900 underline decoration-black/20 underline-offset-2 hover:decoration-black dark:text-white dark:decoration-white/20 dark:hover:decoration-white"
+      >
+        {athleteName}
+      </Link>
       <InlineConfirmButton
         action={() => removeGroupMember(membershipId)}
         confirmMessage={`Remove ${athleteName} from "${groupName}"?`}
