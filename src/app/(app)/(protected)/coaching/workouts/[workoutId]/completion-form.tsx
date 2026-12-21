@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { completeScheduledWorkout, deleteWorkoutCompletion } from "./completion-actions";
 import { SUGGESTED_XT_TYPES } from "@/lib/private-coaching/day-type-visuals";
-import { EFFORT_LEVELS, RPE_ANCHOR_TEXT } from "@/lib/private-coaching/effort-levels";
+import { EFFORT_LEVELS, RPE_ANCHOR_TEXT, RPE_SCALE, rpeScaleLevel } from "@/lib/private-coaching/effort-levels";
 import { fieldClass, labelClass } from "@/lib/form-styles";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
@@ -95,7 +95,7 @@ export function CompletionForm({
           Distance, time, and heart rate were imported from Strava -- edit anything below if it&rsquo;s not quite right.
         </p>
       ) : null}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <label className="block">
           <span className={labelClass}>Distance (mi)</span>
           <input value={actualDistanceInput} onChange={(e) => setActualDistanceInput(e.target.value)} className={fieldClass} />
@@ -113,17 +113,43 @@ export function CompletionForm({
           <span className={labelClass}>Avg HR</span>
           <input value={avgHeartRateInput} onChange={(e) => setAvgHeartRateInput(e.target.value)} className={fieldClass} />
         </label>
-        <label className="block">
-          <span className={labelClass}>RPE (1-10)</span>
-          <input value={rpeInput} onChange={(e) => setRpeInput(e.target.value)} className={fieldClass} />
-        </label>
       </div>
 
       {/* An unanchored 1-10 scale drifts between athletes and over time,
-          and the coach is reading these across a whole roster. The anchors
-          and the effort field below are what make an RPE comparable to the
-          pace that produced it. */}
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">{RPE_ANCHOR_TEXT}</p>
+          and the coach is reading these across a whole roster. Tapping a
+          number shows that level's own description immediately below, so
+          an athlete calibrates against the same anchor the coach
+          prescribed from instead of guessing -- one tap, no typing. */}
+      <div>
+        <span className={labelClass}>RPE (1-10)</span>
+        <p className="mt-0.5 mb-2 text-xs text-zinc-500 dark:text-zinc-400">{RPE_ANCHOR_TEXT}</p>
+        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+          {RPE_SCALE.map((level) => {
+            const active = rpeInput === String(level.value);
+            return (
+              <button
+                key={level.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setRpeInput(active ? "" : String(level.value))}
+                className={`h-11 rounded-lg border text-sm font-semibold transition active:scale-[0.97] ${
+                  active
+                    ? "border-zinc-900 bg-zinc-900 text-white dark:border-white dark:bg-white dark:text-zinc-900"
+                    : "border-black/10 bg-white text-zinc-700 hover:bg-black/5 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-white/10"
+                }`}
+              >
+                {level.value}
+              </button>
+            );
+          })}
+        </div>
+        {rpeInput ? (
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
+            <span className="font-semibold text-zinc-900 dark:text-white">{rpeScaleLevel(Number(rpeInput))?.shortLabel}:</span>{" "}
+            {rpeScaleLevel(Number(rpeInput))?.description}
+          </p>
+        ) : null}
+      </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">

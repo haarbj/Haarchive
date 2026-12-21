@@ -20,6 +20,7 @@ import { isBareXt } from "@/lib/private-coaching/day-type-visuals";
 import { getWorkoutGlossaryEntry, resolveGlossaryExample } from "@/lib/private-coaching/workout-glossary";
 import { headingId } from "@/lib/heading-id";
 import { PhaseExplainer } from "@/components/private-coaching/phase-explainer";
+import { RpeExplainer } from "@/components/private-coaching/rpe-explainer";
 import { effortLevelLabel } from "@/lib/private-coaching/effort-levels";
 import {
   getAthleteMostRecentRace,
@@ -483,7 +484,6 @@ export default async function WorkoutDetailPage({
         ? `RPE ${workout.planned_rpe}-${workout.planned_rpe_max}`
         : `RPE ${workout.planned_rpe}`
       : null;
-  const effortText = [hrText, rpeText].filter(Boolean).join(" · ") || null;
 
   return (
     <Container variant="content">
@@ -577,7 +577,20 @@ export default async function WorkoutDetailPage({
       {volumeFields?.volumeSourceLabel ? (
         <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-500">Volume from {volumeFields.volumeSourceLabel}</p>
       ) : null}
-      {effortText ? <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{effortText}</p> : null}
+      {hrText || rpeText ? (
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          {hrText}
+          {hrText && rpeText ? " · " : ""}
+          {/* rpeText is only ever set when planned_rpe is non-null, so this
+              branch is the only one that can actually render -- see rpeText's
+              own derivation above. */}
+          {workout.planned_rpe != null ? (
+            <>
+              {rpeText} &ndash; <RpeExplainer min={workout.planned_rpe} max={workout.planned_rpe_max} />
+            </>
+          ) : null}
+        </p>
+      ) : null}
 
       {workout.notes_from_coach ? (
         <p className="mt-4 max-w-2xl text-lg leading-8 text-zinc-600 dark:text-zinc-300">{workout.notes_from_coach}</p>
