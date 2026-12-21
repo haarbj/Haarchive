@@ -254,6 +254,14 @@ async function seedPlan(admin: Admin, coachId: string, plan: FrameworkSeedPlan, 
       week_number: day.weekNumber,
       day_of_week: day.dayOfWeek,
       session_slot: day.sessionSlot,
+      // Null for every day this fix's enrichment pass didn't touch (the
+      // existing, correct behavior: program-generation.ts's own
+      // classifyWorkoutTitle call reclassifies those at read time, from
+      // steps/notes that were never mutated after the fact). Set only for
+      // a day easy-pace-seed-enrichment.ts enriched with a Table 4.2
+      // percent -- see that file's own header for why ITS classification,
+      // not a fresh one, has to be what wins.
+      day_label: day.dayLabel ?? null,
       // The authored prescription, verbatim and unparsed -- see
       // framework-seed.ts's header on why this is not split into steps.
       notes: day.notes,

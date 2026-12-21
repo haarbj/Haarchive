@@ -7,6 +7,19 @@
 // uses at assignment time, so a day enriched here reads identically to how
 // it would be labeled/displayed once assigned. Never touches notes,
 // distanceMiMin/Max, title, or an existing percent-bearing step.
+//
+// CRITICAL: this module's own classification of `day` is computed BEFORE
+// the percent is added to its steps, and is persisted onto the returned
+// day's `dayLabel` field for exactly that reason. Once the percent is on
+// the main step, re-running classifyWorkoutTitle against the NEW steps at
+// runtime no longer reaches the same answer -- a single continuous,
+// percent-bearing, no-reps main step always classifies as "Steady State"
+// regardless of what the percent actually is, so an enriched Easy, Easy +
+// Strides, or Moderate day would silently read as "Steady State" (and
+// explain itself as a Strong run) if program-generation.ts had to
+// reclassify it from scratch. Persisting `dayLabel` here means it never
+// has to -- program-generation.ts already prefers a non-null day.dayLabel
+// over reclassifying (`day.dayLabel ?? classifyWorkoutTitle(...)`).
 import type { SeedDay } from "./framework-seed";
 import type { SeedDayStep } from "./framework-structure";
 import { classifyWorkoutTitle, type TitleStep } from "./workout-title";
@@ -86,7 +99,7 @@ export function enrichSeedDayWithEasyPacePercentage(day: SeedDay): SeedDay {
           },
         ];
 
-  return { ...day, steps: newSteps };
+  return { ...day, dayLabel: label, steps: newSteps };
 }
 
 export function enrichSeedDaysWithEasyPacePercentages(days: SeedDay[]): SeedDay[] {

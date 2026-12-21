@@ -170,6 +170,20 @@ export type SeedDay = {
   plannedRpeMax: number | null;
   /** Marks the one day that IS the goal event, so assignment can anchor a plan to a real race date. At most one per program (enforced by a partial unique index). */
   isEventDay: boolean;
+  /**
+   * Set only by easy-pace-seed-enrichment.ts, and only on a day it actually
+   * enriched with a Table 4.2 percent -- the classification it computed
+   * BEFORE adding that percent to the day's steps. Persisting it here (and
+   * from here into program_days.day_label by seed-framework-programs.ts)
+   * is what stops program-generation.ts's own runtime classifyWorkoutTitle
+   * call from re-deriving a label from the now-enriched steps, which
+   * produces a different, wrong answer for exactly this day shape (a
+   * single continuous percent-bearing main step with no reps always reads
+   * as "Steady State" to the steps-based classifier, regardless of
+   * whether the percent is an actual steady-state effort or Easy's/
+   * Moderate's own, much lower band). See that file's own header.
+   */
+  dayLabel?: string | null;
   /** Populated only by framework-structure.ts's merge step, never by buildFrameworkSeed itself -- see this file's header. Absent (undefined) on every day straight out of buildFrameworkSeed. */
   distanceMiMin?: number | null;
   distanceMiMax?: number | null;

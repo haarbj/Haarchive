@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { enrichSeedDayWithEasyPacePercentage } from "@/lib/private-coaching/easy-pace-seed-enrichment";
+import { classifyWorkoutTitle } from "@/lib/private-coaching/workout-title";
 import type { SeedDay } from "@/lib/private-coaching/framework-seed";
 import type { SeedDayStep } from "@/lib/private-coaching/framework-structure";
 
@@ -45,6 +46,7 @@ describe("enrichSeedDayWithEasyPacePercentage", () => {
     const result = enrichSeedDayWithEasyPacePercentage(day({ phaseKey: "General", notes: "6 mi very easy", distanceMiMin: 6 }));
     expect(result.steps).toHaveLength(1);
     expect(result.steps![0]).toMatchObject({ stepType: "main", targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: null });
+    expect(result.dayLabel).toBe("Very Easy");
     // distance/notes are never touched by this module
     expect(result.distanceMiMin).toBe(6);
     expect(result.notes).toBe("6 mi very easy");
@@ -59,6 +61,7 @@ describe("enrichSeedDayWithEasyPacePercentage", () => {
     const result = enrichSeedDayWithEasyPacePercentage(day({ phaseKey: "General", notes: "6 mi Kenyan-style progression + 1 mi easy", distanceMiMin: 7 }));
     expect(result.steps).toHaveLength(1);
     expect(result.steps![0]).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: 85 });
+    expect(result.dayLabel).toBe("Kenyan Progression Run");
   });
 
   it("Easy + Strides keeps its existing strides step untouched and adds the percent to the existing main step, not a new one", () => {
@@ -76,6 +79,62 @@ describe("enrichSeedDayWithEasyPacePercentage", () => {
     expect(result.steps![0]).toMatchObject({ stepType: "main", distanceM: 4828, instructions: "Easy progressing to moderate", targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: 60 });
     // the strides step itself is completely untouched
     expect(result.steps![1]).toEqual(original.steps![1]);
+    expect(result.dayLabel).toBe("Easy + Strides");
+  });
+
+  // Regression coverage for two real production bugs: a day enriched with
+  // a bare percent on its one continuous main step reclassified as
+  // "Steady State" (-> wrongly explained as "Strong run") when
+  // program-generation.ts's runtime classifyWorkoutTitle call ran against
+  // the ENRICHED steps instead of the seed-time dayLabel this module now
+  // persists. Both assert the exact day shapes that actually broke.
+  describe("regression: persisted dayLabel prevents runtime reclassification drift", () => {
+    it("a day 2-style 'easy with strides' day (Canyon week 1 day 2) classifies as Easy + Strides, not Steady State", () => {
+      const original = day({ phaseKey: "General", notes: "4–5 mi easy with 4 × 20 sec strides", distanceMiMin: 4 });
+      const result = enrichSeedDayWithEasyPacePercentage(original);
+      expect(result.dayLabel).toBe("Easy + Strides");
+      expect(result.steps![0]).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: 60 });
+      // Proves the drift this fix closes: reclassifying from the now-
+      // enriched steps alone (what runtime used to do before dayLabel was
+      // persisted) gives a DIFFERENT, wrong answer.
+      const reclassifiedFromEnrichedSteps = classifyWorkoutTitle({
+        notes: result.notes,
+        distanceMiMin: result.distanceMiMin ?? null,
+        steps: result.steps!.map((s) => ({
+          stepType: s.stepType,
+          targetPacePercentBasis: s.targetPacePercentBasis,
+          targetPacePercentMin: s.targetPacePercentMin,
+          targetPacePercentMax: s.targetPacePercentMax,
+          repetitions: s.repetitions,
+          restS: s.restS,
+          restMaxS: s.restMaxS,
+        })),
+      });
+      expect(reclassifiedFromEnrichedSteps).toBe("Steady State");
+      expect(reclassifiedFromEnrichedSteps).not.toBe(result.dayLabel);
+    });
+
+    it("a day 5-style 'easy progressing to moderate' day (Canyon week 1 day 5) classifies as Moderate, not Steady State", () => {
+      const original = day({ phaseKey: "General", notes: "3–5 mi easy progressing to moderate", distanceMiMin: 3 });
+      const result = enrichSeedDayWithEasyPacePercentage(original);
+      expect(result.dayLabel).toBe("Moderate");
+      expect(result.steps![0]).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 65, targetPacePercentMax: 75 });
+      const reclassifiedFromEnrichedSteps = classifyWorkoutTitle({
+        notes: result.notes,
+        distanceMiMin: result.distanceMiMin ?? null,
+        steps: result.steps!.map((s) => ({
+          stepType: s.stepType,
+          targetPacePercentBasis: s.targetPacePercentBasis,
+          targetPacePercentMin: s.targetPacePercentMin,
+          targetPacePercentMax: s.targetPacePercentMax,
+          repetitions: s.repetitions,
+          restS: s.restS,
+          restMaxS: s.restMaxS,
+        })),
+      });
+      expect(reclassifiedFromEnrichedSteps).toBe("Steady State");
+      expect(reclassifiedFromEnrichedSteps).not.toBe(result.dayLabel);
+    });
   });
 
   it("a day that already has a real percent-bearing step is left completely alone", () => {
