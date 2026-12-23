@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { getPhaseTypeAccent, phaseWeekCount } from "@/lib/private-coaching/training-phases";
@@ -23,12 +24,18 @@ export type { GroupPhaseSection, GroupDayInfo, GroupWeekInfo } from "@/lib/priva
 // expanding a week (native <details>, same no-JS-required pattern as
 // PhaseExplainer) rather than a separate page, so phase/week/day are all
 // one click apart without a third route to build and maintain.
+export type ExcludedMember = { athleteId: string; name: string; reasons: string[]; draftCount: number };
+
 export function GroupScheduleView({
   members,
   sections,
+  excluded,
+  phaseLabelMismatchNames,
 }: {
   members: GroupAssignMember[];
   sections: GroupPhaseSection[];
+  excluded: ExcludedMember[];
+  phaseLabelMismatchNames: string[];
 }) {
   const router = useRouter();
   const [publishError, setPublishError] = useState<string | null>(null);
@@ -49,12 +56,47 @@ export function GroupScheduleView({
     router.refresh();
   }
 
-  if (sections.length === 0) {
-    return <p className="text-sm text-zinc-500 dark:text-zinc-300">No phases set up for this group yet.</p>;
-  }
-
   return (
     <div className="space-y-6">
+      {excluded.length > 0 ? (
+        <div className="rounded-control border border-amber-600/30 bg-amber-50 p-3 text-sm dark:border-amber-400/30 dark:bg-amber-950/30">
+          <p className="font-semibold text-amber-900 dark:text-amber-200">
+            {excluded.length} athlete{excluded.length === 1 ? "" : "s"} excluded from group publish -- schedule doesn&rsquo;t
+            match the reference
+          </p>
+          <ul className="mt-2 space-y-2">
+            {excluded.map((member) => (
+              <li key={member.athleteId} className="text-amber-900/90 dark:text-amber-200/90">
+                <span className="font-medium">{member.name}</span>
+                {": "}
+                {member.reasons.join(" ")}
+                {member.draftCount > 0 ? (
+                  <span> {member.draftCount} draft{member.draftCount === 1 ? "" : "s"} still need publishing.</span>
+                ) : null}{" "}
+                <Link
+                  href={`/coaching/athletes/${member.athleteId}/schedule`}
+                  className="font-semibold underline decoration-amber-600/40 underline-offset-2 hover:decoration-amber-600"
+                >
+                  Publish {member.name} individually
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {phaseLabelMismatchNames.length > 0 ? (
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          Note: {phaseLabelMismatchNames.join(", ")} share{phaseLabelMismatchNames.length === 1 ? "s" : ""} these dates but
+          {phaseLabelMismatchNames.length === 1 ? " is" : " are"} on a differently labeled phase -- the phase name/type
+          shown below is the reference&rsquo;s own, not necessarily theirs.
+        </p>
+      ) : null}
+
+      {sections.length === 0 ? (
+        <p className="text-sm text-zinc-500 dark:text-zinc-300">No phases set up for this group yet.</p>
+      ) : null}
+
       {publishError ? <p className="text-sm text-red-600 dark:text-red-400">{publishError}</p> : null}
 
       {sections.map((section, i) =>

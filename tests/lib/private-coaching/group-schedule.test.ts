@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 
-import { buildGroupScheduleSections, totalDrafts, type GroupWorkoutRow } from "@/lib/private-coaching/group-schedule";
+import {
+  buildGroupScheduleSections,
+  buildMemberSignatures,
+  computeMemberAlignment,
+  pickReferenceAthleteId,
+  totalDrafts,
+  type GroupWorkoutRow,
+} from "@/lib/private-coaching/group-schedule";
 import type { TrainingPhase } from "@/lib/private-coaching/training-phases";
 
 function phase(partial: Partial<TrainingPhase> & { id: string; startDate: string; endDate: string }): TrainingPhase {
@@ -18,7 +25,7 @@ function phase(partial: Partial<TrainingPhase> & { id: string; startDate: string
 }
 
 function row(partial: Partial<GroupWorkoutRow> & { id: string; athlete_id: string; scheduled_date: string }): GroupWorkoutRow {
-  return { published_at: null, day_label: null, ...partial };
+  return { published_at: null, day_label: null, session_slot: null, ...partial };
 }
 
 describe("buildGroupScheduleSections", () => {
@@ -97,6 +104,147 @@ describe("buildGroupScheduleSections", () => {
     for (const day of section.weeks[0].days) {
       expect(totalDrafts(day.draftIdsByAthlete)).toEqual({ count: 0, athletes: 0 });
     }
+  });
+});
+
+describe("buildMemberSignatures + computeMemberAlignment", () => {
+  // Two weeks, Oct 4 - Oct 17, one row per day -- the reference's own
+  // full calendar used across every scenario below.
+  const refDates = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date("2027-10-04T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + i);
+    return d.toISOString().slice(0, 10);
+  });
+  const refPhase = (athleteId: string, overrides: Partial<TrainingPhase> = {}) =>
+    phase({ id: `${athleteId}-p1`, athleteId, startDate: "2027-10-04", endDate: "2027-10-17", ...overrides });
+
+  function rowsFor(athleteId: string, dates: string[], overrides: Partial<GroupWorkoutRow> = {}): GroupWorkoutRow[] {
+    return dates.map((d) => row({ id: `${athleteId}-${d}`, athlete_id: athleteId, scheduled_date: d, ...overrides }));
+  }
+
+  function align(
+    phasesByAthlete: Record<string, TrainingPhase[]>,
+    rows: GroupWorkoutRow[],
+    referenceAthleteId = "ref",
+  ) {
+    const athleteIds = Object.keys(phasesByAthlete);
+    const signatures = buildMemberSignatures(athleteIds, phasesByAthlete, rows);
+    return computeMemberAlignment(referenceAthleteId, signatures);
+  }
+
+  it("treats a member with identical dates and phase boundaries as aligned", () => {
+    const rows = [...rowsFor("ref", refDates), ...rowsFor("a", refDates)];
+    const result = align({ ref: [refPhase("ref")], a: [refPhase("a")] }, rows);
+    expect(result.find((r) => r.athleteId === "a")).toEqual({ athleteId: "a", aligned: true, phaseLabelMismatch: false });
+  });
+
+  it("flags a member whose whole schedule is shifted by one week", () => {
+    const shifted = refDates.map((d) => {
+      const dt = new Date(`${d}T00:00:00Z`);
+      dt.setUTCDate(dt.getUTCDate() + 7);
+      return dt.toISOString().slice(0, 10);
+    });
+    const rows = [...rowsFor("ref", refDates), ...rowsFor("b", shifted)];
+    const result = align(
+      { ref: [refPhase("ref")], b: [refPhase("b", { startDate: "2027-10-11", endDate: "2027-10-24" })] },
+      rows,
+    );
+    const b = result.find((r) => r.athleteId === "b");
+    expect(b?.aligned).toBe(false);
+    if (b?.aligned !== false) throw new Error("expected divergence");
+    expect(b.reasons).toEqual(["Phase boundaries differ from the reference schedule.", "Schedule is shifted 7 days later than the reference schedule."]);
+  });
+
+  it("flags a member missing an entire week the reference has", () => {
+    const rows = [...rowsFor("ref", refDates), ...rowsFor("c", refDates.slice(0, 7))];
+    const result = align({ ref: [refPhase("ref")], c: [refPhase("c")] }, rows);
+    const c = result.find((r) => r.athleteId === "c");
+    expect(c?.aligned).toBe(false);
+    if (c?.aligned !== false) throw new Error("expected divergence");
+    expect(c.reasons).toEqual(["Missing 7 workout days that the reference schedule has."]);
+  });
+
+  it("flags a member with an extra workout day beyond the reference schedule", () => {
+    const rows = [...rowsFor("ref", refDates), ...rowsFor("d", [...refDates, "2027-10-18"])];
+    const result = align({ ref: [refPhase("ref")], d: [refPhase("d")] }, rows);
+    const d = result.find((r) => r.athleteId === "d");
+    expect(d?.aligned).toBe(false);
+    if (d?.aligned !== false) throw new Error("expected divergence");
+    expect(d.reasons).toEqual(["Has 1 extra workout day beyond the reference schedule."]);
+  });
+
+  it("flags a member whose own phase boundaries differ even when dates still match", () => {
+    // "e" is on a shorter phase than the reference but, for this test,
+    // still has the reference's exact full set of workout dates -- the
+    // point is to isolate the boundary-mismatch reason from any date
+    // divergence, since they're independent checks.
+    const rows = [...rowsFor("ref", refDates), ...rowsFor("e", refDates)];
+    const result = align({ ref: [refPhase("ref")], e: [refPhase("e", { endDate: "2027-10-10" })] }, rows);
+    const e = result.find((r) => r.athleteId === "e");
+    expect(e?.aligned).toBe(false);
+    if (e?.aligned !== false) throw new Error("expected divergence");
+    expect(e.reasons).toEqual(["Phase boundaries differ from the reference schedule."]);
+  });
+
+  it("flags a member with no training phase assigned at all", () => {
+    const rows = [...rowsFor("ref", refDates)];
+    const result = align({ ref: [refPhase("ref")], f: [] }, rows);
+    expect(result.find((r) => r.athleteId === "f")).toEqual({
+      athleteId: "f",
+      aligned: false,
+      reasons: ["No training phase assigned yet."],
+    });
+  });
+
+  it("treats an empty reference (a phase with zero workout rows) as a baseline -- no dates on either side is still aligned", () => {
+    const result = align({ ref: [refPhase("ref")], g: [refPhase("g")] }, []);
+    expect(result.find((r) => r.athleteId === "g")).toEqual({ athleteId: "g", aligned: true, phaseLabelMismatch: false });
+  });
+
+  it("flags a member with real workouts against an empty reference as 'extra', not silently aligned", () => {
+    const rows = rowsFor("h", refDates);
+    const result = align({ ref: [refPhase("ref")], h: [refPhase("h")] }, rows);
+    const h = result.find((r) => r.athleteId === "h");
+    expect(h?.aligned).toBe(false);
+    if (h?.aligned !== false) throw new Error("expected divergence");
+    expect(h.reasons).toEqual(["Has 14 extra workout days beyond the reference schedule."]);
+  });
+
+  it("does not flag mixed draft/published status on otherwise identical dates", () => {
+    const rows = [
+      ...rowsFor("ref", refDates),
+      ...rowsFor("i", refDates.slice(0, 7), { published_at: "2027-01-01T00:00:00Z" }),
+      ...rowsFor("i", refDates.slice(7), {}),
+    ];
+    const result = align({ ref: [refPhase("ref")], i: [refPhase("i")] }, rows);
+    expect(result.find((r) => r.athleteId === "i")).toEqual({ athleteId: "i", aligned: true, phaseLabelMismatch: false });
+  });
+
+  it("does not flag content-only differences like day_label", () => {
+    const rows = [
+      ...rowsFor("ref", refDates, { day_label: "Easy" }),
+      ...rowsFor("j", refDates, { day_label: "Kenyan Progression Run" }),
+    ];
+    const result = align({ ref: [refPhase("ref")], j: [refPhase("j")] }, rows);
+    expect(result.find((r) => r.athleteId === "j")).toEqual({ athleteId: "j", aligned: true, phaseLabelMismatch: false });
+  });
+
+  it("surfaces a phase label mismatch as a non-blocking note, not a divergence exclusion, when dates and boundaries still match", () => {
+    const rows = [...rowsFor("ref", refDates), ...rowsFor("k", refDates)];
+    const result = align(
+      { ref: [refPhase("ref", { phaseType: "Base" })], k: [refPhase("k", { phaseType: "Build", name: "Different program" })] },
+      rows,
+    );
+    expect(result.find((r) => r.athleteId === "k")).toEqual({ athleteId: "k", aligned: true, phaseLabelMismatch: true });
+  });
+
+  it("picks a reference with a schedule rather than an unassigned first member", () => {
+    const athleteId = pickReferenceAthleteId(["unassigned", "ref"], { unassigned: [], ref: [refPhase("ref")] });
+    expect(athleteId).toBe("ref");
+  });
+
+  it("returns null when no member has any phase at all", () => {
+    expect(pickReferenceAthleteId(["unassigned"], { unassigned: [] })).toBeNull();
   });
 });
 

@@ -5,7 +5,13 @@ import { getAppSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/db/server";
 import { loadGroupMembersForAssign } from "../assign-program/assign-program-group-actions";
 import type { TrainingPhase } from "@/lib/private-coaching/training-phases";
-import { buildGroupScheduleSections, type GroupWorkoutRow } from "@/lib/private-coaching/group-schedule";
+import {
+  buildGroupScheduleSections,
+  buildMemberSignatures,
+  computeMemberAlignment,
+  pickReferenceAthleteId,
+  type GroupWorkoutRow,
+} from "@/lib/private-coaching/group-schedule";
 import { GroupScheduleView } from "./group-schedule-view";
 import { BackLink } from "@/components/ui/back-link";
 import { Container } from "@/components/ui/container";
@@ -70,20 +76,35 @@ export default async function GroupSchedulePage({ params }: { params: Promise<{ 
 
   // Every member is assigned the same program/variant/phase/anchor config
   // together (see assign-program-group-actions.ts's own header), so their
-  // phase breakdowns normally line up exactly. This page still only shows
-  // ONE reference structure rather than trying to reconcile N athletes'
-  // phase lists -- the first member (by the group's own member order) who
-  // actually has phases on file. A member whose own calendar has since
-  // drifted (an individual resync/edit) still gets included in every
-  // phase/week/day's own draft count below, by real date overlap, not by
-  // assuming their phases match the reference's ids.
-  let referenceAthleteId: string | null = null;
-  for (const member of members) {
-    if ((phaseRows ?? []).some((p) => p.athlete_id === member.athleteId)) {
-      referenceAthleteId = member.athleteId;
-      break;
-    }
+  // phase breakdowns normally line up exactly -- but nothing keeps them
+  // that way afterward (an individual realign, a late join, a solo phase
+  // edit). This page still only shows ONE reference structure rather than
+  // trying to reconcile N athletes' phase lists -- the first member (by
+  // the group's own member order) who actually has phases on file, same
+  // as before. A member whose own calendar has since diverged from this
+  // reference is excluded from group publish below (see
+  // computeMemberAlignment), not silently bucketed against a reference
+  // that no longer describes their real schedule.
+  const phasesByAthlete: Record<string, TrainingPhase[]> = {};
+  for (const id of athleteIds) phasesByAthlete[id] = [];
+  for (const p of phaseRows ?? []) {
+    (phasesByAthlete[p.athlete_id] ??= []).push({
+      id: p.id,
+      athleteId: p.athlete_id,
+      phaseType: p.phase_type,
+      name: p.name,
+      startDate: p.start_date,
+      endDate: p.end_date,
+      goalId: p.goal_id,
+      notes: p.notes,
+      explainer: p.explainer,
+      sourceProgramId: p.source_program_id,
+      sourceProgramPhaseDefinitionId: p.source_program_phase_definition_id,
+    });
   }
+  for (const id of athleteIds) phasesByAthlete[id].sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+  const referenceAthleteId = pickReferenceAthleteId(athleteIds, phasesByAthlete);
 
   if (!referenceAthleteId) {
     return (
@@ -97,34 +118,47 @@ export default async function GroupSchedulePage({ params }: { params: Promise<{ 
     );
   }
 
-  const referencePhases: TrainingPhase[] = (phaseRows ?? [])
-    .filter((p) => p.athlete_id === referenceAthleteId)
-    .map((p) => ({
-      id: p.id,
-      athleteId: p.athlete_id,
-      phaseType: p.phase_type,
-      name: p.name,
-      startDate: p.start_date,
-      endDate: p.end_date,
-      goalId: p.goal_id,
-      notes: p.notes,
-      explainer: p.explainer,
-      sourceProgramId: p.source_program_id,
-      sourceProgramPhaseDefinitionId: p.source_program_phase_definition_id,
-    }));
+  const referencePhases = phasesByAthlete[referenceAthleteId];
 
-  const rangeStart = referencePhases.reduce((min, p) => (p.startDate < min ? p.startDate : min), referencePhases[0].startDate);
-  const rangeEnd = referencePhases.reduce((max, p) => (p.endDate > max ? p.endDate : max), referencePhases[0].endDate);
+  // The query range has to cover every member's OWN phases, not just the
+  // reference's -- a member who joined late, extended a phase, or has an
+  // extra week beyond the reference's range still needs their real
+  // workouts fetched so the divergence check (and their own excluded-
+  // athlete draft count) reflects their actual schedule, not just
+  // whatever happens to overlap the reference.
+  const allPhases = Object.values(phasesByAthlete).flat();
+  const rangeStart = allPhases.reduce((min, p) => (p.startDate < min ? p.startDate : min), allPhases[0].startDate);
+  const rangeEnd = allPhases.reduce((max, p) => (p.endDate > max ? p.endDate : max), allPhases[0].endDate);
 
   const { data: workoutRows } = await supabase
     .from("scheduled_workouts")
-    .select("id, athlete_id, scheduled_date, published_at, day_label")
+    .select("id, athlete_id, scheduled_date, published_at, day_label, session_slot")
     .in("athlete_id", athleteIds)
     .gte("scheduled_date", rangeStart)
     .lte("scheduled_date", rangeEnd)
     .returns<GroupWorkoutRow[]>();
 
-  const phaseSections = buildGroupScheduleSections(referencePhases, workoutRows ?? []);
+  const rows = workoutRows ?? [];
+  const signatures = buildMemberSignatures(athleteIds, phasesByAthlete, rows);
+  const alignment = computeMemberAlignment(referenceAthleteId, signatures);
+
+  const alignedIds = new Set(alignment.filter((a) => a.aligned).map((a) => a.athleteId));
+  const excluded = alignment
+    .filter((a): a is Extract<typeof a, { aligned: false }> => !a.aligned)
+    .map((a) => ({
+      athleteId: a.athleteId,
+      name: members.find((m) => m.athleteId === a.athleteId)?.name ?? a.athleteId,
+      reasons: a.reasons,
+      draftCount: rows.filter((r) => r.athlete_id === a.athleteId && r.published_at == null).length,
+    }));
+  const phaseLabelMismatchNames = alignment
+    .filter((a): a is Extract<typeof a, { aligned: true }> => a.aligned && a.phaseLabelMismatch)
+    .map((a) => members.find((m) => m.athleteId === a.athleteId)?.name ?? a.athleteId);
+
+  const phaseSections = buildGroupScheduleSections(
+    referencePhases,
+    rows.filter((r) => alignedIds.has(r.athlete_id)),
+  );
 
   return (
     <Container variant="content">
@@ -136,7 +170,12 @@ export default async function GroupSchedulePage({ params }: { params: Promise<{ 
         or day publishes that same date range for every athlete in the group who has a draft in it.
       </p>
       <div className="mt-8">
-        <GroupScheduleView members={members} sections={phaseSections} />
+        <GroupScheduleView
+          members={members}
+          sections={phaseSections}
+          excluded={excluded}
+          phaseLabelMismatchNames={phaseLabelMismatchNames}
+        />
       </div>
     </Container>
   );
