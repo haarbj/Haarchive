@@ -77,9 +77,8 @@ const timeline: {
     label: "Tucson, December 2026",
     note: "Eight months after Nashville, I ran 2:33:56 at the Tucson Marathon, a 29-minute personal best and a Boston qualifier. The difference was not training harder. It was the system this site documents: aerobic durability, phased training, quality long runs, and fueling practiced like a skill. The archive is where I worked out why it worked.",
     photoAlt:
-      "Brody Haar standing in front of the Tucson Marathon course-profile backdrop, wearing an Aravaipa Running shirt and a visor, arms crossed and smiling",
-    photoLabel:
-      "Post-race photo at the Tucson Marathon course-profile backdrop.",
+      "Brody Haar running during the Tucson Marathon, wearing a Brophy singlet and race bib 525",
+    photoLabel: "In-race photo from the Tucson Marathon.",
     photoCompactLabel: "Tucson",
     photoSrc: "/homepage/timeline-tucson.jpg",
   },
@@ -88,10 +87,14 @@ const timeline: {
     note: "I started by coaching a handful of Run22 members directly, and now coach the Vanderbilt Run Club through full and half marathon training. Alongside that, years of reading Lydiard, Daniels, Canova, and physiology papers side by side, trying to find where they agreed, and writing all of it down so I wouldn't have to re-derive it every time.",
     // Alt text describes the actual photo, not the aspirational "coaching"
     // framing -- it doesn't depict coaching (used anyway, per an explicit
-    // call), so the alt text shouldn't claim it does.
-    photoAlt: "Brody Haar seated on stone steps with a duffel bag",
+    // call), so the alt text shouldn't claim it does. (Previously a photo
+    // of Brody seated on stone steps with a duffel bag, same reasoning;
+    // swapped for the Tucson course-profile backdrop photo when that slot
+    // took the new in-race Tucson photo instead.)
+    photoAlt:
+      "Brody Haar standing in front of the Tucson Marathon course-profile backdrop, wearing an Aravaipa Running shirt and a visor, arms crossed and smiling",
     photoLabel:
-      "Actively coaching -- a workout on the track, a race on the sideline, not a posed shot.",
+      "Post-race photo at the Tucson Marathon course-profile backdrop.",
     photoCompactLabel: "Coaching",
     photoSrc: "/homepage/timeline-coaching.jpg",
   },
