@@ -74,6 +74,16 @@ const timeline: {
     photoSrc: "/homepage/timeline-marathon.jpg",
   },
   {
+    label: "Tucson, December 2026",
+    note: "Eight months after Nashville, I ran 2:33:56 at the Tucson Marathon, a 29-minute personal best and a Boston qualifier. The difference was not training harder. It was the system this site documents: aerobic durability, phased training, quality long runs, and fueling practiced like a skill. The archive is where I worked out why it worked.",
+    photoAlt:
+      "Brody Haar standing in front of the Tucson Marathon course-profile backdrop, wearing an Aravaipa Running shirt and a visor, arms crossed and smiling",
+    photoLabel:
+      "Post-race photo at the Tucson Marathon course-profile backdrop.",
+    photoCompactLabel: "Tucson",
+    photoSrc: "/homepage/timeline-tucson.jpg",
+  },
+  {
     label: "Coaching, and this archive",
     note: "I started by coaching a handful of Run22 members directly, and now coach the Vanderbilt Run Club through full and half marathon training. Alongside that, years of reading Lydiard, Daniels, Canova, and physiology papers side by side, trying to find where they agreed, and writing all of it down so I wouldn't have to re-derive it every time.",
     // Alt text describes the actual photo, not the aspirational "coaching"
