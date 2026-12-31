@@ -44,7 +44,7 @@ import { enrichSeedDaysWithEasyPacePercentages } from "@/lib/private-coaching/ea
 import { MILE_METERS } from "@/lib/race-distances";
 import { writeLabelingWorksheet } from "./labeling-worksheet";
 
-const SEED_DIR = path.join(process.cwd(), "scripts/data/framework-seeds/half-v3");
+const DEFAULT_SEED_DIR = path.join(process.cwd(), "scripts/data/framework-seeds/half-v3");
 const INSERT_CHUNK = 100;
 
 type Admin = ReturnType<typeof createServiceRoleClient>;
@@ -322,10 +322,17 @@ async function seedTier(admin: Admin, coachId: string, tier: Tier, replace: bool
 async function main() {
   const coachEmail = arg("coach-email");
   if (!coachEmail) {
-    console.error("Usage: npx tsx scripts/seed-half-v3-programs.ts --coach-email=you@example.com [--tiers=canyon-half-40,...] [--replace]");
+    console.error("Usage: npx tsx scripts/seed-half-v3-programs.ts --coach-email=you@example.com [--dir=half-v4] [--tiers=canyon-half-40,...] [--replace]");
     process.exit(1);
   }
   const replace = flag("replace");
+  // --dir points this same mapping (one training_programs row per volume
+  // tier, one program_duration_variants row per length) at a different
+  // seed-file directory -- e.g. half-v4/ for the Davis-re-tiered bands,
+  // without duplicating this whole script. Defaults to half-v3/ so every
+  // existing call site keeps its exact old behavior.
+  const dirArg = arg("dir");
+  const SEED_DIR = dirArg ? path.join(process.cwd(), "scripts/data/framework-seeds", dirArg) : DEFAULT_SEED_DIR;
   const admin = createServiceRoleClient();
   const coachId = await resolveCoachIdByEmail(admin, coachEmail);
   console.log(`Coach ${coachEmail} -> ${coachId}`);
