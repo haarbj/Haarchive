@@ -418,4 +418,31 @@ describe("coverage sanity: title distribution over the real corpus stays within 
     // genuinely exist in the corpus, so this isn't vacuously passing.
     expect(checked).toBeGreaterThan(50);
   });
+
+  // Task E: QUALITY_PACE_PATTERN originally only recognized marathon/mp/5k
+  // basis tokens, not "hmp"/"half marathon pace" -- so an unstructured
+  // half-marathon-basis session's own stated quality percent never outranked
+  // a trailing "very easy cool-down" note's effort word, misclassifying it
+  // as "Very Easy" (the exact signature of the alternating-km bug). Defense
+  // in depth alongside the framework-structure.ts parser fix and the
+  // easy-pace-seed-enrichment.ts guard: even if a future HMP-basis session
+  // still fails to structure, classifyWorkoutTitle itself must not read it
+  // as easy just because its cool-down line contains the word.
+  it("an unstructured HMP-basis session with a stated quality percent is not misclassified as 'Very Easy' because of its own cool-down note", () => {
+    const title = classifyWorkoutTitle({
+      notes: "1.5 mi progressive warm-up + 4 strides\n6 x (1 km at 95% HMP, 1 km at 80-85% HMP)\n1 mi very easy cool-down",
+      distanceMiMin: null,
+      steps: null,
+    });
+    expect(title).not.toBe("Very Easy");
+  });
+
+  it("recognizes 'half marathon pace' (spelled out) the same way as 'HMP'", () => {
+    const title = classifyWorkoutTitle({
+      notes: "1.5 mi progressive warm-up\n10 mi at 95% of half marathon pace\n1 mi very easy cool-down",
+      distanceMiMin: null,
+      steps: null,
+    });
+    expect(title).not.toBe("Very Easy");
+  });
 });

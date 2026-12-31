@@ -205,6 +205,23 @@ function isMarathonRaceDay(text: string): boolean {
 // regex syntax, though the runtime itself handles named groups fine.
 const PACE_BASIS_PATTERN = new RegExp("~?(?<pctLo>\\d[\\d.]*)(?:\\s*[-–—]\\s*(?<pctHi>\\d[\\d.]*))?%\\s*(?<basis>5k|hmp|mp|marathon)\\b", "i");
 
+/**
+ * Does `text` contain an explicit "<P>% <basis>" pace clause anywhere
+ * (5k/mp/marathon/hmp)? Used by easy-pace-seed-enrichment.ts as a guard: a
+ * day with no structured work-percent step but whose own prose states a
+ * real percent (e.g. an alternating-km session this parser still can't
+ * resolve into steps) must never be silently "rescued" with a Table 4.2
+ * easy/moderate/strong band -- the percent failing to structure is a parser
+ * gap, not evidence the day is actually easy, and structureSession has
+ * already routed it to the labeling worksheet (see its own final
+ * worksheetQuestion fallback below); adding a fabricated percent here would
+ * silently contradict that flag instead of leaving it as the one true
+ * signal that the day needs a hand read.
+ */
+export function hasExplicitPaceToken(text: string): boolean {
+  return new RegExp(PACE_BASIS_PATTERN.source, "i").test(text);
+}
+
 // "hmp" is checked first and matched exactly -- the literal substring
 // "hmp" also contains "mp", so the fall-through /mp|marathon/i check
 // below would otherwise misclassify a matched "HMP" token as basis
@@ -273,6 +290,38 @@ function parseTimeReps(clause: string): {
   const { min: pctMin, max: pctMax } = parseNumOrRange(`${g.pctLo}${g.pctHi ? `-${g.pctHi}` : ""}`);
   const { restS, restMaxS } = parseRestGroups(g);
   return { reps, durationS: Math.round(Number(g.durMin) * 60), basis: paceBasisOf(g.basis), pctMin, pctMax, restS, restMaxS };
+}
+
+/**
+ * "<N>[-<N>] x|× (<D1> km|m at <P1>[-<P1>]% <basis1>, <D2> km|m at <P2>[-<P2>]%
+ * <basis2>)" -- alternating-leg reps, e.g. "6 x (1 km at 95% HMP, 1 km at
+ * 80-85% HMP)". Two distinct legs repeated together, the float/recovery leg
+ * carrying its OWN pace percent instead of a rest_s, same "RECOVERY JOGS ARE
+ * NEVER COUNTED" convention this file's header already states for the
+ * single-leg reps forms -- this is the alternating-kilometer / distance-based
+ * instance of what classifyFromSteps (workout-title.ts) already calls "Cruise
+ * Intervals": exactly two reps-bearing steps, different percents, neither
+ * carrying its own restS. Named pace-basis groups are suffixed per leg (1/2)
+ * since a single regex can't reuse a named group twice.
+ */
+function parseAlternatingReps(clause: string): {
+  reps: { min: number; max: number | null };
+  legs: [{ distMi: number; basis: PaceBasis; pctMin: number; pctMax: number | null }, { distMi: number; basis: PaceBasis; pctMin: number; pctMax: number | null }];
+} | null {
+  const leg = (n: 1 | 2) =>
+    `(?<dist${n}>${NUM.source})\\s*(?<unit${n}>km|m)\\s+at\\s+~?(?<pctLo${n}>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<pctHi${n}>${NUM.source}))?%\\s*(?<basis${n}>5k|hmp|mp|marathon)\\b`;
+  const re = new RegExp(`^(?<reps>${NUM.source}(?:\\s*${RANGE_SEPARATOR.source}\\s*${NUM.source})?)\\s*[×x]\\s*\\(\\s*${leg(1)}\\s*,\\s*${leg(2)}\\s*\\)\\.?$`, "i");
+  const m = re.exec(clause.trim());
+  if (!m?.groups) return null;
+  const g = m.groups;
+  const reps = parseNumOrRange(g.reps);
+  const toLeg = (n: 1 | 2) => {
+    const unit = g[`unit${n}`]!.toLowerCase();
+    const distMi = unit === "km" ? kmToMi(Number(g[`dist${n}`])) : mi(Number(g[`dist${n}`]) / MILE_METERS);
+    const { min: pctMin, max: pctMax } = parseNumOrRange(`${g[`pctLo${n}`]}${g[`pctHi${n}`] ? `-${g[`pctHi${n}`]}` : ""}`);
+    return { distMi, basis: paceBasisOf(g[`basis${n}`]!), pctMin, pctMax };
+  };
+  return { reps, legs: [toLeg(1), toLeg(2)] };
 }
 
 /** "<N>[-<N>] x|× <D> km|m at <P>[-<P>]% <5k|MP> with <R>[-<R>] sec|min jog" -- distance-based reps, fully summable. */
@@ -355,17 +404,32 @@ function parseQualitySession(clauses: string[]): StructuredDay | null {
 
   // Chain of continuous segments, e.g. "6 mi at 88% MP, 5 mi at 90% MP, 5 mi at 92% MP, 3-4 mi at 95% MP".
   const chainParts = mainClause.split(/,|;/).map((p) => p.trim()).filter(Boolean);
-  const chainSegments = chainParts.map(parseContinuousSegment);
+  // A trailing, purely-descriptive clause with no digit in it ("optionally
+  // through rolling hills") is inert prose appended after a real percent
+  // clause, not a second target -- e.g. Ridge's "12-13 mi at 80% 5k,
+  // optionally through rolling hills". Stripped before the "every part must
+  // parse" chain check so it can't break an otherwise-single-segment day;
+  // only the LAST part is eligible (a descriptor mid-chain would be a real
+  // ambiguity, not a trailing aside), and only when there's a real segment
+  // left to carry it.
+  let trailingDescriptor: string | null = null;
+  let chainPartsForParsing = chainParts;
+  if (chainParts.length > 1 && !/\d/.test(chainParts[chainParts.length - 1])) {
+    trailingDescriptor = chainParts[chainParts.length - 1];
+    chainPartsForParsing = chainParts.slice(0, -1);
+  }
+  const chainSegments = chainPartsForParsing.map(parseContinuousSegment);
   let mainDistMin = 0;
   let mainDistMax = 0;
   let mainResolvable = false;
 
-  if (chainSegments.every((s) => s != null)) {
+  if (chainSegments.length > 0 && chainSegments.every((s) => s != null)) {
     mainResolvable = true;
     chainSegments.forEach((seg, i) => {
       if (!seg) return;
       mainDistMin += seg.distMi.min;
       mainDistMax += seg.distMi.max;
+      const isLast = i === chainSegments.length - 1;
       steps.push({
         stepOrder: steps.length + 1,
         stepType: "main",
@@ -380,11 +444,12 @@ function parseQualitySession(clauses: string[]): StructuredDay | null {
         repetitionsMax: null,
         restS: null,
         restMaxS: null,
-        instructions: chainParts.length > 1 ? chainParts[i] : null,
+        instructions: isLast && trailingDescriptor ? trailingDescriptor : chainPartsForParsing.length > 1 ? chainPartsForParsing[i] : null,
       });
     });
   } else {
     const distReps = parseDistanceReps(mainClause);
+    const altReps = distReps ? null : parseAlternatingReps(mainClause);
     if (distReps) {
       mainResolvable = true;
       const repMin = distReps.reps.min;
@@ -407,6 +472,31 @@ function parseQualitySession(clauses: string[]): StructuredDay | null {
         restMaxS: distReps.restMaxS,
         instructions: null,
       });
+    } else if (altReps) {
+      mainResolvable = true;
+      const repMin = altReps.reps.min;
+      const repMax = altReps.reps.max ?? repMin;
+      const legTotal = altReps.legs[0].distMi + altReps.legs[1].distMi;
+      mainDistMin += repMin * legTotal;
+      mainDistMax += repMax * legTotal;
+      for (const leg of altReps.legs) {
+        steps.push({
+          stepOrder: steps.length + 1,
+          stepType: "interval",
+          durationS: null,
+          durationMaxS: null,
+          distanceM: leg.distMi * MILE_METERS,
+          distanceMaxM: null,
+          targetPacePercentBasis: leg.basis,
+          targetPacePercentMin: leg.pctMin,
+          targetPacePercentMax: leg.pctMax,
+          repetitions: altReps.reps.min,
+          repetitionsMax: altReps.reps.max,
+          restS: null,
+          restMaxS: null,
+          instructions: null,
+        });
+      }
     } else {
       const timeReps = parseTimeReps(mainClause);
       if (timeReps) {

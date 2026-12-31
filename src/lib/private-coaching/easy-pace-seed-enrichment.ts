@@ -21,7 +21,7 @@
 // has to -- program-generation.ts already prefers a non-null day.dayLabel
 // over reclassifying (`day.dayLabel ?? classifyWorkoutTitle(...)`).
 import type { SeedDay } from "./framework-seed";
-import type { SeedDayStep } from "./framework-structure";
+import { hasExplicitPaceToken, type SeedDayStep } from "./framework-structure";
 import { classifyWorkoutTitle, type TitleStep } from "./workout-title";
 import { phaseBasisFor, tableEasyPacePercentForDayLabel, type PaceBasis } from "./easy-pace-table";
 
@@ -54,6 +54,16 @@ export function enrichSeedDayWithEasyPacePercentage(day: SeedDay, raceBasis: Pac
   // -- out of scope here, same as it is for the automatic parser.
   if (day.conditionalVariants && day.conditionalVariants.length > 0) return day;
   if (hasAnyWorkPercent(day.steps)) return day;
+
+  // A day with no structured work-percent step but whose own prose states a
+  // real "<P>% <basis>" clause (e.g. an alternating-km session the parser
+  // failed to structure) is a parser gap, not an easy/moderate/strong day --
+  // see hasExplicitPaceToken's own comment (framework-structure.ts). Every
+  // day type Table 4.2 actually covers never states a percent in its prose
+  // at all (this file's own header, easy-pace-table.ts's header), so this
+  // never false-positives on a genuine Very Easy/Easy/Moderate/Strong/Kenyan
+  // Progression day.
+  if (day.notes && hasExplicitPaceToken(day.notes)) return day;
 
   const label = classifyWorkoutTitle({
     notes: day.notes,

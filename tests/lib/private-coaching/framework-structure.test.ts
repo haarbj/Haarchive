@@ -135,6 +135,75 @@ describe("structureSession", () => {
     expect(structured.distanceMiMin).toBeNull();
     expect(worksheetQuestion).not.toBeNull();
   });
+
+  describe("alternating-leg reps -- 'N x (D1 at P1%, D2 at P2%)'", () => {
+    it("structures a 1km/1km HMP alternating-kilometer session into two real interval steps, not a bogus Table 4.2 single step", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "1.5 mi progressive warm-up + 4 strides\n6 x (1 km at 95% HMP, 1 km at 80-85% HMP)\n1 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.steps).toHaveLength(4); // warmup, fast leg, float leg, cooldown
+      const [fastLeg, floatLeg] = structured.steps!.slice(1, 3);
+      expect(fastLeg).toMatchObject({ stepType: "interval", repetitions: 6, repetitionsMax: null, targetPacePercentBasis: "half", targetPacePercentMin: 95, targetPacePercentMax: null, restS: null });
+      expect(floatLeg).toMatchObject({ stepType: "interval", repetitions: 6, repetitionsMax: null, targetPacePercentBasis: "half", targetPacePercentMin: 80, targetPacePercentMax: 85, restS: null });
+      // km->mi rounds to one decimal, same convention as the existing
+      // single-leg distance-reps parser (see the "4 km at 110% MP" test
+      // above) -- 1 km rounds to 0.6 mi, not an exact 1000 m.
+      expect(fastLeg!.distanceM).toBeCloseTo(0.6 * 1609.344, 1);
+      expect(floatLeg!.distanceM).toBeCloseTo(0.6 * 1609.344, 1);
+      // 1.5 warmup + 6 x (0.6mi + 0.6mi) + 1 cooldown
+      expect(structured.distanceMiMin).toBeCloseTo(1.5 + 0.6 * 2 * 6 + 1, 1);
+    });
+
+    it("structures a 2km/1km MP alternating session (beginner float 80-85%)", () => {
+      const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n5 x (2 km at 108% MP, 1 km at 80-85% MP)\n1 mi easy cool-down");
+      const [fastLeg, floatLeg] = structured.steps!.slice(1, 3);
+      expect(fastLeg).toMatchObject({ targetPacePercentBasis: "marathon", targetPacePercentMin: 108, targetPacePercentMax: null, repetitions: 5 });
+      expect(floatLeg).toMatchObject({ targetPacePercentBasis: "marathon", targetPacePercentMin: 80, targetPacePercentMax: 85, repetitions: 5 });
+      expect(fastLeg!.distanceM).toBeCloseTo(1.2 * 1609.344, 1);
+      expect(floatLeg!.distanceM).toBeCloseTo(0.6 * 1609.344, 1);
+    });
+
+    it("structures a 3km/1km advanced alternating session (float 85-90%)", () => {
+      const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n4 x (3 km at 107% HMP, 1 km at 85-90% HMP)\n1 mi easy cool-down");
+      const [fastLeg, floatLeg] = structured.steps!.slice(1, 3);
+      expect(fastLeg!.distanceM).toBeCloseTo(1.9 * 1609.344, 1);
+      expect(floatLeg).toMatchObject({ targetPacePercentBasis: "half", targetPacePercentMin: 85, targetPacePercentMax: 90, repetitions: 4 });
+    });
+
+    it("structures a 1km/1km 5k-basis alternating session (basis coverage: 5k, not just HMP/MP)", () => {
+      const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n8 x (1 km at 100% 5k, 1 km at 75-80% 5k)\n1 mi easy cool-down");
+      const [fastLeg, floatLeg] = structured.steps!.slice(1, 3);
+      expect(fastLeg).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 100 });
+      expect(floatLeg).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 75, targetPacePercentMax: 80 });
+    });
+
+    it("handles a reps range ('4-6 x (...)')", () => {
+      const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n4-6 x (1 km at 95% HMP, 1 km at 80-85% HMP)\n1 mi easy cool-down");
+      const [fastLeg] = structured.steps!.slice(1, 2);
+      expect(fastLeg).toMatchObject({ repetitions: 4, repetitionsMax: 6 });
+    });
+  });
+
+  describe("trailing descriptive clause after a single continuous percent segment", () => {
+    it("resolves Ridge's '12-13 mi at 80% 5k, optionally through rolling hills' long run instead of routing to the worksheet", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "1.5 mi progressive warm-up + 4 strides\n12-13 mi at 80% 5k, optionally through rolling hills\n1 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.distanceMiMin).toBe(1.5 + 12 + 1);
+      expect(structured.distanceMiMax).toBe(1.5 + 13 + 1);
+      const mainStep = structured.steps?.[1];
+      expect(mainStep).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 80, instructions: "optionally through rolling hills" });
+    });
+
+    it("still routes a real mid-chain ambiguity to the worksheet (trailing-descriptor strip is last-part-only)", () => {
+      const { worksheetQuestion } = structureSession(
+        "1.5 mi progressive warm-up + 4 strides\noptionally through rolling hills, 12-13 mi at 80% 5k\n1 mi easy cool-down",
+      );
+      expect(worksheetQuestion).not.toBeNull();
+    });
+  });
 });
 
 describe("structureFramework", () => {

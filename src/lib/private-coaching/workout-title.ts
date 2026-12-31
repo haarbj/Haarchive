@@ -124,7 +124,7 @@ function hasTimedRepeatsAtPace(notes: string): boolean {
  * can't falsely trigger quality classification by itself -- only the
  * session's own actual work pace does.
  */
-const QUALITY_PACE_PATTERN = /(\d{2,3})(?:\s*[-–]\s*\d{2,3})?\s*%\s*(?:of\s*)?(?:marathon(?:\s*pace)?|mp|5k(?:\s*pace)?)/gi;
+const QUALITY_PACE_PATTERN = /(\d{2,3})(?:\s*[-–]\s*\d{2,3})?\s*%\s*(?:of\s*)?(?:marathon(?:\s*pace)?|mp|half\s*marathon(?:\s*pace)?|hmp|5k(?:\s*pace)?)/gi;
 
 function peakStatedQualityPercent(notes: string): number | null {
   let peak: number | null = null;

@@ -158,6 +158,25 @@ describe("enrichSeedDayWithEasyPacePercentage", () => {
     expect(result).toEqual(original);
   });
 
+  // Task E regression: a day the structural parser couldn't resolve into
+  // steps (steps: null) but whose own prose states a real "<P>% <basis>"
+  // clause must never be silently "rescued" with a Table 4.2 band -- that
+  // was exactly the alternating-km bug (103 of 127 days across the half
+  // library collapsed into a bogus single "Very Easy"/"Easy" step this way).
+  it("a day with no steps but an explicit HMP percent clause in its notes is left completely alone (no silent Table 4.2 fallback)", () => {
+    const original = day({
+      phaseKey: "Supportive",
+      notes: "1.5 mi progressive warm-up + 4 strides\n6 x (1 km at 95% HMP, 1 km at 80-85% HMP)\n1 mi very easy cool-down",
+      steps: null,
+    });
+    expect(enrichSeedDayWithEasyPacePercentage(original, "half")).toEqual(original);
+  });
+
+  it("a day with no steps but an explicit MP percent clause in its notes is left completely alone", () => {
+    const original = day({ phaseKey: "Supportive", notes: "5 x (2 km at 108% MP, 1 km at 80-85% MP)", steps: null });
+    expect(enrichSeedDayWithEasyPacePercentage(original)).toEqual(original);
+  });
+
   it("a conditional-variant day (e.g. mesa W17D7) is left completely alone", () => {
     const original = day({
       phaseKey: "Specific",
