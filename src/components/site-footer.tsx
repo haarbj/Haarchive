@@ -87,6 +87,11 @@ export function SiteFooter() {
                 Privacy Policy
               </Link>
             </li>
+            <li>
+              <Link href="/terms" className={linkClass}>
+                Terms of Service
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

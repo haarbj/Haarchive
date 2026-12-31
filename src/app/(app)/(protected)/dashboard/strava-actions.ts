@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/db/server";
 import { decryptToken, encryptToken } from "@/lib/crypto";
-import { fetchRecentActivities, refreshStravaToken } from "@/lib/strava/client";
+import { fetchRecentActivities, refreshStravaToken, StravaRateLimitError } from "@/lib/strava/client";
 import { activityLocalDate, clusterActivitiesByStartTime, combineActivities, isRunningActivity, mapToWorkoutCompletion } from "@/lib/strava/map-activity";
 import type { StravaActivity } from "@/lib/strava/types";
 
@@ -49,7 +49,10 @@ export async function syncStravaActivities(_prevState: SyncStravaState): Promise
   let refreshed;
   try {
     refreshed = await refreshStravaToken(decryptToken(account.refresh_token_encrypted));
-  } catch {
+  } catch (err) {
+    if (err instanceof StravaRateLimitError) {
+      return { error: `Strava is rate-limiting requests right now -- try again in about ${err.retryAfterSeconds}s.` };
+    }
     return { error: "Couldn't refresh your Strava connection -- try reconnecting." };
   }
 
@@ -72,7 +75,10 @@ export async function syncStravaActivities(_prevState: SyncStravaState): Promise
   let activities;
   try {
     activities = await fetchRecentActivities(refreshed.accessToken, afterUnixSeconds);
-  } catch {
+  } catch (err) {
+    if (err instanceof StravaRateLimitError) {
+      return { error: `Strava is rate-limiting requests right now -- try again in about ${err.retryAfterSeconds}s.` };
+    }
     return { error: "Couldn't fetch activities from Strava right now -- try again in a moment." };
   }
 
@@ -248,7 +254,8 @@ export async function syncStravaActivities(_prevState: SyncStravaState): Promise
 export async function disconnectStrava() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return;
+  const userId = data?.claims?.sub;
+  if (!userId) return;
 
   const { data: existing } = await supabase
     .from("connected_accounts")
@@ -271,5 +278,17 @@ export async function disconnectStrava() {
   }
 
   await supabase.from("connected_accounts").delete().eq("provider", "strava");
+
+  // Unreviewed Strava suggestions never got the athlete's approval to exist
+  // as a training-log record (that's the whole point of the pending/
+  // approved split -- see the comment on the upsert in syncStravaActivities
+  // above), so a disconnect purges them outright rather than leaving
+  // Strava-derived data behind with no connected account to have produced
+  // it. completed_workouts rows the athlete already approved are left
+  // alone: those are the athlete's own training log now, not a Strava
+  // artifact, and persist until the athlete deletes their account (see the
+  // Privacy Policy's "Your choices" section).
+  await supabase.from("strava_pending_matches").delete().eq("athlete_id", userId);
+
   revalidatePath("/dashboard");
 }

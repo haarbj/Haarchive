@@ -1,3 +1,6 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
@@ -8,6 +11,7 @@ import { formatDate, formatMiles, formatRelativeTime } from "@/lib/format";
 import type { WorkoutType } from "@/lib/coaching-engine";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "@/lib/theme";
 
 export type LatestStravaActivity = {
   distanceM: number;
@@ -22,6 +26,15 @@ type StravaConnectionProps = {
 };
 
 export function StravaConnection({ connected, lastSyncedAt, latestActivity }: StravaConnectionProps) {
+  // "Powered by Strava" only ships in a black-text (for light backgrounds)
+  // and an all-white (for dark backgrounds) variant -- same reasoning as
+  // the footer logo's light/dark swap in site-footer.tsx, just the other
+  // asset family. The Connect button itself is a solid #FC5200-filled SVG
+  // (see public/brand/strava/btn-connect-orange.svg), so it's opaque
+  // against either Card background and needs no swap.
+  const { theme } = useTheme();
+  const isDarkTheme = theme === "dark";
+
   return (
     <Card padding="md">
       <p className="text-xs font-semibold tracking-wide text-zinc-600 uppercase dark:text-zinc-300">
@@ -53,17 +66,26 @@ export function StravaConnection({ connected, lastSyncedAt, latestActivity }: St
               </Button>
             </form>
           </div>
+          <Image
+            src={isDarkTheme ? "/brand/strava/powered-by-white.svg" : "/brand/strava/powered-by-orange.svg"}
+            alt="Powered by Strava"
+            width={148}
+            height={15}
+            className="mt-4"
+          />
         </>
       ) : (
         <>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
             Connect Strava to automatically match your runs to scheduled workouts.
           </p>
-          <Link
-            href="/auth/strava"
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FC4C02] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#e34402]"
-          >
-            Connect Strava
+          <Link href="/auth/strava" className="mt-3 inline-flex">
+            <Image
+              src="/brand/strava/btn-connect-orange.svg"
+              alt="Connect with Strava"
+              width={237}
+              height={48}
+            />
           </Link>
         </>
       )}

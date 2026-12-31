@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
         Privacy Policy
       </Heading>
       <p className="mt-6 max-w-3xl text-lg leading-8 text-zinc-600 dark:text-zinc-300">
-        Last updated July 8, 2026. This page explains what The Haarchive
+        Last updated December 31, 2026. This page explains what The Haarchive
         collects, why, and how it&rsquo;s protected. The Haarchive is
         operated by Brody Haar as an individual project, not a company:
         this is written to be genuinely clear and accurate, not a substitute
@@ -65,6 +65,44 @@ export default function PrivacyPolicyPage() {
             connect Strava, we store an encrypted access token that lets us
             read data from your Strava account on your behalf. We never see
             or store your Strava password.
+          </li>
+        </ul>
+
+        <h2 className={headingClass}>Strava data, specifically</h2>
+        <ul className="space-y-3">
+          <li>
+            • We only ever store activity <strong>summaries</strong>
+            (distance, duration, average heart rate, and the activity&rsquo;s
+            Strava ID) from a connected Strava account &mdash; never GPS
+            tracks or other raw data streams. Streams (GPS, elevation, heart
+            rate over time) are fetched on demand for a specific calculator
+            or decoupling check and used only in that moment; they are never
+            written to our database.
+          </li>
+          <li>
+            • A synced run only becomes part of your training log once
+            <strong> you</strong> review and approve it as a match to a
+            scheduled workout. Unreviewed suggestions are visible only to
+            you, never to a coach.
+          </li>
+          <li>
+            • If you have a coach, they can only see a Strava-derived
+            completion after you&rsquo;ve approved it &mdash; never your raw
+            or unreviewed Strava activity data, and never anyone else&rsquo;s.
+          </li>
+          <li>
+            • We don&rsquo;t apply AI or machine learning of any kind to your
+            Strava data.
+          </li>
+          <li>
+            • Disconnecting Strava (from your dashboard) immediately deletes
+            your stored Strava tokens and any unreviewed Strava suggestions
+            waiting for your review. Workouts you&rsquo;ve already approved
+            stay in your training log &mdash; at that point they&rsquo;re your
+            own record, not Strava data we&rsquo;re holding on your behalf
+            &mdash; and are retained, like the rest of your account, until
+            you delete your account or request deletion (see &ldquo;Your
+            choices&rdquo; below).
           </li>
         </ul>
 

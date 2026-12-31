@@ -53,6 +53,12 @@ export type ReleaseNote = {
 export const releaseNotes: ReleaseNote[] = [
   {
     date: "2026-12-31",
+    headline: "Strava connection brought in line with Strava's own guidelines",
+    detail:
+      "The dashboard's Strava button is now Strava's own official \"Connect with Strava\" asset, with a \"Powered by Strava\" credit shown once connected. Disconnecting now immediately clears any unreviewed Strava suggestions waiting on your approval (previously only the connection itself was removed); workouts you'd already approved are unaffected. A new Terms of Service page joins the Privacy Policy in the footer, and the Privacy Policy now spells out exactly what Strava data is kept, for how long, and who can see it.",
+  },
+  {
+    date: "2026-12-31",
     headline: "10K programs join the coach's program library",
     detail:
       "Canyon, Mesa, Ridge, Peak and Summit are now available as complete 10K training templates alongside their existing marathon and half marathon versions, 34 duration variants across beginner and advanced tiers. Paces are set as a percent of 5K pace in the general phase and 10K pace once the supportive and specific phases begin, with their own alternating-kilometer, steady-state and long-repeat sessions scaled to a 10K buildup rather than borrowed from a longer race's bands.",

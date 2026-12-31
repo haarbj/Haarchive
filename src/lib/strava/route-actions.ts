@@ -13,7 +13,7 @@
 import { createClient } from "@/lib/db/server";
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { computeAerobicDecoupling, type DecouplingResult } from "@/lib/aerobic-decoupling";
-import { fetchActivityStreams, fetchRecentActivities, refreshStravaToken } from "@/lib/strava/client";
+import { fetchActivityStreams, fetchRecentActivities, refreshStravaToken, StravaRateLimitError } from "@/lib/strava/client";
 import { activityLocalDate, isRunningActivity } from "@/lib/strava/map-activity";
 import { stravaStreamsToRoute } from "@/lib/route-import/parse-strava";
 import type { ParsedRoute } from "@/lib/route-import/types";
@@ -54,7 +54,10 @@ async function getRefreshedAccessToken(): Promise<ActionResult<{ accessToken: st
       })
       .eq("id", account.id);
     return { accessToken: refreshed.accessToken };
-  } catch {
+  } catch (err) {
+    if (err instanceof StravaRateLimitError) {
+      return { error: `Strava is rate-limiting requests right now -- try again in about ${err.retryAfterSeconds}s.` };
+    }
     return { error: "Couldn't refresh your Strava connection -- try reconnecting from your dashboard." };
   }
 }
@@ -78,7 +81,10 @@ export async function listRecentRunActivities(): Promise<ActionResult<{ activiti
         movingTimeS: activity.moving_time,
       }));
     return { activities: runs };
-  } catch {
+  } catch (err) {
+    if (err instanceof StravaRateLimitError) {
+      return { error: `Strava is rate-limiting requests right now -- try again in about ${err.retryAfterSeconds}s.` };
+    }
     return { error: "Couldn't fetch activities from Strava right now -- try again in a moment." };
   }
 }
@@ -95,6 +101,9 @@ export async function fetchActivityRoute(
     const streams = await fetchActivityStreams(tokenResult.accessToken, activityId);
     return { route: stravaStreamsToRoute(streams, startTimeIso, movingTimeS) };
   } catch (error) {
+    if (error instanceof StravaRateLimitError) {
+      return { error: `Strava is rate-limiting requests right now -- try again in about ${error.retryAfterSeconds}s.` };
+    }
     if (error instanceof Error && error.message.includes("GPS or elevation data")) {
       return { error: error.message };
     }
@@ -121,7 +130,10 @@ export async function getActivityDecoupling(activityId: number): Promise<ActionR
         heartrateBpm: streams.heartrate,
       }),
     };
-  } catch {
+  } catch (err) {
+    if (err instanceof StravaRateLimitError) {
+      return { error: `Strava is rate-limiting requests right now -- try again in about ${err.retryAfterSeconds}s.` };
+    }
     return { error: "Couldn't fetch this activity's data from Strava right now -- try again in a moment." };
   }
 }
