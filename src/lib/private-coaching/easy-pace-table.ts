@@ -55,15 +55,14 @@ export type EasyTablePercent = {
 // P/100)): solving reference_pace x (2 - P_mp/100) = HMP_pace x (2 -
 // P_hmp/100) with HMP_pace = MP_pace x (2 - 105/100) = 0.95 x MP_pace
 // gives P_hmp = 100 x (2 - (2 - P_mp/100) / 0.95) for every marathon
-// percentage. Flagging this explicitly for review/override rather than
-// treating it as settled: these are the first published "half-marathon
-// Table 4.2" numbers this codebase has ever shown anyone, derived (not
-// independently sourced) from a formula, not hand-verified against a
-// coaching source the way the marathon/5K rows were.
+// percentage. Ruled (Brody, Dec 2026): keep the Davis derivation, but
+// round every value to a whole number rather than publish the raw
+// one-decimal arithmetic -- 63.2/73.7/75.8/84.2/89.5/94.7 round to
+// 63/74/76/84/90/95. Marathon and 5K rows are untouched.
 const BANDS: Record<PaceBasis, { veryEasyCeiling: number; easy: [number, number]; moderate: [number, number]; strong: [number, number] }> = {
   "5k": { veryEasyCeiling: 50, easy: [50, 60], moderate: [65, 75], strong: [80, 85] },
   marathon: { veryEasyCeiling: 70, easy: [70, 80], moderate: [82, 90], strong: [95, 100] },
-  half: { veryEasyCeiling: 63.2, easy: [63.2, 73.7], moderate: [75.8, 84.2], strong: [89.5, 94.7] },
+  half: { veryEasyCeiling: 63, easy: [63, 74], moderate: [76, 84], strong: [90, 95] },
 };
 
 // Experimental, Brody-authored coaching adjustment -- NOT part of Davis
