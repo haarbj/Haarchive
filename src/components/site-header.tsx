@@ -236,6 +236,13 @@ export function SiteHeader() {
   const headerHidden = !mobileOpen && scrollState === "hidden";
   const headerCompact = !mobileOpen && scrollState !== "top";
 
+  // /teams has its own TeamsHeader (src/app/teams/layout.tsx) -- this
+  // never shows the running site's nav there. Placed after every hook
+  // above (not an early return at the top) so the hook call order stays
+  // identical across every render -- React requires that regardless of
+  // which branch's JSX actually gets returned.
+  if (pathname === "/teams" || pathname.startsWith("/teams/")) return null;
+
   return (
     <header
       onFocus={() => setHeaderFocused(true)}

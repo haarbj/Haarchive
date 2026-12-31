@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { categories } from "@/lib/sections";
 import { BugReportTrigger } from "@/components/bug-report/bug-report-trigger";
@@ -20,6 +21,13 @@ export function SiteFooter() {
   // route-based, so it flips the instant the toggle is clicked.
   const { theme } = useTheme();
   const isLightTheme = theme === "light";
+  const pathname = usePathname();
+
+  // /teams has its own TeamsHeader/TeamsFooter (src/app/teams/layout.tsx)
+  // -- a distinct light-only brand microsite, not a themed page of the
+  // running site. Placed after the hook above (not an early return at the
+  // top) so hook call order stays identical across every render.
+  if (pathname === "/teams" || pathname.startsWith("/teams/")) return null;
 
   return (
     <footer className="mt-16 border-t border-black/5 py-12 text-sm dark:border-white/10">
