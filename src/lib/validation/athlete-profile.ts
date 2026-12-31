@@ -28,19 +28,33 @@ export const ATHLETE_LEVEL_LABELS: Record<(typeof ATHLETE_LEVELS)[number], strin
 };
 
 export const athleteProfileSchema = z.object({
+  // Optional, not required -- this form auto-saves on every individual
+  // field change (see use-auto-save-form.ts), submitting the WHOLE form's
+  // FormData each time. Requiring these meant an athlete who'd never
+  // filled them in (common for a private-coaching athlete whose coach
+  // handles the fitness basics) couldn't save ANY other field either --
+  // checkValidity() silently blocked the entire save before it ever
+  // reached this schema, which is exactly the bug a sex-field-only edit
+  // ran into (see settings/actions.ts's updateAthleteProfile). The
+  // columns themselves were already nullable (athlete_profiles' own
+  // migration never added NOT NULL here), so this just brings validation
+  // in line with the schema that was already there.
   birthYear: z.coerce
     .number()
     .int()
     .min(currentYear - 100, "Enter a realistic birth year")
-    .max(currentYear - 5, "Enter a realistic birth year"),
+    .max(currentYear - 5, "Enter a realistic birth year")
+    .optional(),
   weightLb: z.coerce
     .number()
     .positive("Enter your weight")
-    .max(600, "That's a lot of pounds -- double check this number"),
+    .max(600, "That's a lot of pounds -- double check this number")
+    .optional(),
   currentWeeklyMileage: z.coerce
     .number()
     .positive("Enter your current weekly mileage")
-    .max(200, "That's a lot of miles -- double check this number"),
+    .max(200, "That's a lot of miles -- double check this number")
+    .optional(),
   daysPerWeek: z.coerce
     .number()
     .int()

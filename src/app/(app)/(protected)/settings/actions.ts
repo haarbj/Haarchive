@@ -195,9 +195,14 @@ export async function updateAthleteProfile(
   formData: FormData,
 ): Promise<UpdateAthleteProfileState> {
   const parsed = athleteProfileSchema.safeParse({
-    birthYear: formData.get("birthYear"),
-    weightLb: formData.get("weightLb"),
-    currentWeeklyMileage: formData.get("currentWeeklyMileage"),
+    // Empty string, not null, is what an untouched/cleared number input
+    // sends -- without the `|| undefined` fallback (already used below
+    // for every other optional field), z.coerce.number() turns "" into 0
+    // rather than treating it as absent, which .optional() alone doesn't
+    // rescue (0 still fails the .min() check these fields declare).
+    birthYear: formData.get("birthYear") || undefined,
+    weightLb: formData.get("weightLb") || undefined,
+    currentWeeklyMileage: formData.get("currentWeeklyMileage") || undefined,
     daysPerWeek: formData.get("daysPerWeek"),
     sex: formData.get("sex") || undefined,
     heightIn: formData.get("heightIn") || undefined,
@@ -223,9 +228,9 @@ export async function updateAthleteProfile(
 
   const { error } = await supabase.from("athlete_profiles").upsert({
     user_id: userId,
-    birth_year: parsed.data.birthYear,
-    weight_kg: lbsToKg(parsed.data.weightLb),
-    current_weekly_mileage: parsed.data.currentWeeklyMileage,
+    birth_year: parsed.data.birthYear ?? null,
+    weight_kg: parsed.data.weightLb != null ? lbsToKg(parsed.data.weightLb) : null,
+    current_weekly_mileage: parsed.data.currentWeeklyMileage ?? null,
     running_days_per_week: parsed.data.daysPerWeek,
     sex: parsed.data.sex ?? null,
     height_cm: parsed.data.heightIn != null ? inToCm(parsed.data.heightIn) : null,

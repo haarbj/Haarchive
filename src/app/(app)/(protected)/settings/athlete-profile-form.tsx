@@ -85,7 +85,6 @@ export function AthleteProfileForm({
             defaultValue={initialBirthYear ?? undefined}
             placeholder="e.g. 1990"
             onBlur={scheduleSave}
-            required
             className={fieldClass}
           />
         </div>
@@ -105,7 +104,6 @@ export function AthleteProfileForm({
             defaultValue={initialWeightLb ?? undefined}
             placeholder="e.g. 155"
             onBlur={scheduleSave}
-            required
             className={fieldClass}
           />
         </div>
@@ -125,7 +123,6 @@ export function AthleteProfileForm({
             defaultValue={initialCurrentWeeklyMileage ?? undefined}
             placeholder="e.g. 25"
             onBlur={scheduleSave}
-            required
             className={fieldClass}
           />
         </div>
