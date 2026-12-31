@@ -9,12 +9,12 @@ It's also home to ["The Onus to Quit,"](https://brodyhaar.com/articles) an essay
 <!-- RELEASE_STATUS:START -->
 ### Current status
 
-**Latest update ([Dec 31, 2026](https://brodyhaar.com/release-notes)):** 10K programs join the coach's program library
+**Latest update ([Dec 31, 2026](https://brodyhaar.com/release-notes)):** Strava connection brought in line with Strava's own guidelines
 
 Recent highlights:
+- 10K programs join the coach's program library (Dec 31, 2026)
 - Fixed: an article published in the evening could show tomorrow's date (Dec 11, 2026)
 - Mental Training launch announcement added for every account (Dec 10, 2026)
-- Fixed: unassigning a Mental Training routine, and the View-as account menu, both silently did nothing (Dec 6, 2026)
 
 Full history: [brodyhaar.com/release-notes](https://brodyhaar.com/release-notes)
 
