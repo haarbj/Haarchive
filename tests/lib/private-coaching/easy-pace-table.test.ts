@@ -105,31 +105,33 @@ describe("tableEasyPacePercentForDayLabel -- female adjustment (isFemale=true)",
 });
 
 describe("tableEasyPacePercentForDayLabel -- half-marathon basis", () => {
-  // Mechanically derived from the marathon row via HMP = 105% MP (P_hmp =
-  // 100 * (2 - (2 - P_mp/100) / 0.95), see BANDS' own comment), then
-  // rounded to whole numbers per Brody's own ruling (Dec 2026) -- not an
-  // independently-published Davis half-marathon band.
-  it("Very Easy / Recovery ceiling is 63% HMP, derived from marathon's 70%", () => {
-    expect(tableEasyPacePercentForDayLabel("Very Easy", "half")).toEqual({ basis: "half", min: 63, max: null, isCeiling: true });
-    expect(tableEasyPacePercentForDayLabel("Recovery", "half")).toEqual({ basis: "half", min: 63, max: null, isCeiling: true });
+  // Davis's own published half-marathon day-type table (Running Writings,
+  // "Sub-70 half marathon training using a percentage-based approach,"
+  // July 2025), superseding the earlier mechanically-derived 63/74/76/84/90/95
+  // (Brody's ruling, Dec 2026). These percentages are fixed regardless of
+  // the athlete's weekly mileage/level -- only workout volume and intensity
+  // scale down for a sub-sub-70 athlete, not the percentages themselves.
+  it("Very Easy / Recovery ceiling is 55% HMP, Davis's own published value", () => {
+    expect(tableEasyPacePercentForDayLabel("Very Easy", "half")).toEqual({ basis: "half", min: 55, max: null, isCeiling: true });
+    expect(tableEasyPacePercentForDayLabel("Recovery", "half")).toEqual({ basis: "half", min: 55, max: null, isCeiling: true });
   });
 
-  it("Easy band is 63-74% HMP, derived from marathon's 70-80%", () => {
-    expect(tableEasyPacePercentForDayLabel("Easy", "half")).toEqual({ basis: "half", min: 63, max: 74, isCeiling: false });
+  it("Easy band is 60-70% HMP, Davis's own published value", () => {
+    expect(tableEasyPacePercentForDayLabel("Easy", "half")).toEqual({ basis: "half", min: 60, max: 70, isCeiling: false });
   });
 
-  it("Moderate and Strong derive the same way, unaffected by sex", () => {
-    expect(tableEasyPacePercentForDayLabel("Moderate", "half")).toEqual({ basis: "half", min: 76, max: 84, isCeiling: false });
-    expect(tableEasyPacePercentForDayLabel("Strong", "half")).toEqual({ basis: "half", min: 90, max: 95, isCeiling: false });
+  it("Moderate and Strong are Davis's own published values, unaffected by sex", () => {
+    expect(tableEasyPacePercentForDayLabel("Moderate", "half")).toEqual({ basis: "half", min: 75, max: 85, isCeiling: false });
+    expect(tableEasyPacePercentForDayLabel("Strong", "half")).toEqual({ basis: "half", min: 85, max: 95, isCeiling: false });
   });
 
   it("Kenyan Progression spans the Easy floor to the Strong ceiling, same as 5k/marathon", () => {
-    expect(tableEasyPacePercentForDayLabel("Kenyan Progression Run", "half")).toEqual({ basis: "half", min: 63, max: 95, isCeiling: false });
+    expect(tableEasyPacePercentForDayLabel("Kenyan Progression Run", "half")).toEqual({ basis: "half", min: 60, max: 95, isCeiling: false });
   });
 
   it("the female sub-LT1 adjustment still applies to half-basis sub-LT1 zones the same way it does for 5k/marathon", () => {
-    expect(tableEasyPacePercentForDayLabel("Easy", "half", true)?.min).toBe(66);
-    expect(tableEasyPacePercentForDayLabel("Moderate", "half", true)?.min).toBe(76); // unaffected -- not a sub-LT1 zone
+    expect(tableEasyPacePercentForDayLabel("Easy", "half", true)?.min).toBe(63);
+    expect(tableEasyPacePercentForDayLabel("Moderate", "half", true)?.min).toBe(75); // unaffected -- not a sub-LT1 zone
   });
 });
 

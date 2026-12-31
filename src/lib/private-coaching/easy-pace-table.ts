@@ -48,21 +48,23 @@ export type EasyTablePercent = {
   isCeiling: boolean;
 };
 
-// The "half" row is NOT an independently-published Davis Table 4.2
-// half-marathon band -- Davis doesn't publish one. It is MECHANICALLY
-// DERIVED from the marathon row via the target model's own stated
-// relationship (HMP = 105% MP; target pace = reference pace x (2 -
-// P/100)): solving reference_pace x (2 - P_mp/100) = HMP_pace x (2 -
-// P_hmp/100) with HMP_pace = MP_pace x (2 - 105/100) = 0.95 x MP_pace
-// gives P_hmp = 100 x (2 - (2 - P_mp/100) / 0.95) for every marathon
-// percentage. Ruled (Brody, Dec 2026): keep the Davis derivation, but
-// round every value to a whole number rather than publish the raw
-// one-decimal arithmetic -- 63.2/73.7/75.8/84.2/89.5/94.7 round to
-// 63/74/76/84/90/95. Marathon and 5K rows are untouched.
+// The "half" row WAS a mechanically-derived band (HMP = 105% MP, applied
+// to the marathon row) because Davis's own Table 4.2 doesn't cover the
+// half marathon. Superseded (Brody, Dec 2026): Davis has since published
+// a real, independent half-marathon day-type table -- John Davis,
+// "Sub-70 half marathon training using a percentage-based approach,"
+// Running Writings, July 2025 (runningwritings.com/2025/07/sub-70-half-
+// marathon-training.html), under "Basic mileage paces: very easy, easy,
+// and moderate run paces": "Very easy: 55% HMP or slower," "Easy:
+// 60-70% HMP," "Moderate: 75-85% HMP," "Strong: 85-95% HMP." These are
+// the half row's real source now, not a derivation from the marathon
+// row -- they replace the earlier mechanically-derived 63/74/76/84/90/95
+// outright. Marathon and 5K rows are untouched and still come from
+// Davis Table 4.2 itself.
 const BANDS: Record<PaceBasis, { veryEasyCeiling: number; easy: [number, number]; moderate: [number, number]; strong: [number, number] }> = {
   "5k": { veryEasyCeiling: 50, easy: [50, 60], moderate: [65, 75], strong: [80, 85] },
   marathon: { veryEasyCeiling: 70, easy: [70, 80], moderate: [82, 90], strong: [95, 100] },
-  half: { veryEasyCeiling: 63, easy: [63, 74], moderate: [76, 84], strong: [90, 95] },
+  half: { veryEasyCeiling: 55, easy: [60, 70], moderate: [75, 85], strong: [85, 95] },
 };
 
 // Experimental, Brody-authored coaching adjustment -- NOT part of Davis
