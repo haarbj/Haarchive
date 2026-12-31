@@ -52,25 +52,51 @@ export function enrichSeedDayWithEasyPacePercentage(day: SeedDay, raceBasis: Pac
   // A conditional-variant day has no single real steps/notes to classify
   // against (see framework-structure.ts's own ConditionalVariant comment)
   // -- out of scope here, same as it is for the automatic parser.
-  if (day.conditionalVariants && day.conditionalVariants.length > 0) return day;
-  if (hasAnyWorkPercent(day.steps)) return day;
+  const existingStepsBeforeEnrichment = day.steps ?? [];
+  const mainStepBeforeEnrichment = existingStepsBeforeEnrichment.find((s) => s.stepType === "main");
 
-  // A day with no structured work-percent step but whose own prose states a
-  // real "<P>% <basis>" clause (e.g. an alternating-km session the parser
-  // failed to structure) is a parser gap, not an easy/moderate/strong day --
-  // see hasExplicitPaceToken's own comment (framework-structure.ts). Every
-  // day type Table 4.2 actually covers never states a percent in its prose
-  // at all (this file's own header, easy-pace-table.ts's header), so this
-  // never false-positives on a genuine Very Easy/Easy/Moderate/Strong/Kenyan
-  // Progression day.
-  if (day.notes && hasExplicitPaceToken(day.notes)) return day;
+  // Whether THIS day's own enrichable gap (the "main" step specifically,
+  // when one exists -- otherwise any work step) already has a percent.
+  // Narrowed from "does ANY work step have a percent" to "does the step
+  // this function would actually fill have one" so a pickups day (a bare
+  // "main" step for the easy base, plus a SEPARATE "interval" step the
+  // parser already gave a real percent for its own pickup block) still
+  // gets its own main step's base-easy percent filled in -- the pickup
+  // step having a percent doesn't mean there's nothing left to enrich.
+  const enrichableStepAlreadyHasPercent = mainStepBeforeEnrichment
+    ? mainStepBeforeEnrichment.targetPacePercentBasis != null
+    : hasAnyWorkPercent(day.steps);
+  if (enrichableStepAlreadyHasPercent) return day;
+
+  // A day with no structured work-percent step ANYWHERE but whose own
+  // prose states a real "<P>% <basis>" clause (e.g. an alternating-km
+  // session the parser failed to structure) is a parser gap, not an easy/
+  // moderate/strong day -- see hasExplicitPaceToken's own comment
+  // (framework-structure.ts). Gated on hasAnyWorkPercent specifically
+  // (not the narrower check above): once the parser HAS successfully
+  // captured the prose's explicit percent on some other step (a pickups
+  // day's own interval leg), that token is no longer "unresolved" -- the
+  // remaining bare main step is the separate, legitimate Table 4.2 gap
+  // the source prose genuinely never numbers, not evidence of a parser
+  // failure.
+  if (!hasAnyWorkPercent(day.steps) && day.notes && hasExplicitPaceToken(day.notes)) return day;
 
   const label = classifyWorkoutTitle({
     notes: day.notes,
     distanceMiMin: day.distanceMiMin ?? null,
     steps: toTitleSteps(day.steps),
   });
-  const table = tableEasyPacePercentForDayLabel(label, phaseBasisFor(day.phaseKey, raceBasis));
+  // "Fartlek" isn't its own Table 4.2 row -- its base effort is whichever
+  // of Easy/Moderate the day's own prose actually states (parsePickupsDay
+  // carries that straight through onto the main step's own `instructions`,
+  // e.g. "easy to moderate"/"easy progressing to moderate"), per the SAME
+  // "progressing to X resolves at X" rule effortTierFromNotes already
+  // applies everywhere else in this file's own classifier. The persisted
+  // dayLabel stays the real "Fartlek" either way -- only the table lookup
+  // uses this resolved stand-in.
+  const tableLookupLabel =
+    label === "Fartlek" ? (/to\s+moderate|progressing to moderate/i.test(mainStepBeforeEnrichment?.instructions ?? "") ? "Moderate" : "Easy") : label;
+  const table = tableEasyPacePercentForDayLabel(tableLookupLabel, phaseBasisFor(day.phaseKey, raceBasis));
   if (!table) return day;
 
   const existingSteps = day.steps ?? [];

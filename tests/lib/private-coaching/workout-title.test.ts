@@ -445,4 +445,30 @@ describe("coverage sanity: title distribution over the real corpus stays within 
     });
     expect(title).not.toBe("Very Easy");
   });
+
+  // Labeling follow-up: the "embedded pickups" structural shape
+  // (framework-structure.ts's parsePickupsDay) reads as "Fartlek" from its
+  // STEPS now, the same word classifyPlainDay's own prose-only
+  // hasEmbeddedPickups already used for this shape, not a misleadingly
+  // precise "Steady State".
+  it("classifies a structured embedded-pickups day (bare main step + one paced, reps-less work step) as Fartlek, not Steady State", () => {
+    const title = classifyWorkoutTitle({
+      notes: "6-8 mi easy with 15 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+      distanceMiMin: 6,
+      steps: [
+        { stepType: "main", targetPacePercentBasis: null, targetPacePercentMin: null, targetPacePercentMax: null, repetitions: null, restS: null, restMaxS: null },
+        { stepType: "interval", targetPacePercentBasis: "5k", targetPacePercentMin: 95, targetPacePercentMax: null, repetitions: null, restS: null, restMaxS: null },
+      ],
+    });
+    expect(title).toBe("Fartlek");
+  });
+
+  it("does not misfire on a genuine long run with one paced segment (no bare unpercented main step) -- still Quality/Moderate LR", () => {
+    const title = classifyWorkoutTitle({
+      notes: "12 mi long fast run at 90-95% of marathon pace",
+      distanceMiMin: 12,
+      steps: [{ stepType: "main", targetPacePercentBasis: "marathon", targetPacePercentMin: 90, targetPacePercentMax: 95, repetitions: null, restS: null, restMaxS: null }],
+    });
+    expect(title).toBe("Quality LR");
+  });
 });

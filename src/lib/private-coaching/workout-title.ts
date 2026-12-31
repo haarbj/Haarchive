@@ -242,6 +242,21 @@ function classifyFromSteps(steps: TitleStep[], notes: string, distanceMiMin: num
 
   const withReps = pacedWorkSteps.filter((s) => (s.repetitions ?? 0) > 1);
 
+  // The "embedded pickups" structural shape (framework-structure.ts's own
+  // parsePickupsDay): a bare "main" step for the easy/moderate base (no
+  // percent of its own -- that's easy-pace-seed-enrichment.ts's job, a
+  // separate, later concern) alongside exactly one OTHER paced work step
+  // (the pickup block itself, no reps count since the source prose states
+  // a total block duration, not a whole-number rep count) and no reps
+  // anywhere. Checked before the reps-based and progression/steady-state
+  // branches below so this reads as "Fartlek" -- matching the exact word
+  // classifyPlainDay's own prose-only hasEmbeddedPickups detection already
+  // uses for this same shape -- rather than a misleadingly precise
+  // "Steady State".
+  if (!longRun && withReps.length === 0 && pacedWorkSteps.length === 1 && workSteps.some((s) => s.stepType === "main" && s.targetPacePercentBasis == null)) {
+    return "Fartlek";
+  }
+
   // Exactly two reps-bearing steps, each targeting a DIFFERENT percent,
   // neither carrying its own rest duration -- the float-recovery
   // structure framework-structure.ts encodes a "1200m @ 90-92% 5k, 400m

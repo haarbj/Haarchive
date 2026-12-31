@@ -186,4 +186,57 @@ describe("enrichSeedDayWithEasyPacePercentage", () => {
     });
     expect(enrichSeedDayWithEasyPacePercentage(original)).toEqual(original);
   });
+
+  // Task F (labeling follow-up): the embedded-pickups fartlek shape already
+  // has its own pickup-block percent from the parser (parsePickupsDay) --
+  // this module's job is only the SEPARATE base-easy "main" step, which the
+  // parser deliberately leaves bare. Confirms the generalized "fill the
+  // main step specifically" gate (not "skip if ANY step has a percent")
+  // actually fires here, and that it never touches the pickup step itself.
+  describe("embedded-pickups fartlek day: base-easy main step gets the Davis band, pickup step is untouched", () => {
+    it("General phase -- 5K-basis Easy band", () => {
+      const original = day({
+        phaseKey: "General",
+        notes: "6-8 mi easy with 15 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+        distanceMiMin: 6,
+        distanceMiMax: 8,
+        steps: [
+          step({ stepOrder: 1, stepType: "main", instructions: "easy" }),
+          step({ stepOrder: 2, stepType: "interval", durationS: 900, targetPacePercentBasis: "5k", targetPacePercentMin: 95, instructions: "pickup block" }),
+        ],
+      });
+      const result = enrichSeedDayWithEasyPacePercentage(original);
+      expect(result.dayLabel).toBe("Fartlek");
+      expect(result.steps).toHaveLength(2);
+      expect(result.steps![0]).toMatchObject({ stepType: "main", targetPacePercentBasis: "5k", targetPacePercentMin: 50, targetPacePercentMax: 60 });
+      // the pickup step is completely untouched
+      expect(result.steps![1]).toEqual(original.steps![1]);
+    });
+
+    it("Supportive phase, half-marathon athlete -- base gets the half-basis Easy band", () => {
+      const original = day({
+        phaseKey: "Supportive",
+        notes: "6-8 mi easy with 15 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
+        steps: [
+          step({ stepOrder: 1, stepType: "main", instructions: "easy" }),
+          step({ stepOrder: 2, stepType: "interval", durationS: 900, targetPacePercentBasis: "5k", targetPacePercentMin: 95 }),
+        ],
+      });
+      const result = enrichSeedDayWithEasyPacePercentage(original, "half");
+      expect(result.steps![0]).toMatchObject({ targetPacePercentBasis: "half", targetPacePercentMin: 60, targetPacePercentMax: 70 });
+    });
+
+    it("'easy to moderate'/'progressing to moderate' base effort resolves to the Moderate band, not Easy -- same 'progressing to X resolves at X' rule used elsewhere in this classifier", () => {
+      const original = day({
+        phaseKey: "General",
+        notes: "7 mi easy progressing to moderate with 17 min of (1 min at ~95% 5k effort, 3 min moderate) in the middle",
+        steps: [
+          step({ stepOrder: 1, stepType: "main", instructions: "easy progressing to moderate" }),
+          step({ stepOrder: 2, stepType: "interval", durationS: 1020, targetPacePercentBasis: "5k", targetPacePercentMin: 95 }),
+        ],
+      });
+      const result = enrichSeedDayWithEasyPacePercentage(original);
+      expect(result.steps![0]).toMatchObject({ targetPacePercentBasis: "5k", targetPacePercentMin: 65, targetPacePercentMax: 75 });
+    });
+  });
 });

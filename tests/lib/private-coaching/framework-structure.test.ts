@@ -203,6 +203,85 @@ describe("structureSession", () => {
       );
       expect(worksheetQuestion).not.toBeNull();
     });
+
+    it("strips a trailing parenthetical aside after a reps clause ('(optionally on XC terrain)') instead of routing to the worksheet", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "2 mi progressive warm-up + 4 strides\n5 x 2 km at 95% 5k with 3-4 min jog (optionally on XC terrain)\n2 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.steps?.[1]).toMatchObject({ stepType: "interval", repetitions: 5, targetPacePercentBasis: "5k", targetPacePercentMin: 95 });
+    });
+  });
+
+  describe("distance-reps and rest-clause widening ('mi' unit, 'walk' rest)", () => {
+    it("accepts 'mi' as a reps distance unit, not just km/m", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "1 mi progressive warm-up + 4 strides\n3 × 2 mi at 100% HMP with 2–3 min jog\n0.5 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.steps?.[1]).toMatchObject({ stepType: "interval", repetitions: 3, targetPacePercentBasis: "half", targetPacePercentMin: 100 });
+      expect(structured.steps?.[1].distanceM).toBeCloseTo(2 * 1609.344, 1);
+    });
+
+    it("accepts 'walk' as a rest word, not just 'jog'", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "2 mi progressive warm-up + 4 strides\n6 x 2 km at 86-88% 5k pace with 2 min walk\n2 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.steps?.[1]).toMatchObject({ stepType: "interval", repetitions: 6, targetPacePercentBasis: "5k", targetPacePercentMin: 86, targetPacePercentMax: 88, restS: 120 });
+    });
+
+    it("accepts a combined 'walk/jog' rest word", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "2 mi progressive warm-up + 4 strides\n8 × 800m at 100% 5k with 2–3 min walk/jog\n2 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.steps?.[1]).toMatchObject({ stepType: "interval", repetitions: 8, restS: 120, restMaxS: 180 });
+    });
+  });
+
+  describe("alternating-leg reps with a real stated rest per leg (distinct from the float-recovery form)", () => {
+    it("captures each leg's own rest instead of discarding it, and classifies as Intervals (not Cruise Intervals) since a real rest is stated", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "2 mi progressive warm-up + 4 strides\n4 x (1 km at 95% 5k, 2 min jog, 1 km at 100% 5k, 4 min jog)\n2 mi easy cool-down",
+      );
+      expect(worksheetQuestion).toBeNull();
+      const [leg1, leg2] = structured.steps!.slice(1, 3);
+      expect(leg1).toMatchObject({ targetPacePercentMin: 95, repetitions: 4, restS: 120 });
+      expect(leg2).toMatchObject({ targetPacePercentMin: 100, repetitions: 4, restS: 240 });
+    });
+  });
+
+  describe("embedded-pickups fartlek day ('X mi easy with N min of (pickup, float) in the middle')", () => {
+    it("structures the base distance and the pickup block without inventing a whole-number rep count", () => {
+      const { structured, worksheetQuestion } = structureSession("6-8 mi easy with 15 min of (1 min at ~95% 5k effort, 3 min easy) in the middle");
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.distanceMiMin).toBe(6);
+      expect(structured.distanceMiMax).toBe(8);
+      expect(structured.steps).toHaveLength(2);
+      const [main, pickup] = structured.steps!;
+      expect(main).toMatchObject({ stepType: "main", targetPacePercentBasis: null, repetitions: null });
+      expect(pickup).toMatchObject({ stepType: "interval", durationS: 15 * 60, targetPacePercentBasis: "5k", targetPacePercentMin: 95, repetitions: null });
+    });
+
+    it("handles the 'easy to moderate' base-effort and 'easy to moderate' float-effort variants", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "8–10 mi easy to moderate with 18 min of (1 min at ~95% 5k effort, 3 min easy to moderate) in the middle",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.distanceMiMin).toBe(8);
+      expect(structured.distanceMiMax).toBe(10);
+      expect(structured.steps?.[1]).toMatchObject({ durationS: 18 * 60, targetPacePercentMin: 95 });
+    });
+
+    it("handles the 'easy progressing to moderate' base-effort variant with a single (non-range) overall distance", () => {
+      const { structured, worksheetQuestion } = structureSession(
+        "7 mi easy progressing to moderate with 17 min of (1 min at ~95% 5k effort, 3 min moderate) in the middle",
+      );
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.distanceMiMin).toBe(7);
+      expect(structured.distanceMiMax).toBe(7);
+    });
   });
 });
 
