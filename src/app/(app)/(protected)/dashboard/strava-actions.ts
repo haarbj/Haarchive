@@ -10,6 +10,20 @@ import type { StravaActivity } from "@/lib/strava/types";
 
 const DEFAULT_LOOKBACK_DAYS = 30; // first sync ever -- how far back to reach
 
+// A separate concern from DEFAULT_LOOKBACK_DAYS above, not the same knob
+// under a different name: that one sizes a brand-new connection's one-time
+// initial backfill. This one is a standing safety net against a real bug
+// found in production (Dec 2026) -- last_synced_at advances to now() on
+// EVERY successful sync below, even one that fetched an activity and then
+// discarded it because its scheduled workout/scheduled_workout was still a
+// draft (see the `continue` branches below). Once that happens, Strava's
+// own `after` filter means that activity can never be fetched again, no
+// matter how many more times the athlete syncs -- the match window closes
+// permanently the moment the cursor passes it. Clamping the effective
+// cursor to never be newer than this many days ago guarantees a late-
+// published workout still has a real window to catch up on a later sync.
+const SAFETY_FLOOR_LOOKBACK_DAYS = 7;
+
 export type SyncStravaState = { error?: string; syncedCount?: number };
 
 // On-demand only (a "Sync now" button), not automatic -- matches every
@@ -47,9 +61,13 @@ export async function syncStravaActivities(_prevState: SyncStravaState): Promise
     })
     .eq("id", account.id);
 
-  const afterUnixSeconds = account.last_synced_at
-    ? Math.floor(new Date(account.last_synced_at).getTime() / 1000)
-    : Math.floor(Date.now() / 1000) - DEFAULT_LOOKBACK_DAYS * 86_400;
+  const safetyFloorUnixSeconds = Math.floor(Date.now() / 1000) - SAFETY_FLOOR_LOOKBACK_DAYS * 86_400;
+  const afterUnixSeconds = Math.min(
+    account.last_synced_at
+      ? Math.floor(new Date(account.last_synced_at).getTime() / 1000)
+      : Math.floor(Date.now() / 1000) - DEFAULT_LOOKBACK_DAYS * 86_400,
+    safetyFloorUnixSeconds,
+  );
 
   let activities;
   try {
