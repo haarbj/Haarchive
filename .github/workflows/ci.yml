@@ -1,0 +1,40 @@
+name: CI
+
+# The actual test/lint/build gate this repo didn't have -- release-docs.yml
+# runs on push to main too, but it only syncs generated docs and flags
+# missing release-note coverage; it never runs tsc, eslint, or the test
+# suite. Runs on pull requests as well so a broken change is visible
+# before it reaches main, even though this repo's own normal workflow is
+# to push directly to main without one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npx tsc --noEmit -p .
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test

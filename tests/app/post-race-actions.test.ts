@@ -36,13 +36,22 @@ afterEach(() => {
 
 const COACH_SESSION = { userId: "coach-1", isPrivateCoach: true } as never;
 
+// Relative to whenever the suite actually runs, not a fixed calendar
+// date -- loadPostRaceFlow compares this against the real wall-clock
+// "today" (post-race.ts's own POST_RACE_FLOW_WINDOW_DAYS = 56), so a
+// hardcoded past date eventually ages out of that window and these
+// tests start failing for no code reason at all. 10 days back is safely
+// inside the window and far enough back that "the race already
+// happened" still reads naturally.
+const RACE_DATE = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
+
 function scriptUpTo(reviewRequestResult: { data: unknown; error: null }) {
   return createScriptedSupabaseClient(
     [
       { table: "coach_athletes", result: { data: { id: "rel-1" }, error: null } },
       {
         table: "goals",
-        result: { data: [{ id: "goal-1", race_name: "Chicago Marathon", goal_date: "2026-10-11", status: "active" }], error: null },
+        result: { data: [{ id: "goal-1", race_name: "Chicago Marathon", goal_date: RACE_DATE, status: "active" }], error: null },
       },
       { table: "training_programs", result: { data: { id: "program-1" }, error: null } },
       { table: "training_phases", result: { data: [], error: null } },
