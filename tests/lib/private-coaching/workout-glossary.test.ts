@@ -39,10 +39,22 @@ describe("getWorkoutGlossaryEntry", () => {
   });
 
   // A 5K-basis Quality LR (a General-phase quality long run, before the
-  // marathon-pace conversion) has no covering rule -- long-fast-90/95 are
-  // both marathon-basis only. Known, deliberately left open.
-  it("still has no entry for a 5K-basis Quality LR", () => {
-    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "5k", min: 85, max: 85 })).toBeNull();
+  // marathon-pace conversion) now has its own entry -- long-fast-90/95
+  // only ever cover the marathon-basis version. Real template data shows
+  // 85% and 90% both landing here, so no percent window is needed, just
+  // the basis split.
+  it("resolves a 5K-basis Quality LR to its own entry", () => {
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "5k", min: 85, max: 85 })?.id).toBe("quality-lr-5k");
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "5k", min: 90, max: 90 })?.id).toBe("quality-lr-5k");
+  });
+
+  // A bare "LR"/"Long Run"/"MLR" that happens to carry a 5K basis is NOT
+  // a quality long run -- the new rule above is scoped to the literal
+  // "quality lr" label only, so these still fall through to their own
+  // bare-label entries untouched.
+  it("does not let the new 5K-basis Quality LR rule steal a plain long run that happens to carry a 5K basis", () => {
+    expect(getWorkoutGlossaryEntry("LR", { basis: "5k", min: 85, max: 85 })?.id).toBe("long-easy");
+    expect(getWorkoutGlossaryEntry("Long Run", { basis: "5k", min: 80, max: 80 })?.id).toBe("long-easy");
   });
 
   // The three new entries this fix adds -- real day types that genuinely
@@ -53,12 +65,16 @@ describe("getWorkoutGlossaryEntry", () => {
     expect(getWorkoutGlossaryEntry("MP Progression")?.id).toBe("mp-progression");
   });
 
-  // A bare "Intervals" day at 90% 5K pace (General-phase cruise-interval
-  // effort, shaped as timed reps rather than a float-recovery pair) falls
-  // between intervals-95-5k's 92% floor and nothing below it. Known,
-  // deliberately left open pending a decision on widening vs. a new band.
-  it("still has no entry for Intervals at 90% 5K pace", () => {
-    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 90, max: 90 })).toBeNull();
+  // A bare "Intervals" day at 90% 5K pace now has its own entry, filling
+  // the band between intervals-95-5k's 92% floor and nothing below it.
+  // The new band's own floor (88.5) deliberately does not reach down to
+  // the real 86-88% 5K-basis interval days also seen in template data --
+  // that's a separate, still-open gap, left null rather than folded into
+  // an entry that says "about 90%".
+  it("resolves Intervals at 90% 5K pace to its own entry, without reaching into the still-open 86-88% gap", () => {
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 90, max: 90 })?.id).toBe("intervals-90-5k");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 90, max: 92 })?.id).toBe("intervals-90-5k");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 86, max: 88 })).toBeNull();
   });
 
   it("is case-insensitive and tolerates a parenthetical detail", () => {

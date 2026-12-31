@@ -203,6 +203,26 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "Oxidative capacity and, through the repeated eccentric loading of rolling terrain, muscle-damage resistance. That resistance is one of the three roots of marathon resilience.",
   },
   {
+    id: "quality-lr-5k",
+    name: "Quality long run (5K basis)",
+    phase: "general",
+    whatItIs:
+      "A long run with a prescribed quality element, with the faster portions set from your 5K pace rather than marathon pace.",
+    howToExecute: "Run the easy portions truly easy. The workout works because of the contrast, not because the whole run is moderately hard.",
+    whatItBuilds:
+      "In the general phase this builds durability and aerobic strength at the same time: the distance teaches your body to keep going, and the quality segments teach it to keep going at a meaningful pace.",
+  },
+  {
+    id: "intervals-90-5k",
+    name: "Intervals at 90% of 5K pace",
+    phase: "general",
+    whatItIs:
+      "Short repetitions at about 90% of your 5K pace, faster than threshold but controlled enough to repeat with good form.",
+    howToExecute: "The recoveries are part of the workout. If the last rep is dramatically slower than the first, you started too fast.",
+    whatItBuilds:
+      "This is the speed end of general training: it raises the ceiling on your aerobic system, improves running economy at faster paces, and teaches your legs to turn over without turning the session into a race.",
+  },
+  {
     id: "intervals-95-5k",
     name: "Intervals at 95% of 5K pace",
     phase: "general",
@@ -432,6 +452,12 @@ const MATCH_RULES: MatchRule[] = [
   // Pace-conditioned rules, most specific first.
   { entryId: "intervals-100-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 97.5 },
   { entryId: "intervals-95-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 92, percentMax: 97.5 },
+  // Floor is 88.5, not a lower value, so this deliberately does NOT reach
+  // down to the 86-88% 5K-basis interval days also seen in real template
+  // data -- those are a separate, still-open gap (no entry describes
+  // "about 87%" specifically) and are left unmatched rather than folded
+  // into a "90%" entry that wouldn't honestly describe them.
+  { entryId: "intervals-90-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 88.5, percentMax: 92 },
   { entryId: "long-repeats-110", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 106.5 },
   { entryId: "alternating-km-105", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 102.5, percentMax: 106.5 },
   { entryId: "alternating-km-100", labels: INTERVAL_LABELS, basis: "marathon", percentMax: 102.5 },
@@ -441,6 +467,21 @@ const MATCH_RULES: MatchRule[] = [
   { entryId: "fast-continuous-100", labels: STEADY_LABELS, basis: "marathon", percentMax: 102.5 },
   { entryId: "long-fast-95", labels: LONG_LABELS, basis: "marathon", percentMin: 92.5 },
   { entryId: "long-fast-90", labels: LONG_LABELS, basis: "marathon", percentMax: 92.5 },
+  // Scoped to the literal "quality lr" label only, NOT the full
+  // LONG_LABELS set those two rules above use -- a bare "LR"/"Long Run"/
+  // "MLR" that happens to carry a 5K pace-percent basis (seen in real
+  // data, e.g. an athlete's plain long run with a leftover/unrelated
+  // basis value) is not a quality long run and must keep falling through
+  // to the long-easy/long-moderate bare-label rules below, not get swept
+  // into this entry just because its basis matches.
+  //
+  // No percent window -- every real "Quality LR" day on a 5K basis seen
+  // in template data (85% or 90%, General phase only) is this one
+  // stimulus; a marathon-basis Quality LR is a structurally different
+  // session (long-fast-90/95 above), so basis alone is the right split
+  // here, the same way phaseBasisFor's own General-vs-Supportive/Specific
+  // anchor choice already works in easy-pace-table.ts.
+  { entryId: "quality-lr-5k", labels: ["quality lr"], basis: "5k" },
 
   // Bare-label rules.
   { entryId: "progression-run", labels: ["kenyan progression", "kenyan progression run", "progression", "progression run"] },
