@@ -1,0 +1,1410 @@
+{
+ "framework": "ridge-half",
+ "source_plan_name": "ridge-half-80 15-week half marathon (advanced track, v3 Dec 31 2026)",
+ "source": "Derived from supplied marathon seed plus John Davis half-marathon ladder and scaling guidance; percentages re-derived, not substituted 1:1",
+ "distance": "half-marathon",
+ "duration_weeks": 15,
+ "variants": [
+  {
+   "id": "ridge-half-80",
+   "peak_mileage": 80,
+   "initial_mileage": 55
+  }
+ ],
+ "typical_goal_times": "1:12-1:35",
+ "recommended_for": "Half marathoners building to 80 mpw. Long runs capped at 17 mi. General percent of 5k pace, supportive and specific percent of half-marathon pace.",
+ "experience": "Three or more years of running experience; comfortable starting at 50–55 mi/wk.",
+ "phases": [
+  {
+   "name": "general",
+   "weeks": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "name": "supportive",
+   "weeks": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "specific",
+   "weeks": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ ],
+ "structural_features": [
+  "15 weeks: General 5 / Supportive 5 / Specific 5, advanced track",
+  "General percent of 5k pace; supportive and specific percent of half-marathon pace on Davis ladder 90/95/100/105/107-110",
+  "Long runs capped at 17 mi including warm-up and cool-down; no marathon long runs",
+  "Alternating kilometer floats 82–87% HMP, deliberate tier decision",
+  "Biggest race-pace session 13 km at HMP, scaled to 80 mpw peak",
+  "BANDS.half Davis published: Very Easy <=55, Easy 60-70, Moderate 75-85, Strong 85-95 percent HMP",
+  "Minimal taper, race week authored for half marathon",
+  "Advanced track: length set by mileage and experience, less General and Supportive/Specific toward 6-8 weeks as absorption allows"
+ ],
+ "weeks": [
+  {
+   "week": 1,
+   "phase": "general",
+   "goal_mileage": {
+    "ridge-half-80": "55"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6 mi Kenyan-style progression run + 1 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi easy with 5 × 25sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n8 × 3 min at 90–92% 5k with 1 min jog\n2 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6–8 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n9–10 × 2 min at 100% 5k with 1.5 min jog\n2 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "12–13 mi easy through rolling hills",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "3–5 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 1 of Ridge is about setting the rhythm, not proving fitness. You are coming in at 50 to 55 miles, and the general phase builds speed and aerobic strength before half marathon pace takes over later. Treat the Kenyan-style progression as a controlled squeeze: start genuinely easy, let the pace come to you, and finish feeling like you could have gone a little farther. Wednesday at 90 to 92% of 5k pace should feel strong but repeatable, with the short jogs keeping you honest about recovery. Friday at 100% of 5k pace is the sharper day, so run tall and relaxed rather than forcing the watch. Keep the easy days conversational, use the strides to stay springy, and let Saturday's rolling hills build durability without turning into a race."
+  },
+  {
+   "week": 2,
+   "phase": "general",
+   "goal_mileage": {
+    "ridge-half-80": "61"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n4 sets of:\n3 min at 98% 5k, 1 min jog\n2 min at 100% 5k, 1 min jog\n1 min at 102% 5k, 2 min jog\n2 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "8–10 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive + 4 strides\n7 × 4 min at 90–92% 5k with 1 min jog\n2 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "8–10 mi easy or easy progressing to moderate with 5 × 25sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n12–13 mi at 80% 5k, optionally through rolling hills\n1 mi easy cool-down",
+       "difficulty": "7–8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–5 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "This is the first week that really asks something of your speed. Monday's descending ladder, from 98% to 100% to 102% of 5k pace, only works if you respect the early reps. If the first 3 minutes feel like a race, the last minute will be survival, and that is not the point. Wednesday at 90 to 92% of 5k pace is the aerobic backbone of the week, so aim for even effort and short, easy jogs between reps. Saturday's 12 to 13 miles at 80% of 5k pace is a long, steady effort, optionally on rolling hills. Fuel it like a long run, start conservatively, and judge it by how composed you are late, not by how brave you were early."
+  },
+  {
+   "week": 3,
+   "phase": "general",
+   "goal_mileage": {
+    "ridge-half-80": "68"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6–8 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7 mi easy progressing to moderate with 17 min of (1 min at ~95% 5k effort, 3 min moderate) in the middle",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n7 mi at 85% 5k\n2 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6–8 mi easy with 5 × 25sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "14–15 mi easy through rolling hills",
+       "difficulty": "5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "This is a down week, and down weeks are where the previous work actually lands. Mileage drops back to 50 to 55, Sunday is off, and nothing here needs to be heroic. Tuesday's short touches near 95% of 5k effort inside a moderate run are there to keep your legs awake, not to create fatigue, so keep them crisp and brief. Wednesday's 7 miles at 85% of 5k pace should feel smoother than last week's harder work; if it does not, that tells you something about recovery. Saturday's easy 14 to 15 miles through rolling hills is time on feet, nothing more. After this week, review your fitness estimate honestly against how the sessions actually felt and adjust it if the evidence points that way."
+  },
+  {
+   "week": 4,
+   "phase": "general",
+   "goal_mileage": {
+    "ridge-half-80": "66"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "AM",
+       "workout": "4 mi very easy",
+       "difficulty": null,
+       "optional": true
+      },
+      {
+       "slot": "PM",
+       "workout": "2 mi progressive warm-up + 4 strides\n6 × 5 min at 90–92% 5k with 1 min jog\n2 mi easy cool-down",
+       "difficulty": "7–7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n8 × 1 km at 95% 5k with 2 min jog\n2 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–8 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "AM",
+       "workout": "4 mi easy",
+       "difficulty": null,
+       "optional": true
+      },
+      {
+       "slot": "PM",
+       "workout": "7–8 mi easy progressing to moderate with 5 × 25sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "8 mi Kenyan-style progression run with optional fast finish\n+ 1 mi easy cool-down",
+       "difficulty": "7–8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–5 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Doubles appear this week as an option, and optional means optional. The morning 4-mile runs are there to add easy volume without making the main session longer, so keep them very easy and skip the idea that they need to feel productive. Monday at 90 to 92% of 5k pace and Wednesday's kilometres at 95% of 5k pace are the two quality anchors. Run Wednesday with patience: the first reps should feel controlled enough that the last ones look the same. Saturday's 8-mile Kenyan-style progression, with an optional fast finish, rewards restraint early. Only use that finish if your form is still good. With mileage rising again, sleep, food, and genuinely easy Thursdays matter as much as the workouts."
+  },
+  {
+   "week": 5,
+   "phase": "general",
+   "goal_mileage": {
+    "ridge-half-80": "80"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "AM",
+       "workout": "4 mi very easy",
+       "difficulty": null,
+       "optional": false
+      },
+      {
+       "slot": "PM",
+       "workout": "8 mi easy with 17 min of (30 sec at ~5k effort, 2.5 min easy) in the middle",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n5 × 1 mi at 95% 5k with 3 min jog\n2 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "AM",
+       "workout": "4 mi easy",
+       "difficulty": null,
+       "optional": true
+      },
+      {
+       "slot": "PM",
+       "workout": "6–8 mi easy with 5 × 25sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "2 mi progressive warm-up + 4 strides\n6–7 × (1200m at 90–92% 5k, 400m at 80% 5k)\n2 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "16–17 mi easy through rolling hills",
+       "difficulty": "5–6/10",
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "This is the peak of the general phase, at 68 to 76 miles, and it closes the 5k-pace portion of Ridge. Tuesday's mile reps at 95% of 5k pace should be strong and even, not a time trial. Friday pairs 1200s at 90 to 92% of 5k pace with 400s at 80% of 5k pace, so practice changing gears without spiking your effort: settle into the float, then re-engage calmly. Sunday's 16 to 18 easy miles through rolling hills is a durability run, and it comes after a full week, so keep it truly easy and fuel it well. After this week, review your fitness estimate and convert it to half marathon pace, because from here the percentages change their reference point."
+  },
+  {
+   "week": 6,
+   "phase": "supportive",
+   "goal_mileage": {
+    "ridge-half-80": "80"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n8 × 800m at 107% HMP with 2–3 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n13–14 mi at 88–90% HMP\nNo cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The supportive phase begins with the 90% race-supportive endurance rung. Start conservatively, fuel at 40 to 60 grams of carbohydrate per hour in training, even though race-day needs are smaller at faster goal times, and finish worked but not emptied. Wednesday introduces supportive speed at 107% of half marathon pace. Percentages do not scale by level; volume does."
+  },
+  {
+   "week": 7,
+   "phase": "supportive",
+   "goal_mileage": {
+    "ridge-half-80": "80"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 1 km at 105% HMP with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n11 × (1 km at 95% HMP, 1 km at 82–87% HMP)\n1 mi very easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Alternating kilometers at 95% with floats at 82–87% of half marathon pace. That float range is a deliberate tier decision, stated rather than inherited. Stay tall on floats. Wednesday touches 105% race-specific speed."
+  },
+  {
+   "week": 8,
+   "phase": "supportive",
+   "goal_mileage": {
+    "ridge-half-80": "80"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n8 × 800m at 107–110% HMP with 2–3 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n15–16 mi at 90% HMP\nNo cool-down",
+       "difficulty": "8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "A clean 90% supportive endurance long run, extended from the first supportive week. Same rung, longer duration. Fuel at 40 to 60 grams of carbohydrate per hour in training, even though race-day needs are smaller at faster goal times. Wednesday builds supportive speed toward 110%."
+  },
+  {
+   "week": 9,
+   "phase": "supportive",
+   "goal_mileage": {
+    "ridge-half-80": "72"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 1 km at 105% HMP with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n5 × (2 km at 95% HMP, 1 km at 82–87% HMP)\n0.5 mi easy cool-down",
+       "difficulty": "8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Alternating kilometers extend to 2 kilometer segments at 95%, floats 82–87%. Extension is the progression. Wednesday extends 105% work. Both sessions should finish with one more repetition possible."
+  },
+  {
+   "week": 10,
+   "phase": "supportive",
+   "goal_mileage": {
+    "ridge-half-80": "80"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n8 × 800m at 107–110% HMP with 2–3 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n5 mi at 86% HMP, 5 mi at 88% HMP, 5 mi at 90% HMP\nNo cool-down",
+       "difficulty": "8.5–9/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "A stepwise supportive endurance long run finishing at 90%. Early patience lets the final segment stay controlled. Wednesday is the biggest supportive speed dose of the phase, kept smooth rather than strained."
+  },
+  {
+   "week": 11,
+   "phase": "specific",
+   "goal_mileage": {
+    "ridge-half-80": "68–80"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 1 km at 105% HMP with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n3 mi at 88% HMP, 3 mi at 90% HMP, 3 mi at 92% HMP, 5–6 mi at 95% HMP\nNo cool-down",
+       "difficulty": "9/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The specific phase opens with a stepwise long run finishing at 95%, race-specific endurance. Fueling is race rehearsal at your planned race fueling, practiced at training rates."
+  },
+  {
+   "week": 12,
+   "phase": "specific",
+   "goal_mileage": {
+    "ridge-half-80": "68–80"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 1 km at 105% HMP with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n12 mi at 95% HMP\nNo cool-down",
+       "difficulty": "9/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The clean 95% specific endurance session, continuous and inside the 17 mile long-run cap. Volume is scaled to this tier, not copied from marathon or elite half plans."
+  },
+  {
+   "week": 13,
+   "phase": "specific",
+   "goal_mileage": {
+    "ridge-half-80": "68–80"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 1 km at 105% HMP with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n6 km at 100% HMP, 1 km at 82–87% HMP\n3 km at 100% HMP, 1 km at 82–87% HMP\n4 km at 100–102% HMP\n0.5 mi easy cool-down",
+       "difficulty": "8.5–9/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The biggest race-pace session: 13 kilometers at half marathon pace in descending segments with 82–87% floats, scaled to a 80 mile peak week. Each return to race pace should feel like settling into a rhythm you own."
+  },
+  {
+   "week": 14,
+   "phase": "specific",
+   "goal_mileage": {
+    "ridge-half-80": "56–68"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 1 km at 105% HMP with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n6 × (2 km at 100% HMP, 1 km at 82–87% HMP)\n0.5 mi easy cool-down",
+       "difficulty": "8.5–9/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Race-pace repetitions extend to 2 kilometers, totaling about 12 kilometers at half marathon pace. Extension, not more volume, is the progression."
+  },
+  {
+   "week": 15,
+   "phase": "specific",
+   "goal_mileage": {
+    "ridge-half-80": "n/a"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n5–6 × 3 min at 100–103% HMP with 1 min jog\n1 mi easy cool-down",
+       "difficulty": "6/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 7–9 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "9–11 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "3–4 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\nHalf marathon race",
+       "difficulty": "10/10",
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Race week is about arriving fresh, organized, and calm. Start controlled, fuel early and on schedule, and spend what you saved in the final third."
+  }
+ ],
+ "conflicts_resolved": [
+  "V2 redesign Dec 31 2026: ridge-half-80, peak 80, phases 7/6/6, long-run cap 17 mi, floats 82–87% HMP, biggest HMP session 13 km.",
+  "V3 advanced track 15wk split 5/5/5. Percentages on Davis half ladder, floats and long cap per tier, no marathon percentages."
+ ],
+ "track": "advanced"
+}
