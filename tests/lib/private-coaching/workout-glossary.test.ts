@@ -67,14 +67,21 @@ describe("getWorkoutGlossaryEntry", () => {
 
   // A bare "Intervals" day at 90% 5K pace now has its own entry, filling
   // the band between intervals-95-5k's 92% floor and nothing below it.
-  // The new band's own floor (88.5) deliberately does not reach down to
-  // the real 86-88% 5K-basis interval days also seen in template data --
-  // that's a separate, still-open gap, left null rather than folded into
-  // an entry that says "about 90%".
-  it("resolves Intervals at 90% 5K pace to its own entry, without reaching into the still-open 86-88% gap", () => {
+  it("resolves Intervals at 90% 5K pace to its own entry", () => {
     expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 90, max: 90 })?.id).toBe("intervals-90-5k");
     expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 90, max: 92 })?.id).toBe("intervals-90-5k");
-    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 86, max: 88 })).toBeNull();
+  });
+
+  // The 86-88% band (sub-threshold aerobic power work, a different
+  // stimulus from the 90% band above) now has its own entry too --
+  // deliberately updated from an earlier test that asserted this gap was
+  // still null, since that gap is the whole point of this fix.
+  it("resolves Intervals at 86-88% 5K pace to its own entry, tiling cleanly against the 90% band with no gap or overlap", () => {
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 86, max: 88 })?.id).toBe("intervals-86-88-5k");
+    // The shared 88.5 boundary: just below it is still the lower band,
+    // just at/above it is the 90% band.
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 88.4, max: 88.4 })?.id).toBe("intervals-86-88-5k");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "5k", min: 88.5, max: 88.5 })?.id).toBe("intervals-90-5k");
   });
 
   it("is case-insensitive and tolerates a parenthetical detail", () => {

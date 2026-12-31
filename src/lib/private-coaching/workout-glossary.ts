@@ -213,6 +213,16 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "In the general phase this builds durability and aerobic strength at the same time: the distance teaches your body to keep going, and the quality segments teach it to keep going at a meaningful pace.",
   },
   {
+    id: "intervals-86-88-5k",
+    name: "Intervals at 86-88% of 5K pace",
+    phase: "general",
+    whatItIs: "Repetitions at about 86-88% of your 5K pace, just below threshold.",
+    howToExecute:
+      "It should feel strong but repeatable, like you could do one or two more reps at the same pace if you had to. If you are straining to hold form, you are running it too fast.",
+    whatItBuilds:
+      "This is controlled aerobic power work: fast enough to raise the pace you can sustain, slow enough to accumulate real volume at that intensity without digging a hole.",
+  },
+  {
     id: "intervals-90-5k",
     name: "Intervals at 90% of 5K pace",
     phase: "general",
@@ -452,11 +462,18 @@ const MATCH_RULES: MatchRule[] = [
   // Pace-conditioned rules, most specific first.
   { entryId: "intervals-100-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 97.5 },
   { entryId: "intervals-95-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 92, percentMax: 97.5 },
-  // Floor is 88.5, not a lower value, so this deliberately does NOT reach
-  // down to the 86-88% 5K-basis interval days also seen in real template
-  // data -- those are a separate, still-open gap (no entry describes
-  // "about 87%" specifically) and are left unmatched rather than folded
-  // into a "90%" entry that wouldn't honestly describe them.
+  // Real 86-88% 5K-basis interval days all land at exactly (86, 88) --
+  // midpoint 87 -- with nothing between 88 and 90 in the data, so 88.5
+  // (shared with intervals-90-5k's own floor below) is a clean,
+  // unambiguous boundary rather than a forced one. 80 as the lower floor
+  // is a judgment call, not a value seen in current data (nothing below
+  // 86 exists yet): sub-threshold power work is a different stimulus
+  // from cruise/strong (STEADY_LABELS, a disjoint label set anyway), so
+  // the floor only has to be low enough to not need revisiting if a
+  // slightly-lower real value ever shows up.
+  { entryId: "intervals-86-88-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 80, percentMax: 88.5 },
+  // Floor is 88.5, matching the rule above's own ceiling -- the two bands
+  // tile the 80-92% range with no gap and no overlap.
   { entryId: "intervals-90-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 88.5, percentMax: 92 },
   { entryId: "long-repeats-110", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 106.5 },
   { entryId: "alternating-km-105", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 102.5, percentMax: 106.5 },
