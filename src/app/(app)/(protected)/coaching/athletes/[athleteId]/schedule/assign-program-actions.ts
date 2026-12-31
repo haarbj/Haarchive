@@ -35,6 +35,20 @@ import {
 } from "@/lib/private-coaching/strength-scheduling";
 import { isFemaleSex } from "@/lib/private-coaching/easy-pace-table";
 import { applyFemaleEasyPaceAdjustment } from "@/lib/private-coaching/easy-pace-female-adjustment";
+import { getAthleteGoalRace } from "@/lib/private-coaching/goal-race";
+import { getAthleteMostRecentRace } from "@/lib/private-coaching/pace-reference";
+import { RECOVERY_FRAMEWORK_KEY } from "@/lib/private-coaching/post-race";
+import { formatClock } from "@/lib/running-format";
+import { formatDate } from "@/lib/format";
+import {
+  eventDistanceLabel,
+  eventDistanceMeters,
+  goalDistanceLabel,
+  isGoalProgramDistanceMismatch,
+  checkImpliedGoalPacePlausibility,
+  formatGoalProgramWarning,
+  type GoalProgramAdvisory,
+} from "@/lib/private-coaching/goal-program-match";
 
 // Self-reported only (athlete_profiles.sex, set by the athlete via their
 // own Settings page) -- never inferred. Shared by both assignment-time
@@ -582,6 +596,80 @@ async function findOverlappingPhases(
   return results;
 }
 
+/**
+ * Advisory only -- warns, never blocks (a coach may genuinely intend
+ * off-event training). Compares the Program's own event_distance against
+ * the athlete's single active goal (the same "closest to today" pick
+ * getAthleteGoalRace already uses everywhere else on this platform), and,
+ * where a goal time and a recent race result both exist, flags a goal time
+ * that projects faster than the athlete's own most recent race predicts.
+ *
+ * EXEMPTION. Post-marathon recovery (RECOVERY_FRAMEWORK_KEY) is the one
+ * program in this codebase whose own event_distance ("marathon") names the
+ * race the athlete JUST ran, not a future goal to compare against -- see
+ * post-race.ts's own eventDistance comment. Exempted by framework_key, not
+ * by event_distance, since its event_distance is real and non-null; a
+ * program with no event_distance at all (every hand-authored, non-seeded
+ * program, e.g. an ad hoc coach-built plan) is already a no-op below since
+ * eventDistanceMeters(null) is null. There is no second, separate
+ * "base phase" PROGRAM in this codebase to exempt the same way (the
+ * "Before a marathon plan" base-phase builder, base-phase-generator.ts, is
+ * a different, non-Program mileage-buildup tool that never goes through
+ * this assign flow at all) -- if one is ever added as a real
+ * training_programs row, add its framework_key to this same exemption set.
+ */
+const GOAL_MISMATCH_EXEMPT_FRAMEWORK_KEYS = new Set([RECOVERY_FRAMEWORK_KEY]);
+
+async function loadGoalProgramAdvisory(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  athleteId: string,
+  programId: string,
+): Promise<GoalProgramAdvisory | null> {
+  const { data: program } = await supabase
+    .from("training_programs")
+    .select("event_distance, framework_key")
+    .eq("id", programId)
+    .maybeSingle<{ event_distance: string | null; framework_key: string | null }>();
+  if (!program?.event_distance) return null;
+  if (program.framework_key && GOAL_MISMATCH_EXEMPT_FRAMEWORK_KEYS.has(program.framework_key)) return null;
+
+  const programMeters = eventDistanceMeters(program.event_distance);
+  if (programMeters == null) return null;
+
+  const goal = await getAthleteGoalRace(supabase, athleteId);
+  if (!goal) return null;
+
+  const distanceMismatch = isGoalProgramDistanceMismatch({ programEventDistance: program.event_distance, goalDistanceM: goal.distanceM });
+
+  let impliedPaceImplausible: GoalProgramAdvisory["impliedPaceImplausible"];
+  if (goal.goalTimeS != null) {
+    const mostRecentRace = await getAthleteMostRecentRace(supabase, athleteId);
+    const plausibility = checkImpliedGoalPacePlausibility({
+      goalDistanceM: goal.distanceM,
+      goalTimeS: goal.goalTimeS,
+      mostRecentRace: mostRecentRace ? { raceName: mostRecentRace.raceName, raceDate: formatDate(mostRecentRace.raceDate), distanceM: mostRecentRace.distanceM, finishTimeS: mostRecentRace.finishTimeS } : null,
+    });
+    if (plausibility?.implausible) {
+      impliedPaceImplausible = { predictedTimeLabel: formatClock(plausibility.predictedTimeS), predictedFromRaceLabel: plausibility.predictedFromRaceLabel };
+    }
+  }
+
+  if (!distanceMismatch && !impliedPaceImplausible) return null;
+
+  const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", athleteId).maybeSingle<{ display_name: string }>();
+
+  return {
+    athleteId,
+    athleteName: profile?.display_name ?? "This athlete",
+    goalRaceName: goal.raceName,
+    goalDistanceLabel: goalDistanceLabel(goal.distanceM),
+    goalTimeLabel: goal.goalTimeS != null ? formatClock(goal.goalTimeS) : null,
+    programEventLabel: eventDistanceLabel(program.event_distance) ?? program.event_distance,
+    distanceMismatch,
+    impliedPaceImplausible,
+  };
+}
+
 export async function previewProgramAssignment(
   input: AssignProgramInput,
 ): Promise<{
@@ -589,13 +677,15 @@ export async function previewProgramAssignment(
   result?: ResolvedProgramGeneration;
   overlappingPhases?: OverlappingPhase[];
   appliedStrengthOptions?: AppliedStrengthOption[];
+  goalProgramAdvisory?: GoalProgramAdvisory | null;
 }> {
   const loaded = await loadResolvedGeneration(input);
   if ("error" in loaded) return { error: loaded.error };
 
   const supabase = await createClient();
   const overlappingPhases = await findOverlappingPhases(supabase, input.athleteId, loaded.generation.phases);
-  return { result: loaded.generation, overlappingPhases, appliedStrengthOptions: loaded.appliedStrengthOptions };
+  const goalProgramAdvisory = await loadGoalProgramAdvisory(supabase, input.athleteId, input.programId);
+  return { result: loaded.generation, overlappingPhases, appliedStrengthOptions: loaded.appliedStrengthOptions, goalProgramAdvisory };
 }
 
 export type AssignProgramResult = {
@@ -635,6 +725,14 @@ export async function assignProgramToAthlete(
   if (!session) return { error: "Not authorized." };
 
   const supabase = await createClient();
+
+  // Advisory, same confirmedWarnings gate as the structural warnings above
+  // -- a coach may genuinely intend off-event training, so this never
+  // blocks on its own, only on an UNacknowledged mismatch.
+  if (!input.confirmedWarnings) {
+    const advisory = await loadGoalProgramAdvisory(supabase, input.athleteId, input.programId);
+    if (advisory) return { error: formatGoalProgramWarning(advisory) };
+  }
 
   if (!input.clearOverlapping) {
     const overlappingPhases = await findOverlappingPhases(supabase, input.athleteId, generation.phases);

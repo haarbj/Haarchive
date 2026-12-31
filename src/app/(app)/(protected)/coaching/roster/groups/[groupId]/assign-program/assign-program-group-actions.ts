@@ -10,6 +10,7 @@ import {
   type AssignProgramInput,
   type OverlappingPhase,
 } from "../../../../athletes/[athleteId]/schedule/assign-program-actions";
+import type { GoalProgramAdvisory } from "@/lib/private-coaching/goal-program-match";
 
 // Group-aware program assignment, step 2 of the workflow
 // 20261013010000_private_coaching_training_groups.sql deliberately deferred
@@ -69,6 +70,8 @@ export type GroupMemberPreview = {
   /** e.g. "You don't coach this athlete" if their membership went stale. */
   error?: string;
   overlappingPhases: OverlappingPhase[];
+  /** Null for a member with no goal/program mismatch to flag -- see loadGoalProgramAdvisory's own header. Genuinely per-athlete, same reason overlappingPhases is. */
+  goalProgramAdvisory: GoalProgramAdvisory | null;
 };
 
 // The generation itself (weeks/days/warnings) never varies by athlete for a
@@ -99,12 +102,17 @@ export async function previewProgramAssignmentForGroup(
   for (const member of members) {
     const preview = await previewProgramAssignment({ ...config, athleteId: member.athleteId });
     if (preview.error) {
-      results.push({ athleteId: member.athleteId, name: member.name, error: preview.error, overlappingPhases: [] });
+      results.push({ athleteId: member.athleteId, name: member.name, error: preview.error, overlappingPhases: [], goalProgramAdvisory: null });
       continue;
     }
     if (!sharedGeneration) sharedGeneration = preview.result;
     if (!sharedStrengthOptions) sharedStrengthOptions = preview.appliedStrengthOptions;
-    results.push({ athleteId: member.athleteId, name: member.name, overlappingPhases: preview.overlappingPhases ?? [] });
+    results.push({
+      athleteId: member.athleteId,
+      name: member.name,
+      overlappingPhases: preview.overlappingPhases ?? [],
+      goalProgramAdvisory: preview.goalProgramAdvisory ?? null,
+    });
   }
 
   if (!sharedGeneration) {
@@ -124,9 +132,13 @@ export type GroupAssignOutcome = {
 // decisions[athleteId] === true means "this athlete had a conflict and the
 // coach checked 'clear and reassign' for them in the review screen" -- a
 // conflicting athlete left out of this map (or false) is skipped, never
-// silently cleared. confirmedWarnings is shared across the whole group
-// since the warnings themselves are structural to the program/variant/
-// phase/anchor choice, not athlete-specific (see previewProgramAssignmentForGroup).
+// silently cleared. confirmedWarnings is a single shared acknowledgment
+// for the whole group's review screen, not a per-athlete checkbox: most of
+// what it covers (the structural generation warnings) genuinely isn't
+// athlete-specific, and the one check that is (goalProgramAdvisory,
+// per GroupMemberPreview above) still only needs "I've seen the flagged
+// athletes listed above and want to proceed anyway," not a separate
+// confirmation per athlete.
 export async function assignProgramToGroup(
   groupId: string,
   config: GroupAssignConfig,

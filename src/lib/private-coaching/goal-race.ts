@@ -11,9 +11,12 @@ export type AthleteGoalRace = {
   id: string;
   raceName: string;
   goalDate: string; // ISO date
+  /** distance_m/goal_time_s -- added for the goal/program distance-mismatch guard (goal-program-match.ts). goalTimeS is null for a goal with no stated time, which is common and not itself a problem. */
+  distanceM: number;
+  goalTimeS: number | null;
 };
 
-type GoalRow = { id: string; race_name: string; goal_date: string | null; status: string };
+type GoalRow = { id: string; race_name: string; goal_date: string | null; status: string; distance_m: number; goal_time_s: number | null };
 
 // The actual "which goal wins" rule, pure and reusable -- extracted so
 // the roster dashboard's own batched goals query (one .in(user_id, ids)
@@ -49,7 +52,7 @@ export async function getAthleteGoalRace(
 ): Promise<AthleteGoalRace | null> {
   const { data } = await supabase
     .from("goals")
-    .select("id, race_name, goal_date, status")
+    .select("id, race_name, goal_date, status, distance_m, goal_time_s")
     .eq("user_id", athleteId)
     .eq("status", "active")
     .returns<GoalRow[]>();
@@ -57,7 +60,7 @@ export async function getAthleteGoalRace(
   const today = new Date().toISOString().slice(0, 10);
   const closest = pickClosestActiveGoal(data ?? [], today);
   if (!closest || closest.goal_date == null) return null;
-  return { id: closest.id, raceName: closest.race_name, goalDate: closest.goal_date };
+  return { id: closest.id, raceName: closest.race_name, goalDate: closest.goal_date, distanceM: closest.distance_m, goalTimeS: closest.goal_time_s };
 }
 
 export type WeeksUntilGoalRace =

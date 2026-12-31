@@ -23,6 +23,7 @@ import { checkRedemptionRaceGuardrail } from "./post-race-actions";
 import type { RedemptionGuardrail } from "@/lib/private-coaching/post-race";
 import { checkMileageMatch } from "./onboarding-actions";
 import type { MileageMatchResult } from "@/lib/private-coaching/onboarding";
+import { formatGoalProgramWarning, type GoalProgramAdvisory } from "@/lib/private-coaching/goal-program-match";
 import { durationSelectionGuidance, type DurationGuidance } from "@/lib/private-coaching/plan-selection-guidance";
 import { PACE_REFERENCE_LABELS, type PaceReferenceKey } from "@/lib/private-coaching/pace-reference";
 import { raceDistanceMap } from "@/lib/race-distances";
@@ -182,6 +183,9 @@ export function AssignProgramForm({
   const [preview, setPreview] = useState<ResolvedProgramGeneration | null>(null);
   const [confirmedWarnings, setConfirmedWarnings] = useState(false);
   const [overlappingPhases, setOverlappingPhases] = useState<OverlappingPhase[]>([]);
+  // Goal-distance mismatch guard -- advisory, never blocks (see
+  // loadGoalProgramAdvisory's own header, assign-program-actions.ts).
+  const [goalProgramAdvisory, setGoalProgramAdvisory] = useState<GoalProgramAdvisory | null>(null);
   const [clearOverlapping, setClearOverlapping] = useState(false);
   const [appliedStrengthOptions, setAppliedStrengthOptions] = useState<AppliedStrengthOption[]>([]);
   const [assignResult, setAssignResult] = useState<{
@@ -226,6 +230,7 @@ export function AssignProgramForm({
     setPhaseSelections(defaultSelections(nextVariant));
     setPreview(null);
     setOverlappingPhases([]);
+    setGoalProgramAdvisory(null);
     setClearOverlapping(false);
     setConfirmedWarnings(false);
   }
@@ -236,6 +241,7 @@ export function AssignProgramForm({
     setPhaseSelections(defaultSelections(nextVariant));
     setPreview(null);
     setOverlappingPhases([]);
+    setGoalProgramAdvisory(null);
     setClearOverlapping(false);
     setConfirmedWarnings(false);
   }
@@ -249,6 +255,7 @@ export function AssignProgramForm({
     });
     setPreview(null);
     setOverlappingPhases([]);
+    setGoalProgramAdvisory(null);
     setClearOverlapping(false);
     setConfirmedWarnings(false);
   }
@@ -359,6 +366,7 @@ export function AssignProgramForm({
     setLayout({ proposal: result.proposal, weeksAvailable: result.weeksAvailable ?? 0, spareDays: result.spareDays ?? 0 });
     setPreview(null);
     setOverlappingPhases([]);
+    setGoalProgramAdvisory(null);
     setClearOverlapping(false);
     setConfirmedWarnings(false);
   }
@@ -374,6 +382,7 @@ export function AssignProgramForm({
     if (result.error) return setError(result.error);
     setPreview(result.result ?? null);
     setOverlappingPhases(result.overlappingPhases ?? []);
+    setGoalProgramAdvisory(result.goalProgramAdvisory ?? null);
     setAppliedStrengthOptions(result.appliedStrengthOptions ?? []);
     setClearOverlapping(false);
 
@@ -425,9 +434,10 @@ export function AssignProgramForm({
       preview.warnings.emptyPhaseDefinitionIds.length > 0 ||
       preview.warnings.emptyWeeks.length > 0 ||
       preview.warnings.daysAfterEventDate.length > 0 ||
-      preview.warnings.outOfRangeDays.length > 0
+      preview.warnings.outOfRangeDays.length > 0 ||
+      goalProgramAdvisory != null
     );
-  }, [preview]);
+  }, [preview, goalProgramAdvisory]);
 
   if (assignResult) {
     return (
@@ -520,6 +530,7 @@ export function AssignProgramForm({
               setVolumeVariantId(e.target.value);
               setPreview(null);
               setOverlappingPhases([]);
+              setGoalProgramAdvisory(null);
               setClearOverlapping(false);
               setConfirmedWarnings(false);
             }}
@@ -905,6 +916,12 @@ export function AssignProgramForm({
           {preview.warnings.daysAfterEventDate.length > 0 ? (
             <WarningList title="Scheduled after your event date -- included as authored, not moved">
               <li>{preview.warnings.daysAfterEventDate.length} day(s)</li>
+            </WarningList>
+          ) : null}
+
+          {goalProgramAdvisory ? (
+            <WarningList title="Goal/program mismatch">
+              <li>{formatGoalProgramWarning(goalProgramAdvisory)}</li>
             </WarningList>
           ) : null}
 

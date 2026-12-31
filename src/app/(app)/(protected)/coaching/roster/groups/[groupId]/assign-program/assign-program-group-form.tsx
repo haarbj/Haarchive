@@ -20,6 +20,7 @@ import {
   type StrengthSelections,
 } from "@/lib/private-coaching/strength-scheduling";
 import { PACE_REFERENCE_LABELS, type PaceReferenceKey } from "@/lib/private-coaching/pace-reference";
+import { formatGoalProgramWarning } from "@/lib/private-coaching/goal-program-match";
 import { raceDistanceMap } from "@/lib/race-distances";
 import { formatDate } from "@/lib/format";
 import { mostRecentMonday } from "@/lib/week";
@@ -266,9 +267,10 @@ export function AssignProgramGroupForm({
       preview.warnings.emptyPhaseDefinitionIds.length > 0 ||
       preview.warnings.emptyWeeks.length > 0 ||
       preview.warnings.daysAfterEventDate.length > 0 ||
-      preview.warnings.outOfRangeDays.length > 0
+      preview.warnings.outOfRangeDays.length > 0 ||
+      memberPreviews.some((m) => m.goalProgramAdvisory != null)
     );
-  }, [preview]);
+  }, [preview, memberPreviews]);
 
   const readyCount = memberPreviews.filter((m) => !m.error && m.overlappingPhases.length === 0).length;
   const willAssignCount =
@@ -693,6 +695,7 @@ export function AssignProgramGroupForm({
                 );
               }
               const hasOverlap = member.overlappingPhases.length > 0;
+              const hasGoalMismatch = member.goalProgramAdvisory != null;
               return (
                 <div key={member.athleteId} className="rounded-control border border-black/10 p-2 dark:border-white/10">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -701,6 +704,9 @@ export function AssignProgramGroupForm({
                       {hasOverlap ? "Conflict" : "Ready"}
                     </span>
                   </div>
+                  {hasGoalMismatch ? (
+                    <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">{formatGoalProgramWarning(member.goalProgramAdvisory!)}</p>
+                  ) : null}
                   {hasOverlap ? (
                     <div className="mt-2 space-y-2">
                       <ul className="list-inside list-disc text-xs text-zinc-600 dark:text-zinc-300">
