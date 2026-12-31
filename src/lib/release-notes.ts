@@ -53,6 +53,12 @@ export type ReleaseNote = {
 export const releaseNotes: ReleaseNote[] = [
   {
     date: "2026-12-31",
+    headline: "Haarchive Teams landing page launched",
+    detail:
+      "A new marketing page at /teams introduces the team training board for high school cross country and track programs: a Week and Today view under read-only season phases, published to one unlisted link so athletes and parents never need an account. The page includes an interactive preview of all three roles (head coach, assistant coach, the public board) across both views, built from a real team's sample training week.",
+  },
+  {
+    date: "2026-12-31",
     headline: "Strava connection brought in line with Strava's own guidelines",
     detail:
       "The dashboard's Strava button is now Strava's own official \"Connect with Strava\" asset, with a \"Powered by Strava\" credit shown once connected. Disconnecting now immediately clears any unreviewed Strava suggestions waiting on your approval (previously only the connection itself was removed); workouts you'd already approved are unaffected. A new Terms of Service page joins the Privacy Policy in the footer, and the Privacy Policy now spells out exactly what Strava data is kept, for how long, and who can see it.",
