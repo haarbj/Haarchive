@@ -56,6 +56,13 @@ const QUALITY_THRESHOLD_PERCENT = 85;
 
 function isLongRun(notes: string, distanceMiMin: number | null): boolean {
   if (/rolling hills|through hills/i.test(notes)) return true;
+  // The source text literally calling itself a "long run" (10K backend
+  // work, Dec 2026 -- the 10K library's own "X mi easy long run, finishing
+  // moderate at 70-80% 10k pace" day, which runs as short as 5 mi at the
+  // lowest tiers, well under the 10mi distance threshold below) is at
+  // least as reliable a signal as the distance/terrain heuristics already
+  // here, and a cheap one to trust rather than guess around.
+  if (/\blong run\b/i.test(notes)) return true;
   return distanceMiMin != null && distanceMiMin >= LONG_RUN_THRESHOLD_MI;
 }
 
@@ -161,7 +168,13 @@ function classifyPlainDay(notes: string, distanceMiMin: number | null): string {
   const trimmed = notes.trim();
   if (/^off\.?$/i.test(trimmed)) return "Off";
   if (/^off\s+or\b/i.test(trimmed)) return "Off or Easy";
-  if (/\bmarathon race\b/i.test(trimmed)) return "Race";
+  // "10k race at 100% 10k pace" (the 10K library's own race-day idiom,
+  // Dec 2026) states a percent alongside the event name, unlike the bare
+  // "Marathon race"/"Half marathon race" check above -- checked here
+  // regardless, before the effort-word scan below ever gets a chance to
+  // read the day's own trailing "easy cool-down" clause and mislabel race
+  // day as "Easy".
+  if (/\bmarathon race\b/i.test(trimmed) || /\b10k race\b/i.test(trimmed)) return "Race";
 
   const longRun = isLongRun(trimmed, distanceMiMin);
 

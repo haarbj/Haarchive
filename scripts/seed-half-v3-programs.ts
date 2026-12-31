@@ -100,10 +100,17 @@ type TierFile = { weeks: number; raw: RawFramework; plan: FrameworkSeedPlan; wor
 type Tier = { slug: string; track: string; files: TierFile[] };
 
 function titleCaseSlug(slug: string): string {
-  // "canyon-half-40" -> "Canyon Half 40"
+  // "canyon-half-40" -> "Canyon Half 40"; "canyon-10k-25" -> "Canyon 10K 25"
+  // (the digits-plus-k part gets an uppercase K, same display convention
+  // GOAL_DISTANCES/DISTANCE_LABELS already use for "10K" everywhere else,
+  // rather than a bare numeric passthrough leaving it "10k").
   return slug
     .split("-")
-    .map((part) => (/^\d+$/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+    .map((part) => {
+      if (/^\d+$/.test(part)) return part;
+      if (/^\d+k$/i.test(part)) return `${part.slice(0, -1)}K`;
+      return part.charAt(0).toUpperCase() + part.slice(1);
+    })
     .join(" ");
 }
 

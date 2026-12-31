@@ -14,14 +14,15 @@ import { FormError } from "@/components/ui/form-error";
 
 const fieldClass = `w-full ${baseFieldClass}`;
 
-// Widened to include "half" (Half-Marathon backend work, Dec 2026) --
-// Supportive/Specific phase workouts on a half-marathon program resolve
-// their percent-of-pace prescriptions against this exact estimate, the
-// same way marathon programs already resolve against the "marathon" row.
-export type FitnessEstimateKey = "5k" | "marathon" | "half";
+// Widened to include "half" (Half-Marathon backend work, Dec 2026), then
+// "10k" (10K backend work, Dec 2026) -- Supportive/Specific phase
+// workouts on a half-marathon or 10K program resolve their
+// percent-of-pace prescriptions against this exact estimate, the same
+// way marathon programs already resolve against the "marathon" row.
+export type FitnessEstimateKey = "5k" | "10k" | "marathon" | "half";
 export type FitnessEstimateRow = { referenceKey: FitnessEstimateKey; estimatedTimeS: number; updatedAt: string };
 
-const DISTANCE_LABELS: Record<FitnessEstimateKey, string> = { "5k": "5K", marathon: "Marathon", half: "Half Marathon" };
+const DISTANCE_LABELS: Record<FitnessEstimateKey, string> = { "5k": "5K", "10k": "10K", marathon: "Marathon", half: "Half Marathon" };
 
 function EstimateForm({
   referenceKey,
@@ -173,6 +174,7 @@ export function FitnessEstimatesSection({
   return (
     <div className="space-y-3">
       <EstimateRow referenceKey="5k" existing={byKey.get("5k")} suggestion={suggestions?.["5k"]} readOnly={readOnly} />
+      <EstimateRow referenceKey="10k" existing={byKey.get("10k")} readOnly={readOnly} />
       <EstimateRow referenceKey="half" existing={byKey.get("half")} readOnly={readOnly} />
       <EstimateRow referenceKey="marathon" existing={byKey.get("marathon")} suggestion={suggestions?.marathon} readOnly={readOnly} />
       {!readOnly ? (

@@ -363,6 +363,17 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
     whatItBuilds:
       "VO2max and maximal steady state together, which is what keeps the top end from eroding while the rest of the phase specializes downward toward marathon pace.",
   },
+  {
+    id: "long-repeats-105-10k",
+    name: "Repeats at 105-110% of 10K pace",
+    phase: "supportive",
+    whatItIs:
+      "Kilometer-scale repeats at 105 to 110 percent of 10K pace, run with a real jog recovery between them rather than a faster float -- the fastest sustained running in the supportive phase.",
+    howToExecute:
+      "Progress by extending the length of each repeat over the phase rather than by adding speed. The jog between repeats is a real recovery, not part of the work -- resist the urge to turn it into a float.",
+    whatItBuilds:
+      "VO2max and maximal steady state together, which is what keeps the top end from eroding while the rest of the phase specializes downward toward 10K pace.",
+  },
 
   // ---- Specific phase -----------------------------------------------
   {
@@ -419,6 +430,28 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "Pick an uninterrupted route on race-like terrain so the pace is never broken by stoplights or turns. Treat the result as information: holding it comfortably is a real confidence marker, and struggling badly is your fitness estimate asking to be revised while there is still time to use the answer.",
     whatItBuilds:
       "Resilience and economy at race pace, and a trustworthy basis for the race plan itself.",
+  },
+  {
+    id: "alternating-km-100-10k",
+    name: "Alternating kilometers at 100% of 10K pace",
+    phase: "specific",
+    whatItIs:
+      "The bread-and-butter 10K-pace session: blocks at goal 10K pace alternating with a float recovery kilometer run at a real pace rather than jogged.",
+    howToExecute:
+      "The progression holds the total fast volume roughly constant while the reps themselves lengthen -- a kilometer rep early in the phase, two kilometers by the end. It should be challenging but not exhausting, and the float legs are part of the workout, not a rest stop.",
+    whatItBuilds:
+      "Resilience and economy exactly at race pace. It is also the honesty mechanism of the whole cycle: you cannot fake this session, so an optimistic 10K pace estimate gets exposed here rather than in the third mile of the race.",
+  },
+  {
+    id: "fast-continuous-95-10k",
+    name: "Continuous run at 85-97% of 10K pace",
+    phase: "specific",
+    whatItIs:
+      "An uninterrupted run somewhere between 10K-supportive effort and goal 10K pace itself -- no repeats, no recoveries, nowhere to hide.",
+    howToExecute:
+      "Settle into the pace early and hold it. This session doubles as a reality check on your fitness estimate: being gassed early means the estimate is optimistic, and the right response is to revise the estimate rather than to tough out the rest.",
+    whatItBuilds:
+      "Maximal steady state and economy close to race pace, the aerobic ceiling the alternating-kilometer session above sits right on top of.",
   },
 
   // ---- Advanced, coach-assigned -------------------------------------
@@ -500,6 +533,21 @@ type MatchRule = {
 
 const INTERVAL_LABELS = ["intervals", "interval", "vo₂", "vo2", "reps", "repeats", "long repeats"];
 const STEADY_LABELS = ["steady state", "steady", "tempo", "threshold", "fast continuous", "fast continuous run", "cruise intervals", "strong"];
+// Split out from STEADY_LABELS specifically for the 10K rules below: a
+// genuine float-recovery alternating-km day (classifyFromSteps' own
+// "Cruise Intervals" label, no real rest between legs) and a single
+// continuous segment at the same percent (classifyFromSteps' "Steady
+// State") are two structurally different sessions that happen to share a
+// percent band in the 10K library -- unlike marathon/half, where both
+// still read as the same "fast continuous run" glossary concept, the 10K
+// Davis ladder treats 100% alternating-km and 90-95% continuous as
+// genuinely distinct stimuli (see alternating-km-100-10k's own comment).
+// Confirmed against real staging data (Aug 29, 2042 Summit 10K 100: a
+// 7x(1km@100%, 1km@90%) day classifies "Cruise Intervals" and, before
+// this split, silently fell through to fast-continuous-95-10k instead of
+// its own intended entry -- STEADY_LABELS included "cruise intervals" too,
+// so whichever 10K rule using that shared set appeared first always won).
+const CRUISE_LABELS = ["cruise intervals"];
 const LONG_LABELS = ["lr", "long run", "mlr", "medium long run", "long fast run", "quality lr"];
 
 const MATCH_RULES: MatchRule[] = [
@@ -529,11 +577,25 @@ const MATCH_RULES: MatchRule[] = [
   // boundary math, just a parallel basis.
   { entryId: "alternating-km-105-half", labels: INTERVAL_LABELS, basis: "half", percentMin: 102.5, percentMax: 106.5 },
   { entryId: "alternating-km-100-half", labels: INTERVAL_LABELS, basis: "half", percentMax: 102.5 },
+  // 10K counterparts. Unlike half (which keeps marathon's own 105-vs-110
+  // split, two distinct session shapes), the 10K library's own 105% AND
+  // 110% sessions are the SAME shape -- distance reps with a real jog
+  // recovery, not a float (confirmed against the actual seed text: "5 x 1
+  // km at 105% 10k pace with 2 min jog", "7 x 800m at 110% 10k pace with 2
+  // min jog") -- so one entry covers both rather than splitting them the
+  // way the marathon/half rules above do.
+  { entryId: "long-repeats-105-10k", labels: INTERVAL_LABELS, basis: "10k", percentMin: 102.5 },
+  { entryId: "alternating-km-100-10k", labels: CRUISE_LABELS, basis: "10k", percentMax: 102.5 },
   { entryId: "cruise-intervals", labels: STEADY_LABELS, basis: "5k", percentMin: 87.5 },
   { entryId: "strong-run", labels: STEADY_LABELS, basis: "5k", percentMax: 87.5 },
   { entryId: "fast-continuous-105", labels: STEADY_LABELS, basis: "marathon", percentMin: 102.5 },
   { entryId: "fast-continuous-100", labels: STEADY_LABELS, basis: "marathon", percentMax: 102.5 },
   { entryId: "fast-continuous-100-half", labels: STEADY_LABELS, basis: "half", percentMax: 102.5 },
+  // Covers both Davis's 90% "supportive endurance" and 95% "specific
+  // endurance, clean continuous session" continuous (non-reps) runs under
+  // one entry, the same way the marathon/half rules above fold their own
+  // 90-100%-ish continuous range into one entry rather than one per rung.
+  { entryId: "fast-continuous-95-10k", labels: STEADY_LABELS, basis: "10k", percentMax: 102.5 },
   { entryId: "long-fast-95", labels: LONG_LABELS, basis: "marathon", percentMin: 92.5 },
   { entryId: "long-fast-90", labels: LONG_LABELS, basis: "marathon", percentMax: 92.5 },
   { entryId: "long-fast-90-half", labels: LONG_LABELS, basis: "half", percentMax: 92.5 },

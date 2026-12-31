@@ -18,14 +18,14 @@
 // Recovery addendum, which this default is what makes Jan 25's "Return to
 // training" Recovery days resolve sensibly at all.
 // Widened from the original "5k" | "marathon" (Half-Marathon backend
-// work, Dec 2026) -- every consumer of PaceBasis already flows straight
-// into pace_percent_basis/target_pace_percent_basis, which is the DB's
-// own public.pace_reference enum (5k/10k/half/marathon, plus the 4 zone
-// keys never used here) -- so this type was already narrower than what
-// the schema and the resolution pipeline (computeProgramPaceTarget,
-// resolvePacePercent) support. No "10k" entry in BANDS yet (see below);
-// that's additive when a 10K framework actually needs one.
-export type PaceBasis = "5k" | "marathon" | "half";
+// work, Dec 2026), then again for 10K support (Dec 2026) -- every
+// consumer of PaceBasis already flows straight into
+// pace_percent_basis/target_pace_percent_basis, which is the DB's own
+// public.pace_reference enum (5k/10k/half/marathon, plus the 4 zone keys
+// never used here) -- so this type was already narrower than what the
+// schema and the resolution pipeline (computeProgramPaceTarget,
+// resolvePacePercent) support.
+export type PaceBasis = "5k" | "marathon" | "half" | "10k";
 
 // raceBasis is the Supportive/Specific anchor for THIS athlete's actual
 // event -- "marathon" by default (every call site predating Half-Marathon
@@ -61,10 +61,24 @@ export type EasyTablePercent = {
 // row -- they replace the earlier mechanically-derived 63/74/76/84/90/95
 // outright. Marathon and 5K rows are untouched and still come from
 // Davis Table 4.2 itself.
+// The "10k" row is Davis's own published 10K day-type table (same source
+// family as the half row above, John Davis / Running Writings): Very Easy
+// 45-55%, Easy 55-65%, Moderate 70-80%, Strong 85-90% of 10K pace. Davis
+// states Very Easy as a real two-sided range here (unlike every other
+// basis, where Very Easy/Recovery is published ceiling-only, "at most
+// N%, no floor") -- deliberately NOT carried through as a floor here:
+// isCeilingPaceDayLabel and every display call site that reads it
+// (workout-status.ts, calendar-data.ts, the workout detail page) decide
+// "or slower" purely from the day LABEL, not the basis, so giving 10K's
+// Very Easy a real floor would need those to become basis-aware too for
+// one event's one day type. Using 55 (the range's own ceiling) keeps
+// Very Easy a ceiling for every basis alike -- the smaller, lower-risk
+// reading of "follow Davis's numbers as published," not a content error.
 const BANDS: Record<PaceBasis, { veryEasyCeiling: number; easy: [number, number]; moderate: [number, number]; strong: [number, number] }> = {
   "5k": { veryEasyCeiling: 50, easy: [50, 60], moderate: [65, 75], strong: [80, 85] },
   marathon: { veryEasyCeiling: 70, easy: [70, 80], moderate: [82, 90], strong: [95, 100] },
   half: { veryEasyCeiling: 55, easy: [60, 70], moderate: [75, 85], strong: [85, 95] },
+  "10k": { veryEasyCeiling: 55, easy: [55, 65], moderate: [70, 80], strong: [85, 90] },
 };
 
 // Experimental, Brody-authored coaching adjustment -- NOT part of Davis

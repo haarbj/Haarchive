@@ -593,7 +593,7 @@ export async function updateFitnessEstimate(
   if (!userId) return { error: "Not signed in." };
 
   const referenceKey = formData.get("referenceKey");
-  if (referenceKey !== "5k" && referenceKey !== "marathon" && referenceKey !== "half") {
+  if (referenceKey !== "5k" && referenceKey !== "10k" && referenceKey !== "marathon" && referenceKey !== "half") {
     return { error: "Pick a valid distance." };
   }
   const estimatedTimeS = parseTimeToSeconds(String(formData.get("estimatedTimeInput") ?? ""));
@@ -621,7 +621,7 @@ export async function updateFitnessEstimate(
   return { success: true };
 }
 
-export async function deleteFitnessEstimate(referenceKey: "5k" | "marathon" | "half"): Promise<void> {
+export async function deleteFitnessEstimate(referenceKey: "5k" | "10k" | "marathon" | "half"): Promise<void> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;

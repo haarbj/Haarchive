@@ -61,10 +61,11 @@ import { MILE_METERS } from "@/lib/race-distances";
 import type { FrameworkSeedPlan, RawFramework, RawFrameworkSession } from "@/lib/private-coaching/framework-seed";
 import { lookupHandOverride } from "@/lib/private-coaching/framework-structure-overrides";
 
-// Widened from "5k" | "marathon" for Half-Marathon support (Dec 2026) --
-// flows straight into target_pace_percent_basis, the DB's own
-// public.pace_reference enum, which already allows "half"/"10k".
-export type PaceBasis = "5k" | "marathon" | "half";
+// Widened from "5k" | "marathon" for Half-Marathon support (Dec 2026), then
+// again for 10K support (Dec 2026) -- flows straight into
+// target_pace_percent_basis, the DB's own public.pace_reference enum,
+// which already allowed both "half" and "10k" before either was used here.
+export type PaceBasis = "5k" | "marathon" | "half" | "10k";
 
 export type SeedDayStep = {
   stepOrder: number;
@@ -123,8 +124,9 @@ export type WorksheetEntry = {
 
 const MARATHON_DISTANCE_MI = 26.2;
 const HALF_MARATHON_DISTANCE_MI = 13.1;
+const TEN_K_DISTANCE_MI = 6.2;
 
-// raw.distance's own value ("marathon", "half-marathon", ...) is what
+// raw.distance's own value ("marathon", "half-marathon", "10k") is what
 // decides which colloquial race distance a bare "<warmup> + <event> race"
 // day's total resolves to -- this was hardcoded to the marathon constant
 // before Half-Marathon support (Dec 2026), silently adding a full
@@ -134,6 +136,7 @@ const HALF_MARATHON_DISTANCE_MI = 13.1;
 // keeps its exact old behavior.
 function raceDistanceMiFor(distance: string | undefined): number {
   if (distance === "half-marathon") return HALF_MARATHON_DISTANCE_MI;
+  if (distance === "10k") return TEN_K_DISTANCE_MI;
   return MARATHON_DISTANCE_MI;
 }
 
@@ -144,6 +147,7 @@ function raceDistanceMiFor(distance: string | undefined): number {
 // neither can drift from the other.
 export function raceBasisFor(distance: string | undefined): PaceBasis {
   if (distance === "half-marathon") return "half";
+  if (distance === "10k") return "10k";
   return "marathon";
 }
 
@@ -166,7 +170,15 @@ function parseNumOrRange(raw: string): { min: number; max: number | null } {
 }
 
 /** Every distinct "<N>[-<N>] mi|km" quantity in a clause, each optionally preceded by a "+" continuation marker -- the shape "X mi progression + Y mi easy cool-down" and "X mi\n+ Y mi easy cool-down" both use. */
-const DISTANCE_TOKEN = new RegExp(`(?:^|\\+)\\s*(${NUM.source}(?:\\s*${RANGE_SEPARATOR.source}\\s*${NUM.source})?)\\s*(mi|km)\\b`, "gi");
+// "m" (multiline) added for 10K support (Dec 2026): the 10K library's own
+// race day ("10k race at 100% 10k pace\n1 mi easy cool-down") is the
+// first real content whose own cool-down clause sits on an internal line
+// with no leading "+" after another clause was stripped out of the text
+// (marathon/half race days never had a cool-down line at all, so this
+// never came up before) -- without "m", "^" only ever matches the very
+// start of the whole string, silently dropping any distance token that
+// starts a later line on its own.
+const DISTANCE_TOKEN = new RegExp(`(?:^|\\+)\\s*(${NUM.source}(?:\\s*${RANGE_SEPARATOR.source}\\s*${NUM.source})?)\\s*(mi|km)\\b`, "gim");
 
 function sumDistanceTokens(text: string): { min: number; max: number } | null {
   const matches = [...text.matchAll(DISTANCE_TOKEN)];
@@ -200,10 +212,33 @@ function isMarathonRaceDay(text: string): boolean {
   return /\bmarathon race\b/i.test(text);
 }
 
+// "10k race" is the 10K seed library's own race-day idiom -- unlike the
+// marathon/half race day ("Marathon race" / "Half marathon race", always
+// bare), it's authored WITH a trailing, essentially tautological percent
+// clause ("10k race at 100% 10k pace" -- racing at 100% of your own race
+// pace). That stated percent is why this can't share isMarathonRaceDay's
+// own check-inside-the-!hasPercent-branch placement (see structureSession):
+// it has to be recognized regardless of hasPercent, and the percent clause
+// itself is stripped away along with the "10k race" words rather than
+// structured into a step -- there is nothing to structure, it is the
+// definition of race day, not a real interval.
+const TEN_K_RACE_CLAUSE = new RegExp(`10k race(?:\\s+at\\s+~?\\d[\\d.]*(?:\\s*${RANGE_SEPARATOR.source}\\s*\\d[\\d.]*)?%\\s*10k\\s*pace)?`, "i");
+
+function is10kRaceDay(text: string): boolean {
+  return TEN_K_RACE_CLAUSE.test(text);
+}
+
+// The one shared list of recognized basis words -- every pace-basis regex
+// in this file (PACE_BASIS_PATTERN, parseAlternatingReps's own per-leg
+// pattern, parsePickupsDay's) builds its basis alternation from this same
+// string, so adding a new event's basis word (10k, Dec 2026) is one edit,
+// not three separately-maintained copies.
+const BASIS_WORDS = "5k|10k|hmp|mp|marathon";
+
 // Built via the RegExp constructor rather than a literal -- this project's
 // tsconfig target (ES2017) predates TS's support for named-group literal
 // regex syntax, though the runtime itself handles named groups fine.
-const PACE_BASIS_PATTERN = new RegExp("~?(?<pctLo>\\d[\\d.]*)(?:\\s*[-–—]\\s*(?<pctHi>\\d[\\d.]*))?%\\s*(?<basis>5k|hmp|mp|marathon)\\b", "i");
+const PACE_BASIS_PATTERN = new RegExp(`~?(?<pctLo>\\d[\\d.]*)(?:\\s*[-–—]\\s*(?<pctHi>\\d[\\d.]*))?%\\s*(?<basis>${BASIS_WORDS})\\b`, "i");
 
 /**
  * Does `text` contain an explicit "<P>% <basis>" pace clause anywhere
@@ -222,12 +257,15 @@ export function hasExplicitPaceToken(text: string): boolean {
   return new RegExp(PACE_BASIS_PATTERN.source, "i").test(text);
 }
 
-// "hmp" is checked first and matched exactly -- the literal substring
-// "hmp" also contains "mp", so the fall-through /mp|marathon/i check
-// below would otherwise misclassify a matched "HMP" token as basis
-// "marathon" instead of "half".
+// "hmp" and "10k" are checked first and matched exactly -- "hmp" also
+// contains "mp" (the fall-through /mp|marathon/i check would otherwise
+// misclassify a matched "HMP" token as basis "marathon" instead of
+// "half"), and "10k" needs its own exact check since neither "mp" nor
+// "marathon" appears in it, so it would otherwise fall all the way through
+// to the default "5k" -- wrong once this ever matters as its own basis.
 function paceBasisOf(label: string): PaceBasis {
   if (/^hmp$/i.test(label)) return "half";
+  if (/^10k$/i.test(label)) return "10k";
   return /mp|marathon/i.test(label) ? "marathon" : "5k";
 }
 
@@ -323,7 +361,12 @@ function parseAlternatingReps(clause: string): {
   ];
 } | null {
   const leg = (n: 1 | 2) =>
-    `(?<dist${n}>${NUM.source})\\s*(?<unit${n}>km|mi|m)\\s+at\\s+~?(?<pctLo${n}>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<pctHi${n}>${NUM.source}))?%\\s*(?<basis${n}>5k|hmp|mp|marathon)\\b` +
+    // "(?:\s+pace)?" after the basis word -- the 10K library's own prose
+    // always spells out "100% 10k pace" (never bare "100% 10k"), which
+    // this leg pattern silently failed to match before (no rest-of-clause
+    // left to consume the trailing "pace" word) -- same optional word
+    // REST_CLAUSE already strips for the single-leg reps parsers below.
+    `(?<dist${n}>${NUM.source})\\s*(?<unit${n}>km|mi|m)\\s+at\\s+~?(?<pctLo${n}>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<pctHi${n}>${NUM.source}))?%\\s*(?<basis${n}>${BASIS_WORDS})\\b(?:\\s+pace)?` +
     `(?:,\\s*(?<restLo${n}>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<restHi${n}>${NUM.source}))?\\s*(?<restUnit${n}>sec|min)\\s+${REST_WORD})?`;
   const re = new RegExp(`^(?<reps>${NUM.source}(?:\\s*${RANGE_SEPARATOR.source}\\s*${NUM.source})?)\\s*[×x]\\s*\\(\\s*${leg(1)}\\s*,\\s*${leg(2)}\\s*\\)\\.?$`, "i");
   const m = re.exec(clause.trim());
@@ -620,7 +663,7 @@ function parsePickupsDay(text: string): StructuredDay | null {
     `^(?<distLo>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<distHi>${NUM.source}))?\\s*mi\\s+` +
       `(?<baseEffort>easy(?:\\s+(?:to|progressing to)\\s+moderate)?)\\s+with\\s+` +
       `(?<totalMin>${NUM.source})\\s*min\\s+of\\s*\\(\\s*` +
-      `(?<pickupMin>${NUM.source})\\s*min\\s+at\\s+~?(?<pctLo>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<pctHi>${NUM.source}))?%\\s*(?<basis>5k|hmp|mp|marathon)\\s+effort\\s*,\\s*` +
+      `(?<pickupMin>${NUM.source})\\s*min\\s+at\\s+~?(?<pctLo>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<pctHi>${NUM.source}))?%\\s*(?<basis>${BASIS_WORDS})\\s+effort\\s*,\\s*` +
       `(?<floatMin>${NUM.source})\\s*min\\s+(?<floatEffort>easy(?:\\s+to\\s+moderate)?|moderate)\\s*\\)\\s+in the middle\\.?$`,
     "i",
   );
@@ -670,6 +713,53 @@ function parsePickupsDay(text: string): StructuredDay | null {
 }
 
 /**
+ * "<N>[-<N>] mi easy long run, finishing moderate at <P>[-<P>]% <basis>
+ * [pace]" -- the 10K library's own signature long-run shape (every single
+ * occurrence in the corpus states a lone distance and the literal
+ * "70-80% 10k pace" window, no variation). A single continuous run, no
+ * separate warm-up/cool-down clause -- the "finishing moderate" portion is
+ * deliberately NOT split into its own sub-distance step, the same "no
+ * segmentation" choice Kenyan Progression's own one-step treatment already
+ * makes (easy-pace-table.ts's own kenyanProgressionRange comment): the
+ * source text never states how much of the run is the moderate finish, so
+ * inventing a split distance would be a guess, not a parse. One "main"
+ * step carries the run's own stated percent window; the day's own total
+ * distance is the run's own stated distance, exactly as authored.
+ */
+function parseFinishingModerateLongRun(text: string): StructuredDay | null {
+  const re = new RegExp(
+    `^(?<distLo>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<distHi>${NUM.source}))?\\s*mi\\s+easy\\s+long\\s+run,\\s*finishing\\s+moderate\\s+at\\s+~?(?<pctLo>${NUM.source})(?:\\s*${RANGE_SEPARATOR.source}\\s*(?<pctHi>${NUM.source}))?%\\s*(?<basis>${BASIS_WORDS})(?:\\s+pace)?\\.?$`,
+    "i",
+  );
+  const m = re.exec(text.trim());
+  if (!m?.groups) return null;
+  const g = m.groups;
+  const { min: distMin, max: distMax } = parseNumOrRange(`${g.distLo}${g.distHi ? `-${g.distHi}` : ""}`);
+  const { min: pctMin, max: pctMax } = parseNumOrRange(`${g.pctLo}${g.pctHi ? `-${g.pctHi}` : ""}`);
+
+  const steps: SeedDayStep[] = [
+    {
+      stepOrder: 1,
+      stepType: "main",
+      durationS: null,
+      durationMaxS: null,
+      distanceM: mi(distMin) * MILE_METERS,
+      distanceMaxM: distMax != null && distMax !== distMin ? mi(distMax) * MILE_METERS : null,
+      targetPacePercentBasis: paceBasisOf(g.basis),
+      targetPacePercentMin: pctMin,
+      targetPacePercentMax: pctMax,
+      repetitions: null,
+      repetitionsMax: null,
+      restS: null,
+      restMaxS: null,
+      instructions: "easy long run, finishing moderate",
+    },
+  ];
+
+  return { distanceMiMin: mi(distMin), distanceMiMax: distMax != null ? mi(distMax) : mi(distMin), steps };
+}
+
+/**
  * One session's full result: a structured day (possibly with a null
  * distance and/or null steps where genuinely unresolvable) plus an
  * optional worksheet question when something about the day needs Brody's
@@ -691,16 +781,25 @@ export function structureSession(
     };
   }
 
+  // Checked before the hasPercent fork below (unlike the bare "Marathon
+  // race"/"Half marathon race" idiom, which never carries a "%" and so
+  // only ever needed the !hasPercent branch) because the 10K library's own
+  // race-day idiom DOES state a percent ("10k race at 100% 10k pace") --
+  // there is nothing to structure from it (100% of your own race pace is
+  // race day, not a real interval), so both idioms resolve the same way:
+  // the event's own race distance, plus whatever warm-up/cool-down miles
+  // are stated alongside it.
+  if (isMarathonRaceDay(text) || is10kRaceDay(text)) {
+    const others = text.replace(/marathon race/i, "").replace(TEN_K_RACE_CLAUSE, "");
+    const rest = sumDistanceTokens(others);
+    const min = mi((rest?.min ?? 0) + raceDistanceMi);
+    const max = mi((rest?.max ?? 0) + raceDistanceMi);
+    return { structured: { distanceMiMin: min, distanceMiMax: max, steps: null }, worksheetQuestion: null };
+  }
+
   const hasPercent = text.includes("%");
 
   if (!hasPercent) {
-    if (isMarathonRaceDay(text)) {
-      const others = text.replace(/marathon race/i, "");
-      const rest = sumDistanceTokens(others);
-      const min = mi((rest?.min ?? 0) + raceDistanceMi);
-      const max = mi((rest?.max ?? 0) + raceDistanceMi);
-      return { structured: { distanceMiMin: min, distanceMiMax: max, steps: null }, worksheetQuestion: null };
-    }
     const sum = sumDistanceTokens(text);
     if (sum) return { structured: { distanceMiMin: sum.min, distanceMiMax: sum.max, steps: null }, worksheetQuestion: null };
     return {
@@ -711,6 +810,9 @@ export function structureSession(
 
   const pickups = parsePickupsDay(text);
   if (pickups) return { structured: pickups, worksheetQuestion: null };
+
+  const finishingModerateLongRun = parseFinishingModerateLongRun(text);
+  if (finishingModerateLongRun) return { structured: finishingModerateLongRun, worksheetQuestion: null };
 
   const clauses = splitClauses(text);
   const quality = parseQualitySession(clauses);

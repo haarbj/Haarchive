@@ -76,6 +76,64 @@ describe("structureSession", () => {
     expect(main?.targetPacePercentMax).toBe(88);
   });
 
+  it("parses a '10k pace' basis clause (10K backend work, Dec 2026) -- paceBasisOf used to fall through to '5k' for any basis word that wasn't hmp/mp/marathon, which would have silently mislabeled every 10K-basis session as 5K", () => {
+    const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n6 mi at 85–90% 10k pace\n1 mi easy cool-down");
+    expect(structured.steps).not.toBeNull();
+    const main = structured.steps!.find((s) => s.stepType === "main");
+    expect(main?.targetPacePercentBasis).toBe("10k");
+    expect(main?.targetPacePercentMin).toBe(85);
+    expect(main?.targetPacePercentMax).toBe(90);
+  });
+
+  it("resolves distance-reps stated against a 10k pace basis, including the distance-km-with-space unit convention the 10K seed library uses ('800 m', not '800m')", () => {
+    const { structured } = structureSession("1.5 mi progressive warm-up + 4 strides\n5 × 800 m at 110% 10k pace with 2 min jog\n1 mi easy cool-down");
+    expect(structured.steps).not.toBeNull();
+    const interval = structured.steps!.find((s) => s.stepType === "interval");
+    expect(interval).toMatchObject({ repetitions: 5, targetPacePercentBasis: "10k", targetPacePercentMin: 110, restS: 120 });
+    // "m" (meters) converts through miles and rounds to one decimal mile,
+    // same convention as every other bare-meters reps distance in this
+    // file (see the "4 km at 110% MP" test above) -- not an exact 800m.
+    expect(interval!.distanceM).toBeCloseTo(0.5 * 1609.344, 1);
+  });
+
+  it("adds the 10K's own race distance on race day, the same way Half-Marathon support added its own -- the 10K seed library's own race-day idiom carries a (trivial, non-structured) percent clause the marathon/half idiom never does ('10k race at 100% 10k pace'), which must not accidentally block the distance resolution", () => {
+    const { structured } = structureSession("1.5 mi progressive warm-up + 4 strides\n10k race at 100% 10k pace\n1 mi easy cool-down", 6.2);
+    expect(structured.distanceMiMin).toBe(1.5 + 6.2 + 1);
+    expect(structured.distanceMiMax).toBe(1.5 + 6.2 + 1);
+    expect(structured.steps).toBeNull();
+  });
+
+  it("resolves a cool-down clause sitting on its own internal line after the race-day clause is stripped out -- DISTANCE_TOKEN's own anchor used to only match the very start of the whole string, silently dropping a distance token that starts a later line with no leading '+'", () => {
+    const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n10k race at 100% 10k pace\n2 mi easy cool-down", 6.2);
+    expect(structured.distanceMiMin).toBe(1 + 6.2 + 2);
+  });
+
+  it("structures an alternating-km leg whose basis word is followed by the spelled-out word 'pace' ('100% 10k pace', not bare '100% 10k') -- parseAlternatingReps's own leg pattern had no rest-of-clause left to consume a trailing 'pace' word, unlike the single-leg reps parsers (via REST_CLAUSE's own '(?:\\s+pace)?')", () => {
+    const { structured, worksheetQuestion } = structureSession(
+      "1 mi progressive warm-up + 4 strides\n6 × (1 km at 100% 10k pace, 1 km at 90% 10k pace)\n0.5 mi easy cool-down",
+    );
+    expect(worksheetQuestion).toBeNull();
+    const [leg1, leg2] = structured.steps!.slice(1, 3);
+    expect(leg1).toMatchObject({ targetPacePercentBasis: "10k", targetPacePercentMin: 100, repetitions: 6 });
+    expect(leg2).toMatchObject({ targetPacePercentBasis: "10k", targetPacePercentMin: 90, repetitions: 6 });
+  });
+
+  describe("10K's own 'easy long run, finishing moderate' shape", () => {
+    it("structures the run's own full distance and percent window as one main step, with no invented split between the easy and moderate portions", () => {
+      const { structured, worksheetQuestion } = structureSession("9.5 mi easy long run, finishing moderate at 70–80% 10k pace");
+      expect(worksheetQuestion).toBeNull();
+      expect(structured.distanceMiMin).toBe(9.5);
+      expect(structured.distanceMiMax).toBe(9.5);
+      expect(structured.steps).toHaveLength(1);
+      expect(structured.steps![0]).toMatchObject({ stepType: "main", targetPacePercentBasis: "10k", targetPacePercentMin: 70, targetPacePercentMax: 80, repetitions: null });
+    });
+
+    it("works at the smallest authored distance too (well under the 10mi long-run distance threshold), relying on the prose's own literal 'long run' wording", () => {
+      const { structured } = structureSession("5 mi easy long run, finishing moderate at 70–80% 10k pace");
+      expect(structured.distanceMiMin).toBe(5);
+    });
+  });
+
   it("resolves a continuous warm-up/main/cool-down structure stated entirely in miles", () => {
     const { structured, worksheetQuestion } = structureSession("2 mi progressive warm-up + 4 strides / 7 mi at 85% 5k / 2 mi easy cool-down");
     expect(structured.distanceMiMin).toBe(11);

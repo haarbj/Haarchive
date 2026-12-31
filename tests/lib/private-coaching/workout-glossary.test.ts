@@ -173,6 +173,32 @@ describe("getWorkoutGlossaryEntry", () => {
     expect(getWorkoutGlossaryEntry("Quality LR", { basis: "marathon", min: 88, max: 90 })?.id).toBe("long-fast-90");
     expect(getWorkoutGlossaryEntry("Intervals", { basis: "marathon", min: 103, max: 107 })?.id).toBe("alternating-km-105");
   });
+
+  // 10K support (Dec 2026): unlike half (which keeps marathon's own
+  // 105-vs-110 split), the 10K library's own 105% and 110% sessions are
+  // the SAME shape -- distance/time reps with a real jog recovery -- so
+  // one entry (long-repeats-105-10k) covers both, not two.
+  it("resolves 10K-basis Supportive/Specific stimuli to their own entries", () => {
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "10k", min: 105, max: 105 })?.id).toBe("long-repeats-105-10k");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "10k", min: 110, max: 110 })?.id).toBe("long-repeats-105-10k");
+    // Real data (classifyFromSteps' own "float-recovery, no rest" shape)
+    // labels this "Cruise Intervals", not "Intervals" -- a bare
+    // "Intervals" label would actually fall through CRUISE_LABELS
+    // entirely, matching nothing here.
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "10k", min: 100, max: 100 })?.id).toBe("alternating-km-100-10k");
+    expect(getWorkoutGlossaryEntry("Steady State", { basis: "10k", min: 90, max: 90 })?.id).toBe("fast-continuous-95-10k");
+    expect(getWorkoutGlossaryEntry("Steady State", { basis: "10k", min: 85, max: 90 })?.id).toBe("fast-continuous-95-10k");
+    // The same "Cruise Intervals" label still resolves to the continuous
+    // entry, not the alternating one, outside CRUISE_LABELS' own 10K
+    // basis -- e.g. a stray/leftover basis value from another program.
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "5k", min: 90, max: 92 })?.id).toBe("cruise-intervals");
+  });
+
+  it("keeps 10K-basis entries from leaking into the marathon/half rules at the same labels/thresholds, and vice versa", () => {
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "marathon", min: 110, max: 110 })?.id).toBe("long-repeats-110");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "half", min: 100, max: 100 })?.id).toBe("alternating-km-100-half");
+    expect(getWorkoutGlossaryEntry("Steady State", { basis: "marathon", min: 90, max: 90 })?.id).toBe("fast-continuous-100");
+  });
 });
 
 describe("WORKOUT_GLOSSARY", () => {

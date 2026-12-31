@@ -451,6 +451,22 @@ describe("coverage sanity: title distribution over the real corpus stays within 
   // STEPS now, the same word classifyPlainDay's own prose-only
   // hasEmbeddedPickups already used for this shape, not a misleadingly
   // precise "Steady State".
+  // 10K backend work, Dec 2026: the 10K library's own race-day idiom
+  // ("10k race at 100% 10k pace") states a percent, unlike the bare
+  // "Marathon race"/"Half marathon race" idiom -- but it still has no
+  // structured steps (there's nothing to structure from "100% of your own
+  // race pace"), so it falls to classifyPlainDay same as the other two,
+  // and must not let its own trailing "easy cool-down" clause win the
+  // effort-word scan the way it would for any other unstructured day.
+  it("classifies the 10K library's own race day as 'Race', not 'Easy' from its trailing cool-down clause", () => {
+    const title = classifyWorkoutTitle({
+      notes: "1.5 mi progressive warm-up + 4 strides\n10k race at 100% 10k pace\n1 mi easy cool-down",
+      distanceMiMin: null,
+      steps: null,
+    });
+    expect(title).toBe("Race");
+  });
+
   it("classifies a structured embedded-pickups day (bare main step + one paced, reps-less work step) as Fartlek, not Steady State", () => {
     const title = classifyWorkoutTitle({
       notes: "6-8 mi easy with 15 min of (1 min at ~95% 5k effort, 3 min easy) in the middle",
@@ -461,6 +477,20 @@ describe("coverage sanity: title distribution over the real corpus stays within 
       ],
     });
     expect(title).toBe("Fartlek");
+  });
+
+  // 10K backend work, Dec 2026: the 10K library's own "X mi easy long
+  // run, finishing moderate at 70-80% 10k pace" day runs as short as 5 mi
+  // at the lowest tiers -- well under the 10mi distance threshold -- so
+  // isLongRun now also trusts the prose literally calling itself a "long
+  // run" rather than relying on distance/terrain alone.
+  it("classifies a short-distance day whose prose literally says 'long run' as a long run (Moderate LR at 70-80%, below the 85% Quality LR threshold)", () => {
+    const title = classifyWorkoutTitle({
+      notes: "5 mi easy long run, finishing moderate at 70-80% 10k pace",
+      distanceMiMin: 5,
+      steps: [{ stepType: "main", targetPacePercentBasis: "10k", targetPacePercentMin: 70, targetPacePercentMax: 80, repetitions: null, restS: null, restMaxS: null }],
+    });
+    expect(title).toBe("Moderate LR");
   });
 
   it("does not misfire on a genuine long run with one paced segment (no bare unpercented main step) -- still Quality/Moderate LR", () => {

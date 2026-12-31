@@ -10,12 +10,14 @@ import {
 } from "@/lib/private-coaching/goal-program-match";
 
 describe("eventDistanceLabel / eventDistanceMeters", () => {
-  it("resolves the three real event_distance values ever set anywhere in this codebase", () => {
+  it("resolves the four real event_distance values ever set anywhere in this codebase", () => {
     expect(eventDistanceLabel("marathon")).toBe("Marathon");
     expect(eventDistanceLabel("half-marathon")).toBe("Half Marathon");
+    expect(eventDistanceLabel("10k")).toBe("10K");
     expect(eventDistanceLabel("5k")).toBe("5K");
     expect(eventDistanceMeters("marathon")).toBe(42195);
     expect(eventDistanceMeters("half-marathon")).toBe(21097);
+    expect(eventDistanceMeters("10k")).toBe(10000);
     expect(eventDistanceMeters("5k")).toBe(5000);
   });
 
@@ -27,7 +29,7 @@ describe("eventDistanceLabel / eventDistanceMeters", () => {
   it("returns null for null/unrecognized event_distance -- never guesses", () => {
     expect(eventDistanceLabel(null)).toBeNull();
     expect(eventDistanceMeters(null)).toBeNull();
-    expect(eventDistanceLabel("10k")).toBeNull();
+    expect(eventDistanceLabel("8k")).toBeNull();
     expect(eventDistanceMeters("something a coach typed")).toBeNull();
   });
 });
@@ -64,7 +66,13 @@ describe("isGoalProgramDistanceMismatch", () => {
 
   it("false (not flagged) when the program's event_distance doesn't resolve -- nothing solid to compare, never a guessed mismatch", () => {
     expect(isGoalProgramDistanceMismatch({ programEventDistance: null, goalDistanceM: 21097 })).toBe(false);
-    expect(isGoalProgramDistanceMismatch({ programEventDistance: "10k", goalDistanceM: 21097 })).toBe(false);
+    expect(isGoalProgramDistanceMismatch({ programEventDistance: "8k", goalDistanceM: 21097 })).toBe(false);
+  });
+
+  it("10K goal vs 10K program: no warning; 10K goal vs a different program: mismatch -- confirms the guard is already generic, not marathon/half-specific", () => {
+    expect(isGoalProgramDistanceMismatch({ programEventDistance: "10k", goalDistanceM: 10000 })).toBe(false);
+    expect(isGoalProgramDistanceMismatch({ programEventDistance: "10k", goalDistanceM: 42195 })).toBe(true);
+    expect(isGoalProgramDistanceMismatch({ programEventDistance: "marathon", goalDistanceM: 10000 })).toBe(true);
   });
 
   it("still a real mismatch when the goal's distance_m snaps to a genuinely different nearest distance", () => {

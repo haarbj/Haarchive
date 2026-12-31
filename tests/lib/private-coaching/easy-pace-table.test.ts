@@ -135,6 +135,41 @@ describe("tableEasyPacePercentForDayLabel -- half-marathon basis", () => {
   });
 });
 
+describe("tableEasyPacePercentForDayLabel -- 10K basis", () => {
+  // Davis's own published 10K day-type table (Running Writings, Oct 2024
+  // percentage-based 10K training): "Very Easy 45-55%, Easy 55-65%,
+  // Moderate 70-80%, Strong 85-90%" of 10K pace. Unlike every other basis,
+  // Davis states Very Easy here as a real two-sided range, not ceiling-
+  // only -- deliberately kept ceiling-only here too (55, the range's own
+  // top), not a new floor, so isCeilingPaceDayLabel's existing label-only
+  // (not basis-aware) "or slower" display logic stays correct for every
+  // basis without having to thread a basis parameter through it and every
+  // call site. See easy-pace-table.ts's own BANDS comment for the full
+  // reasoning.
+  it("Very Easy / Recovery ceiling is 55% of 10K pace (the top of Davis's published 45-55% range)", () => {
+    expect(tableEasyPacePercentForDayLabel("Very Easy", "10k")).toEqual({ basis: "10k", min: 55, max: null, isCeiling: true });
+    expect(tableEasyPacePercentForDayLabel("Recovery", "10k")).toEqual({ basis: "10k", min: 55, max: null, isCeiling: true });
+  });
+
+  it("Easy band is 55-65% of 10K pace, Davis's own published value", () => {
+    expect(tableEasyPacePercentForDayLabel("Easy", "10k")).toEqual({ basis: "10k", min: 55, max: 65, isCeiling: false });
+  });
+
+  it("Moderate and Strong are Davis's own published values", () => {
+    expect(tableEasyPacePercentForDayLabel("Moderate", "10k")).toEqual({ basis: "10k", min: 70, max: 80, isCeiling: false });
+    expect(tableEasyPacePercentForDayLabel("Strong", "10k")).toEqual({ basis: "10k", min: 85, max: 90, isCeiling: false });
+  });
+
+  it("Kenyan Progression spans the Easy floor to the Strong ceiling, same as every other basis", () => {
+    expect(tableEasyPacePercentForDayLabel("Kenyan Progression Run", "10k")).toEqual({ basis: "10k", min: 55, max: 90, isCeiling: false });
+  });
+
+  it("the female sub-LT1 adjustment still applies to 10K-basis sub-LT1 zones the same way it does for every other basis", () => {
+    expect(tableEasyPacePercentForDayLabel("Easy", "10k", true)?.min).toBe(58);
+    expect(tableEasyPacePercentForDayLabel("Moderate", "10k", true)?.min).toBe(70); // unaffected -- not a sub-LT1 zone
+  });
+});
+
 describe("isFemaleSex", () => {
   it("true only for the literal string 'female'", () => {
     expect(isFemaleSex("female")).toBe(true);

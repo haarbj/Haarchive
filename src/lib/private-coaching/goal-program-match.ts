@@ -12,17 +12,18 @@ import { predictRaceTime } from "@/lib/coaching-engine";
 // training_programs.event_distance is free text (its own migration's
 // comment: "the vocabulary is a coach's, not this platform's"), but every
 // real value ever actually set anywhere in this codebase -- the five
-// seeded marathon frameworks and the half-v3 library (framework-seed.ts's
-// own raw.distance passthrough: "marathon"/"half-marathon"), the 5K Crash
-// Course ("5k"), the race lead-in program (race-lead-in.ts: "marathon"),
-// and the post-marathon recovery program (post-race.ts: "marathon") --
-// is one of exactly these three. An unrecognized value (a coach-authored
-// program that typed something else, or left it unset) can't be mapped to
-// a goal distance, so the mismatch check is skipped for it rather than
-// guessing which distance was meant.
+// seeded marathon frameworks and the half-v3/v4 library (framework-seed.ts's
+// own raw.distance passthrough: "marathon"/"half-marathon"/"10k"), the 5K
+// Crash Course ("5k"), the race lead-in program (race-lead-in.ts:
+// "marathon"), and the post-marathon recovery program (post-race.ts:
+// "marathon") -- is one of exactly these four. An unrecognized value (a
+// coach-authored program that typed something else, or left it unset)
+// can't be mapped to a goal distance, so the mismatch check is skipped
+// for it rather than guessing which distance was meant.
 const EVENT_DISTANCE_LABELS: Record<string, string> = {
   marathon: "Marathon",
   "half-marathon": "Half Marathon",
+  "10k": "10K",
   "5k": "5K",
 };
 

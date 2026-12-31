@@ -1,0 +1,1475 @@
+{
+  "framework": "ridge-10k",
+  "source_plan_name": "ridge-10k-70 16-week 10k (advanced track, v2 re-tiered Dec 31 2026)",
+  "source": "Derived from John Davis percentage-based 10K training (Running Writings Oct 2024) scaled by peak mileage; elite volumes not transferred to beginner tiers. V2: mileage bands re-tiered lower than marathon per Brody ruling Dec 31 2026, sessions rescaled proportionally.",
+  "distance": "10k",
+  "duration_weeks": 16,
+  "variants": [
+    {
+      "id": "ridge-10k-70",
+      "peak_mileage": 70,
+      "initial_mileage": 51
+    }
+  ],
+  "typical_goal_times": "33:00-41:00",
+  "recommended_for": "10k runners building to 70 mpw. Long runs capped at 13 mi. General percent of 5k pace, supportive and specific percent of 10k pace.",
+  "experience": "Experienced runner with an established aerobic base",
+  "phases": [
+    {
+      "name": "general",
+      "weeks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "name": "supportive",
+      "weeks": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "specific",
+      "weeks": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    }
+  ],
+  "structural_features": [
+    "16 weeks: General 5 / Supportive 5 / Specific 6, advanced track",
+    "General percent of 5k pace; supportive and specific percent of 10k pace on Davis ladder 90/95/100/105/110",
+    "Long runs capped at 13 mi including warm-up and cool-down",
+    "Alternating kilometer floats 88% 10k pace, deliberate tier decision (Davis elite float 90%)",
+    "Biggest race-pace session 8 km at 100% 10k pace, scaled to 70 mpw peak (Davis elite progression ends 5 x 2 km)",
+    "BANDS.10k Davis published: Very Easy 45-55, Easy 55-65, Moderate 70-80, Strong 85-90 percent 10k pace",
+    "Minimal taper, race week authored for 10k; fueling duration-based only for athletes racing over about 60 minutes",
+    "Advanced track: phase lengths near Davis 6/4/6 elite example, adjusted by tier; shorter option cuts General first and protects Specific",
+    "V2 re-tier: 80 mpw marathon-copy band replaced with 70 mpw 10k band; weekly arc, session volumes and long cap rescaled proportionally (ratio 0.875)"
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "phase": "general",
+      "goal_mileage": {
+        "ridge-10k-70": "54"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "General phase: full-spectrum work percent of 5k pace, building mileage and speed reserve. Easy days percent of 10k pace bands.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n6 × 1.5 min at 100% 5k with 1 min jog\n0.5 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8 mi easy long run",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "phase": "general",
+      "goal_mileage": {
+        "ridge-10k-70": "59"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "General phase: full-spectrum work percent of 5k pace, building mileage and speed reserve. Easy days percent of 10k pace bands.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "8 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n7 × 1.5 min at 100% 5k with 1 min jog\n0.5 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "9 mi easy long run",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "phase": "general",
+      "goal_mileage": {
+        "ridge-10k-70": "62"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "General phase: full-spectrum work percent of 5k pace, building mileage and speed reserve. Easy days percent of 10k pace bands.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "9 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n8 × 1.5 min at 100% 5k with 1 min jog\n0.5 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "10.5 mi easy long run",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "phase": "general",
+      "goal_mileage": {
+        "ridge-10k-70": "61"
+      },
+      "revise_fitness_estimate": true,
+      "notes": "General phase: full-spectrum work percent of 5k pace, building mileage and speed reserve. Easy days percent of 10k pace bands.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "9.5 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n9 × 1.5 min at 100% 5k with 1 min jog\n0.5 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "11.5 mi easy long run, finishing moderate at 70–80% 10k pace",
+              "difficulty": "6/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "phase": "general",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "General phase: full-spectrum work percent of 5k pace, building mileage and speed reserve. Easy days percent of 10k pace bands.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "9.5 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+              "difficulty": "7/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n11 × 1.5 min at 100% 5k with 1 min jog\n0.5 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "12.5 mi easy long run, finishing moderate at 70–80% 10k pace",
+              "difficulty": "6/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "phase": "supportive",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Supportive phase: 90% endurance and 110% speed percent of 10k pace bracket race pace from both sides.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 6 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n5 km at 90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n6 mi at 85–90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 7,
+      "phase": "supportive",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Supportive phase: 90% endurance and 110% speed percent of 10k pace bracket race pace from both sides.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 6 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n6 × 800 m at 110% 10k pace with 2 min jog\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n7 mi at 85–90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "phase": "supportive",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": true,
+      "notes": "Supportive phase: 90% endurance and 110% speed percent of 10k pace bracket race pace from both sides.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 6 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n7 km at 90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n9 mi at 85–90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 9,
+      "phase": "supportive",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Supportive phase: 90% endurance and 110% speed percent of 10k pace bracket race pace from both sides.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 6 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n7 × 800 m at 110% 10k pace with 2 min jog\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n9.5 mi at 85–90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 10,
+      "phase": "supportive",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Supportive phase: 90% endurance and 110% speed percent of 10k pace bracket race pace from both sides.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 6 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n8 km at 90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "7.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n10.5 mi at 85–90% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "phase": "specific",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Specific phase: 95% endurance, 100% race pace, 105% speed percent of 10k pace. Alternating kilometers 100/float are the signature session.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n5 × 1 km at 105% 10k pace with 2 min jog\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n6 × (1 km at 100% 10k pace, 1 km at 88% 10k pace)\n0.5 mi easy cool-down",
+              "difficulty": "8.5–9/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "phase": "specific",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": true,
+      "notes": "Specific phase: 95% endurance, 100% race pace, 105% speed percent of 10k pace. Alternating kilometers 100/float are the signature session.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n6 km at 95% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n7 × 1 km at 100% 10k pace with 90 sec jog\n1 mi easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 13,
+      "phase": "specific",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Specific phase: 95% endurance, 100% race pace, 105% speed percent of 10k pace. Alternating kilometers 100/float are the signature session.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n5 × 1 km at 105% 10k pace with 2 min jog\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n7 × (1 km at 100% 10k pace, 1 km at 88% 10k pace)\n0.5 mi easy cool-down",
+              "difficulty": "8.5–9/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 14,
+      "phase": "specific",
+      "goal_mileage": {
+        "ridge-10k-70": "70"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Specific phase: 95% endurance, 100% race pace, 105% speed percent of 10k pace. Alternating kilometers 100/float are the signature session.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n7 km at 95% 10k pace\n1 mi easy cool-down",
+              "difficulty": "8/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n4 × 2 km at 100% 10k pace with 2 min jog\n1 mi easy cool-down",
+              "difficulty": "9/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "phase": "specific",
+      "goal_mileage": {
+        "ridge-10k-70": "46–56"
+      },
+      "revise_fitness_estimate": false,
+      "notes": "Specific phase: 95% endurance, 100% race pace, 105% speed percent of 10k pace. Alternating kilometers 100/float are the signature session.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n3 km at 100% 10k pace, 2 km at 101% 10k pace, 1 km at 105% 10k pace with 3 min jog between\n1 mi easy cool-down",
+              "difficulty": "8.5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "9 mi easy long run with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 16,
+      "phase": "specific",
+      "goal_mileage": {
+        "ridge-10k-70": "n/a"
+      },
+      "revise_fitness_estimate": true,
+      "notes": "Race week: minimal taper. Fueling during a 10k is not required; athletes racing over about 60 minutes may take one gel before the start and water on course.",
+      "days": [
+        {
+          "day": "M",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy with 4 × 20 sec strides",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "W",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1 mi progressive warm-up + 4 strides\n3 × 1 min at 100% 10k pace with 2 min jog\n0.5 mi easy cool-down",
+              "difficulty": "5/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "T",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off or 5.5–8 mi very easy",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        },
+        {
+          "day": "F",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "6–9 mi easy",
+              "difficulty": null,
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "1.5 mi progressive warm-up + 4 strides\n10k race at 100% 10k pace\n1 mi easy cool-down",
+              "difficulty": "10/10",
+              "optional": false
+            }
+          ]
+        },
+        {
+          "day": "S",
+          "sessions": [
+            {
+              "slot": "single",
+              "workout": "Off",
+              "difficulty": null,
+              "optional": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts_resolved": [
+    "General basis percent of 5k pace: reuses existing 5k fitness estimate and Davis 5 percent rule (10k pace is 95% of 5k pace); supportive/specific percent of 10k pace"
+  ],
+  "track": "advanced"
+}
