@@ -28,6 +28,7 @@ import { formatDateSafe } from "@/lib/format";
 import { MENTAL_ROUTINES } from "@/lib/mental-training/routines";
 import { loadAthleteMentalPracticeHistory, loadAthleteMentalRoutineAssignments } from "@/app/(app)/(protected)/mental-training/actions";
 import { AssignMentalRoutineControl } from "./assign-mental-routine-control";
+import { GoalEditControl } from "./goal-edit-control";
 import { UnassignMentalRoutineControl } from "./unassign-mental-routine-control";
 
 export const metadata: Metadata = {
@@ -382,6 +383,7 @@ export default async function CoachingAthleteDetailPage({
                   {goal.goal_time_s ? ` · Goal ${secondsToClock(goal.goal_time_s)}` : ""}
                   {goal.goal_date ? ` · ${formatDate(goal.goal_date)}` : ""}
                 </p>
+                <GoalEditControl athleteId={athleteId} goal={goal} />
               </Card>
             ))}
           </div>
