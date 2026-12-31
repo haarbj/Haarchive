@@ -533,20 +533,26 @@ type MatchRule = {
 
 const INTERVAL_LABELS = ["intervals", "interval", "vo₂", "vo2", "reps", "repeats", "long repeats"];
 const STEADY_LABELS = ["steady state", "steady", "tempo", "threshold", "fast continuous", "fast continuous run", "cruise intervals", "strong"];
-// Split out from STEADY_LABELS specifically for the 10K rules below: a
-// genuine float-recovery alternating-km day (classifyFromSteps' own
-// "Cruise Intervals" label, no real rest between legs) and a single
-// continuous segment at the same percent (classifyFromSteps' "Steady
-// State") are two structurally different sessions that happen to share a
-// percent band in the 10K library -- unlike marathon/half, where both
-// still read as the same "fast continuous run" glossary concept, the 10K
-// Davis ladder treats 100% alternating-km and 90-95% continuous as
-// genuinely distinct stimuli (see alternating-km-100-10k's own comment).
-// Confirmed against real staging data (Aug 29, 2042 Summit 10K 100: a
-// 7x(1km@100%, 1km@90%) day classifies "Cruise Intervals" and, before
-// this split, silently fell through to fast-continuous-95-10k instead of
-// its own intended entry -- STEADY_LABELS included "cruise intervals" too,
-// so whichever 10K rule using that shared set appeared first always won).
+// Split out from STEADY_LABELS (Dec 2026): a genuine float-recovery
+// alternating-km day (classifyFromSteps' own "Cruise Intervals" label --
+// two reps-bearing steps at different percents, neither carrying a real
+// rest duration) and a single continuous segment at the same percent
+// (classifyFromSteps' "Steady State") are two structurally different
+// sessions, and every alternating-km MATCH_RULES entry in this file
+// (marathon, half, and 10K alike) is actually ABOUT the float shape
+// specifically -- its own glossary prose always describes alternating
+// legs, never a single continuous pace. Before this split, every one of
+// those entries was keyed on INTERVAL_LABELS (which "cruise intervals"
+// is not a member of) and so could never match any real day; "cruise
+// intervals" lived only in STEADY_LABELS, which the fast-continuous-*
+// entries use, so a Cruise Intervals day always fell through to whichever
+// continuous-run entry shared its basis+percent band instead of its own
+// intended alternating-km entry. Confirmed against real data for all
+// three bases: 10K first (staging, Aug 29 2042 Summit 10K 100, a
+// 7x(1km@100%, 1km@90%) day), then marathon/half (the same no-rest float
+// shape in canyon.json's own "8-9 x (1 km at 100-102% MP, 1 km at 85%
+// MP)" and the half QA athlete's own Cruise Intervals rows) -- all three
+// alternating-km rule families below now use this set instead.
 const CRUISE_LABELS = ["cruise intervals"];
 const LONG_LABELS = ["lr", "long run", "mlr", "medium long run", "long fast run", "quality lr"];
 
@@ -568,15 +574,29 @@ const MATCH_RULES: MatchRule[] = [
   // tile the 80-92% range with no gap and no overlap.
   { entryId: "intervals-90-5k", labels: INTERVAL_LABELS, basis: "5k", percentMin: 88.5, percentMax: 92 },
   { entryId: "long-repeats-110", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 106.5 },
-  { entryId: "alternating-km-105", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 102.5, percentMax: 106.5 },
-  { entryId: "alternating-km-100", labels: INTERVAL_LABELS, basis: "marathon", percentMax: 102.5 },
+  // CRUISE_LABELS, not INTERVAL_LABELS (fixed Dec 2026, same bug as the
+  // 10K rules below, found FIRST in the 10K work and proven to exist
+  // here too before fixing it): every one of these marathon/half
+  // alternating-km sessions is the float-recovery, no-rest-stated shape
+  // (confirmed against the actual seed text, e.g. canyon.json's own
+  // "8-9 x (1 km at 100-102% MP, 1 km at 85% MP)" -- no "with N min
+  // walk/jog" anywhere), so classifyFromSteps always labels it "Cruise
+  // Intervals", never a bare "Intervals" -- these two rules could not
+  // have matched any real day since the day they were written. Left
+  // broken for marathon/half specifically as part of the earlier
+  // half-marathon work (same root cause as 10K's own
+  // alternating-km-100-10k, fixed first during the 10K task); fixing it
+  // here closes the same gap for the basis it was first written for.
+  { entryId: "alternating-km-105", labels: CRUISE_LABELS, basis: "marathon", percentMin: 102.5, percentMax: 106.5 },
+  { entryId: "alternating-km-100", labels: CRUISE_LABELS, basis: "marathon", percentMax: 102.5 },
   // Half-marathon counterparts, same thresholds as the marathon rules
   // directly above -- Canyon Half states its own percentages against HMP
   // at the same numeric bands Canyon Marathon uses against MP (e.g.
   // 103-107% HMP, not some HMP-specific recalculation), so no new
-  // boundary math, just a parallel basis.
-  { entryId: "alternating-km-105-half", labels: INTERVAL_LABELS, basis: "half", percentMin: 102.5, percentMax: 106.5 },
-  { entryId: "alternating-km-100-half", labels: INTERVAL_LABELS, basis: "half", percentMax: 102.5 },
+  // boundary math, just a parallel basis. Same CRUISE_LABELS fix as the
+  // marathon rules immediately above, same reason.
+  { entryId: "alternating-km-105-half", labels: CRUISE_LABELS, basis: "half", percentMin: 102.5, percentMax: 106.5 },
+  { entryId: "alternating-km-100-half", labels: CRUISE_LABELS, basis: "half", percentMax: 102.5 },
   // 10K counterparts. Unlike half (which keeps marathon's own 105-vs-110
   // split, two distinct session shapes), the 10K library's own 105% AND
   // 110% sessions are the SAME shape -- distance reps with a real jog

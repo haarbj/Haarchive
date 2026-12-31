@@ -104,8 +104,24 @@ describe("getWorkoutGlossaryEntry", () => {
     expect(at("5k", 100, 100)).toBe("intervals-100-5k");
     expect(at("5k", 95, 95)).toBe("intervals-95-5k");
     expect(at("marathon", 110, 110)).toBe("long-repeats-110");
+  });
+
+  // The alternating-km shape (classifyFromSteps' own "Cruise Intervals"
+  // label -- two reps-bearing legs at different percents, neither
+  // carrying a real rest) is a DIFFERENT label from the rest-bearing
+  // "Intervals" shape long-repeats-110 above covers, fixed Dec 2026 after
+  // being unreachable under the bare "Intervals" label since these rules
+  // were first written -- see CRUISE_LABELS' own comment.
+  it("resolves the alternating-km (Cruise Intervals) shape by basis and percentage, distinct from bare Intervals", () => {
+    const at = (basis: "marathon", min: number, max: number) =>
+      getWorkoutGlossaryEntry("Cruise Intervals", { basis, min, max })?.id;
+
     expect(at("marathon", 105, 105)).toBe("alternating-km-105");
     expect(at("marathon", 100, 100)).toBe("alternating-km-100");
+    // A bare "Intervals" label at the same basis/percent matches nothing
+    // in this band (long-repeats-110's own floor is 106.5) -- confirming
+    // the two shapes are genuinely disjoint, not aliases of each other.
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "marathon", min: 100, max: 100 })).toBeNull();
   });
 
   it("splits long runs by whether they carry a marathon-pace target", () => {
@@ -164,14 +180,17 @@ describe("getWorkoutGlossaryEntry", () => {
   it("resolves half-marathon-basis Supportive/Specific stimuli to their own entries", () => {
     expect(getWorkoutGlossaryEntry("Quality LR", { basis: "half", min: 86, max: 88 })?.id).toBe("long-fast-90-half");
     expect(getWorkoutGlossaryEntry("Quality LR", { basis: "half", min: 88, max: 90 })?.id).toBe("long-fast-90-half");
-    expect(getWorkoutGlossaryEntry("Intervals", { basis: "half", min: 103, max: 107 })?.id).toBe("alternating-km-105-half");
-    expect(getWorkoutGlossaryEntry("Intervals", { basis: "half", min: 95, max: 100 })?.id).toBe("alternating-km-100-half");
+    // Real data classifies this shape "Cruise Intervals" (no real rest
+    // between legs), not bare "Intervals" -- same fix/reasoning as the
+    // marathon rules above and 10K's own alternating-km-100-10k.
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "half", min: 103, max: 107 })?.id).toBe("alternating-km-105-half");
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "half", min: 95, max: 100 })?.id).toBe("alternating-km-100-half");
     expect(getWorkoutGlossaryEntry("Steady State", { basis: "half", min: 100, max: 100 })?.id).toBe("fast-continuous-100-half");
   });
 
   it("keeps half-basis entries from leaking into the marathon-basis rules at the same labels/thresholds, and vice versa", () => {
     expect(getWorkoutGlossaryEntry("Quality LR", { basis: "marathon", min: 88, max: 90 })?.id).toBe("long-fast-90");
-    expect(getWorkoutGlossaryEntry("Intervals", { basis: "marathon", min: 103, max: 107 })?.id).toBe("alternating-km-105");
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "marathon", min: 103, max: 107 })?.id).toBe("alternating-km-105");
   });
 
   // 10K support (Dec 2026): unlike half (which keeps marathon's own
@@ -196,7 +215,7 @@ describe("getWorkoutGlossaryEntry", () => {
 
   it("keeps 10K-basis entries from leaking into the marathon/half rules at the same labels/thresholds, and vice versa", () => {
     expect(getWorkoutGlossaryEntry("Intervals", { basis: "marathon", min: 110, max: 110 })?.id).toBe("long-repeats-110");
-    expect(getWorkoutGlossaryEntry("Intervals", { basis: "half", min: 100, max: 100 })?.id).toBe("alternating-km-100-half");
+    expect(getWorkoutGlossaryEntry("Cruise Intervals", { basis: "half", min: 100, max: 100 })?.id).toBe("alternating-km-100-half");
     expect(getWorkoutGlossaryEntry("Steady State", { basis: "marathon", min: 90, max: 90 })?.id).toBe("fast-continuous-100");
   });
 });
