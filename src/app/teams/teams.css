@@ -646,7 +646,7 @@ html:has(.teams-landing) {
   border-left: 1px solid #f0ece1;
 }
 .teams-landing .week-table th:first-child {
-  width: 92px;
+  width: 112px;
 }
 .teams-landing .week-table th.today-col {
   color: var(--red);
@@ -754,7 +754,7 @@ html:has(.teams-landing) {
 }
 .teams-landing .today-list li {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 210px;
+  grid-template-columns: 168px minmax(0, 1fr) 210px;
   gap: 28px;
   padding: 14px 16px;
   border-bottom: 1px solid var(--line);
@@ -792,6 +792,7 @@ html:has(.teams-landing) {
 .teams-landing .own-tag,
 .teams-landing .readonly-tag {
   display: inline-block;
+  max-width: 100%;
   font-family: var(--teams-font-mono), monospace;
   font-size: 0.75rem;
   font-weight: 600;
@@ -800,7 +801,8 @@ html:has(.teams-landing) {
   border-radius: 999px;
   padding: 2px 8px;
   margin-top: 6px;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.4;
 }
 .teams-landing .own-tag {
   background: #17453f;
@@ -819,7 +821,7 @@ html:has(.teams-landing) {
 }
 @media (max-width: 900px) {
   .teams-landing .today-list li {
-    grid-template-columns: 120px minmax(0, 1fr) 170px;
+    grid-template-columns: 132px minmax(0, 1fr) 170px;
     gap: 20px;
   }
 }
@@ -1005,6 +1007,8 @@ html:has(.teams-landing) {
 .teams-landing .week-table .readonly-tag {
   display: block;
   width: fit-content;
+  max-width: 100%;
+  white-space: normal;
 }
 .teams-landing .week-toggle {
   display: none;
