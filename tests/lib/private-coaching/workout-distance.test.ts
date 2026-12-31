@@ -5,6 +5,7 @@ import {
   validateDistanceRange,
   validateDurationRange,
   validatePaceRange,
+  validatePacePercentRange,
   validateHrRange,
   validateRpeRange,
   formatDurationRange,
@@ -146,6 +147,41 @@ describe("validatePaceRange / validateHrRange", () => {
     expect(validatePaceRange(480, 450).valid).toBe(false);
     expect(validateHrRange(140, 160)).toEqual({ valid: true });
     expect(validateHrRange(null, 160).valid).toBe(false);
+  });
+});
+
+describe("validatePacePercentRange", () => {
+  it("accepts a min-only value as an exact percent (same point-value convention as distance/duration/pace)", () => {
+    expect(validatePacePercentRange(95, null)).toEqual({ valid: true });
+  });
+
+  it("accepts a min-only value as a ceiling-pace day's 'at most N%' (Very Easy/Recovery) -- the real bug this guards against", () => {
+    // A coach editing a Very Easy day/step legitimately has only a ceiling
+    // percent, no floor (see easy-pace-table.ts's own veryEasyCeiling
+    // shape) -- this used to be rejected with "Enter both a low and high
+    // percent.", forcing a fabricated second bound just to save.
+    expect(validatePacePercentRange(53, null)).toEqual({ valid: true });
+  });
+
+  it("accepts both bounds as a real range", () => {
+    expect(validatePacePercentRange(90, 92)).toEqual({ valid: true });
+  });
+
+  it("accepts neither bound set (no percent target)", () => {
+    expect(validatePacePercentRange(null, null)).toEqual({ valid: true });
+  });
+
+  it("rejects a max with no min", () => {
+    expect(validatePacePercentRange(null, 92).valid).toBe(false);
+  });
+
+  it("rejects a max below the min", () => {
+    expect(validatePacePercentRange(95, 90).valid).toBe(false);
+  });
+
+  it("rejects a percent outside 1-300", () => {
+    expect(validatePacePercentRange(0, null).valid).toBe(false);
+    expect(validatePacePercentRange(301, null).valid).toBe(false);
   });
 });
 

@@ -161,19 +161,29 @@ export function validateRpeRange(min: number | null, max: number | null): RangeV
   return validateRange(min, max, "RPE");
 }
 
-// Percent-of-a-reference-pace, used only by program_days/program_day_steps
-// (see program-generation.ts's own header comment on why this is scoped to
-// Programs, not scheduled_workouts/workout_templates). Also requires both
-// bounds be filled in together, unlike distance/duration/pace/HR above
-// where a min-only value is a valid point value -- a percent RANGE is the
-// whole point here (an exact percent is just min === max), so a lone bound
-// is always a data-entry mistake, never a legitimate open-ended value.
+// Percent-of-a-reference-pace, used by program_days/program_day_steps and
+// (since the day-level fix) scheduled_workouts/scheduled_workout_steps.
+// Mirrors validateDistanceRange/validateDurationRange/validatePaceRange
+// exactly now -- min-only IS a legitimate value here too, not just there:
+// it's either an exact percent (min === max is the degenerate case of a
+// range) or, for a day/step whose day_label marks it a ceiling-pace day
+// (Very Easy/Recovery -- see isCeilingPaceDayLabel and easy-pace-table.ts's
+// own `{ min: band.veryEasyCeiling, max: null, isCeiling: true }`), an
+// open-ended "at most N%" with deliberately no floor. A previous version of
+// this function required both bounds together and rejected exactly that
+// ceiling-only shape with "Enter both a low and high percent." -- which
+// contradicted the DB's own constraints (program_days_pace_percent_range_valid
+// et al. already allow min-only, never require max) and the "Very easy"
+// convention already relied on elsewhere (pace-zone-table-math.ts's
+// isValidPercentRow, fitness-estimates.ts's resolvePacePercent). A coach
+// editing a Very Easy day/step only had a Low %/High % pair to fill in with
+// no way to express "ceiling only," so the old rule forced a fabricated
+// second bound just to get past validation.
 // 1-300 matches the same percent bound the Pace Percent Calculator and
 // pace-zone-table already enforce (pace-percent-math.ts).
 export function validatePacePercentRange(min: number | null, max: number | null): RangeValidation {
-  if ((min == null) !== (max == null)) return { valid: false, error: "Enter both a low and high percent." };
-  if (min == null || max == null) return { valid: true };
-  if (min < 1 || min > 300 || max < 1 || max > 300) return { valid: false, error: "Percent must be between 1 and 300." };
+  if (min != null && (min < 1 || min > 300)) return { valid: false, error: "Percent must be between 1 and 300." };
+  if (max != null && (max < 1 || max > 300)) return { valid: false, error: "Percent must be between 1 and 300." };
   return validateRange(min, max, "percent");
 }
 

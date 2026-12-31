@@ -203,8 +203,17 @@ export function WorkoutForm({
 
     const pacePercentMin = pacePercentBasis && pacePercentMinInput.trim() ? Number(pacePercentMinInput) : null;
     const pacePercentMax = pacePercentBasis && pacePercentMaxInput.trim() ? Number(pacePercentMaxInput) : null;
-    if (pacePercentBasis && (pacePercentMin == null || pacePercentMax == null)) {
-      return setError("Enter both a low and high percent.");
+    // Min-only is a legitimate value (an exact percent, or a ceiling-pace
+    // day's "at most N%" -- see validatePacePercentRange's own comment in
+    // workout-distance.ts), so only "a basis was picked but no percent was
+    // entered at all" or "a max with no min" need to stop the save here;
+    // the server action's own validatePacePercentRange call is the real
+    // range/bounds check.
+    if (pacePercentBasis && pacePercentMin == null && pacePercentMax == null) {
+      return setError("Enter a percent value.");
+    }
+    if (pacePercentBasis && pacePercentMax != null && pacePercentMin == null) {
+      return setError("Enter a minimum percent before a maximum.");
     }
 
     setIsPending(true);

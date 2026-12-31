@@ -94,6 +94,58 @@ describe("stepInputSchema", () => {
     );
     expect(result.success).toBe(false);
   });
+
+  it("accepts a percent-of-pace step with only a ceiling percent (Very Easy's 'at most N%', min-only is legitimate here)", () => {
+    const result = stepInputSchema.safeParse(
+      baseStep({
+        targetMin: null,
+        targetMax: null,
+        targetPacePercentBasis: "5k",
+        targetPacePercentMin: 53,
+        targetPacePercentMax: null,
+      }),
+    );
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts a percent-of-pace step with both bounds as a real range", () => {
+    const result = stepInputSchema.safeParse(
+      baseStep({
+        targetMin: null,
+        targetMax: null,
+        targetPacePercentBasis: "5k",
+        targetPacePercentMin: 90,
+        targetPacePercentMax: 92,
+      }),
+    );
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a percent-of-pace step with a max but no min", () => {
+    const result = stepInputSchema.safeParse(
+      baseStep({
+        targetMin: null,
+        targetMax: null,
+        targetPacePercentBasis: "5k",
+        targetPacePercentMin: null,
+        targetPacePercentMax: 92,
+      }),
+    );
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a percent-of-pace step with a max below the min", () => {
+    const result = stepInputSchema.safeParse(
+      baseStep({
+        targetMin: null,
+        targetMax: null,
+        targetPacePercentBasis: "5k",
+        targetPacePercentMin: 95,
+        targetPacePercentMax: 90,
+      }),
+    );
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("stepInputsSchema", () => {

@@ -87,10 +87,27 @@ export const stepInputSchema = z
           path: ["targetPacePercentBasis"],
         });
       }
-      if ((step.targetPacePercentMin == null) !== (step.targetPacePercentMax == null)) {
+      // min-only is a legitimate value (an exact percent, or -- for a
+      // ceiling-pace day/step, see validatePacePercentRange's own comment
+      // in workout-distance.ts -- an open-ended "at most N%"), matching the
+      // DB's own program_day_steps_pace_percent_range_valid/
+      // scheduled_workout_steps_pace_percent_range_valid constraints, which
+      // never required a max. Only a max below the min is a real mistake.
+      if (
+        step.targetPacePercentMin != null &&
+        step.targetPacePercentMax != null &&
+        step.targetPacePercentMax < step.targetPacePercentMin
+      ) {
         ctx.addIssue({
           code: "custom",
-          message: "Enter both a low and high percent.",
+          message: "Maximum percent can't be less than the minimum.",
+          path: ["targetPacePercentMax"],
+        });
+      }
+      if (step.targetPacePercentMax != null && step.targetPacePercentMin == null) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Enter a minimum percent before a maximum.",
           path: ["targetPacePercentMax"],
         });
       }
