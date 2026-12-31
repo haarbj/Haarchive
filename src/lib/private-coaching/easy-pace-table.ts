@@ -6,19 +6,36 @@
 // day types -- a new, separate decision from framework-structure.ts's
 // "never guess" policy, not an extension of it.
 //
-// General phase anchors to 5K pace; Supportive/Specific anchor to marathon
-// pace -- phaseBasisFor is the one place that mapping lives, reused by both
-// the seed-time enrichment and the live backfill so neither can drift from
-// the other. Any phase this doesn't recognize (Base, Return to running,
-// Return to training, or anything future) defaults to 5k, on the reasoning
-// that every one of those is an early-build/recovery phase where an easy
-// day is naturally aerobic-effort-anchored, not marathon-specific -- see
-// the task's own Recovery addendum, which this default is what makes Jan
-// 25's "Return to training" Recovery days resolve sensibly at all.
-export type PaceBasis = "5k" | "marathon";
+// General phase anchors to 5K pace for every event; Supportive/Specific
+// anchor to the athlete's own race pace (marathon pace for a marathon
+// athlete, HMP for a half) -- phaseBasisFor is the one place that mapping
+// lives, reused by both the seed-time enrichment and the live backfill so
+// neither can drift from the other. Any phase this doesn't recognize
+// (Base, Return to running, Return to training, or anything future)
+// defaults to 5k, on the reasoning that every one of those is an
+// early-build/recovery phase where an easy day is naturally
+// aerobic-effort-anchored, not race-specific -- see the task's own
+// Recovery addendum, which this default is what makes Jan 25's "Return to
+// training" Recovery days resolve sensibly at all.
+// Widened from the original "5k" | "marathon" (Half-Marathon backend
+// work, Dec 2026) -- every consumer of PaceBasis already flows straight
+// into pace_percent_basis/target_pace_percent_basis, which is the DB's
+// own public.pace_reference enum (5k/10k/half/marathon, plus the 4 zone
+// keys never used here) -- so this type was already narrower than what
+// the schema and the resolution pipeline (computeProgramPaceTarget,
+// resolvePacePercent) support. No "10k" entry in BANDS yet (see below);
+// that's additive when a 10K framework actually needs one.
+export type PaceBasis = "5k" | "marathon" | "half";
 
-export function phaseBasisFor(phaseKey: string): PaceBasis {
-  return phaseKey === "Supportive" || phaseKey === "Specific" ? "marathon" : "5k";
+// raceBasis is the Supportive/Specific anchor for THIS athlete's actual
+// event -- "marathon" by default (every call site predating Half-Marathon
+// support passes nothing and keeps its exact old behavior), "half" for a
+// Canyon Half (or any future half-marathon framework) athlete. General
+// phase (and every phase this function doesn't recognize) still always
+// anchors to 5K regardless of event, per the target model: General bases
+// off 5K pace for every distance.
+export function phaseBasisFor(phaseKey: string, raceBasis: PaceBasis = "marathon"): PaceBasis {
+  return phaseKey === "Supportive" || phaseKey === "Specific" ? raceBasis : "5k";
 }
 
 export type EasyTablePercent = {
@@ -31,9 +48,22 @@ export type EasyTablePercent = {
   isCeiling: boolean;
 };
 
+// The "half" row is NOT an independently-published Davis Table 4.2
+// half-marathon band -- Davis doesn't publish one. It is MECHANICALLY
+// DERIVED from the marathon row via the target model's own stated
+// relationship (HMP = 105% MP; target pace = reference pace x (2 -
+// P/100)): solving reference_pace x (2 - P_mp/100) = HMP_pace x (2 -
+// P_hmp/100) with HMP_pace = MP_pace x (2 - 105/100) = 0.95 x MP_pace
+// gives P_hmp = 100 x (2 - (2 - P_mp/100) / 0.95) for every marathon
+// percentage. Flagging this explicitly for review/override rather than
+// treating it as settled: these are the first published "half-marathon
+// Table 4.2" numbers this codebase has ever shown anyone, derived (not
+// independently sourced) from a formula, not hand-verified against a
+// coaching source the way the marathon/5K rows were.
 const BANDS: Record<PaceBasis, { veryEasyCeiling: number; easy: [number, number]; moderate: [number, number]; strong: [number, number] }> = {
   "5k": { veryEasyCeiling: 50, easy: [50, 60], moderate: [65, 75], strong: [80, 85] },
   marathon: { veryEasyCeiling: 70, easy: [70, 80], moderate: [82, 90], strong: [95, 100] },
+  half: { veryEasyCeiling: 63.2, easy: [63.2, 73.7], moderate: [75.8, 84.2], strong: [89.5, 94.7] },
 };
 
 // Experimental, Brody-authored coaching adjustment -- NOT part of Davis

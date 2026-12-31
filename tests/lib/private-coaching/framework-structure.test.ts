@@ -56,6 +56,26 @@ describe("structureSession", () => {
     expect(structured.distanceMiMax).toBe(27.2);
   });
 
+  it("defaults to the marathon distance when no raceDistanceMi is passed -- every call site predating Half-Marathon support keeps its exact old behavior", () => {
+    const { structured } = structureSession("Marathon race");
+    expect(structured.distanceMiMin).toBe(26.2);
+  });
+
+  it("adds the HALF marathon's own distance on race day when raceDistanceMi is passed, plus any stated warm-up -- this is the bug that would have added a full marathon's distance onto a half marathon's race day", () => {
+    const { structured } = structureSession("1 mi progressive warm-up + 4 strides\nHalf marathon race", 13.1);
+    expect(structured.distanceMiMin).toBe(14.1);
+    expect(structured.distanceMiMax).toBe(14.1);
+  });
+
+  it("parses an HMP-basis percent clause the same way it parses 5k/MP -- the real regression this guards: a bare 'mp|marathon' basis alternation never matches 'HMP' at all, so this clause used to fail to parse", () => {
+    const { structured } = structureSession("1 mi progressive warm-up + 4 strides\n11–12 mi at 86–88% HMP\nNo cool-down");
+    expect(structured.steps).not.toBeNull();
+    const main = structured.steps!.find((s) => s.stepType === "main");
+    expect(main?.targetPacePercentBasis).toBe("half");
+    expect(main?.targetPacePercentMin).toBe(86);
+    expect(main?.targetPacePercentMax).toBe(88);
+  });
+
   it("resolves a continuous warm-up/main/cool-down structure stated entirely in miles", () => {
     const { structured, worksheetQuestion } = structureSession("2 mi progressive warm-up + 4 strides / 7 mi at 85% 5k / 2 mi easy cool-down");
     expect(structured.distanceMiMin).toBe(11);

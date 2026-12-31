@@ -2,13 +2,19 @@ import { describe, expect, it } from "vitest";
 import { phaseBasisFor, tableEasyPacePercentForDayLabel, isCeilingPaceDayLabel, isFemaleSex, EASY_TABLE_DAY_LABELS } from "@/lib/private-coaching/easy-pace-table";
 
 describe("phaseBasisFor", () => {
-  it("anchors Supportive and Specific to marathon pace", () => {
+  it("anchors Supportive and Specific to marathon pace when no raceBasis is passed -- every pre-Half-Marathon call site keeps its exact old behavior", () => {
     expect(phaseBasisFor("Supportive")).toBe("marathon");
     expect(phaseBasisFor("Specific")).toBe("marathon");
   });
 
-  it("defaults every other phase (General, Base, Return to running/training, and anything future) to 5k", () => {
+  it("anchors Supportive and Specific to whatever raceBasis is passed -- half for a half-marathon athlete", () => {
+    expect(phaseBasisFor("Supportive", "half")).toBe("half");
+    expect(phaseBasisFor("Specific", "half")).toBe("half");
+  });
+
+  it("defaults every other phase (General, Base, Return to running/training, and anything future) to 5k regardless of raceBasis -- General anchors to 5K for every event", () => {
     expect(phaseBasisFor("General")).toBe("5k");
+    expect(phaseBasisFor("General", "half")).toBe("5k");
     expect(phaseBasisFor("Base")).toBe("5k");
     expect(phaseBasisFor("Return to running")).toBe("5k");
     expect(phaseBasisFor("Return to training")).toBe("5k");
@@ -95,6 +101,34 @@ describe("tableEasyPacePercentForDayLabel -- female adjustment (isFemale=true)",
     for (const label of EASY_TABLE_DAY_LABELS) {
       expect(tableEasyPacePercentForDayLabel(label, "5k")).toEqual(tableEasyPacePercentForDayLabel(label, "5k", false));
     }
+  });
+});
+
+describe("tableEasyPacePercentForDayLabel -- half-marathon basis", () => {
+  // Mechanically derived from the marathon row via HMP = 105% MP (P_hmp =
+  // 100 * (2 - (2 - P_mp/100) / 0.95), see BANDS' own comment) -- not an
+  // independently-published Davis half-marathon band.
+  it("Very Easy / Recovery ceiling is 63.2% HMP, derived from marathon's 70%", () => {
+    expect(tableEasyPacePercentForDayLabel("Very Easy", "half")).toEqual({ basis: "half", min: 63.2, max: null, isCeiling: true });
+    expect(tableEasyPacePercentForDayLabel("Recovery", "half")).toEqual({ basis: "half", min: 63.2, max: null, isCeiling: true });
+  });
+
+  it("Easy band is 63.2-73.7% HMP, derived from marathon's 70-80%", () => {
+    expect(tableEasyPacePercentForDayLabel("Easy", "half")).toEqual({ basis: "half", min: 63.2, max: 73.7, isCeiling: false });
+  });
+
+  it("Moderate and Strong derive the same way, unaffected by sex", () => {
+    expect(tableEasyPacePercentForDayLabel("Moderate", "half")).toEqual({ basis: "half", min: 75.8, max: 84.2, isCeiling: false });
+    expect(tableEasyPacePercentForDayLabel("Strong", "half")).toEqual({ basis: "half", min: 89.5, max: 94.7, isCeiling: false });
+  });
+
+  it("Kenyan Progression spans the Easy floor to the Strong ceiling, same as 5k/marathon", () => {
+    expect(tableEasyPacePercentForDayLabel("Kenyan Progression Run", "half")).toEqual({ basis: "half", min: 63.2, max: 94.7, isCeiling: false });
+  });
+
+  it("the female sub-LT1 adjustment still applies to half-basis sub-LT1 zones the same way it does for 5k/marathon", () => {
+    expect(tableEasyPacePercentForDayLabel("Easy", "half", true)?.min).toBe(66.2);
+    expect(tableEasyPacePercentForDayLabel("Moderate", "half", true)?.min).toBe(75.8); // unaffected -- not a sub-LT1 zone
   });
 });
 

@@ -64,8 +64,8 @@ export type ProgramOption = {
   volumeVariants: ProgramOptionVolumeVariant[];
 };
 
-/** Derived from PHASE_PROFILES, not a separately hand-maintained list -- the five seeded frameworks whose authored weeks are Monday-first and need the start-date input snapped to a Monday. Every other program (recovery, race lead-in, crash course, hand-authored) is day-sequenced, not weekday-bound, and accepts any start date as-is. */
-const WEEKDAY_BOUND_FRAMEWORK_KEYS = new Set(PHASE_PROFILES.map((p) => p.key));
+/** Derived from PHASE_PROFILES, not a separately hand-maintained list -- the five seeded frameworks whose authored weeks are Monday-first and need the start-date input snapped to a Monday. Every other program (recovery, race lead-in, crash course, hand-authored) is day-sequenced, not weekday-bound, and accepts any start date as-is. PHASE_PROFILES itself stays scoped to its own real purpose (the five marathon volume-level profiles a NEW custom phase layout gets proposed against) -- a same-volume, different-event seeded framework like "canyon-half" is added here directly instead of being folded into that list, since it is not a sixth volume level. */
+const WEEKDAY_BOUND_FRAMEWORK_KEYS = new Set([...PHASE_PROFILES.map((p) => p.key), "canyon-half"]);
 
 // "5K"/"Marathon", not "5K Pace"/"Marathon Pace" -- PACE_REFERENCE_LABELS'
 // own wording reads naturally as a pace ("50-60% 5K Pace"), but awkwardly

@@ -1,0 +1,1653 @@
+{
+ "framework": "canyon-half",
+ "source_plan_name": "Breeze (half-marathon variant, designed Dec 31 2026)",
+ "source": "Marathon Excellence 18-week web PDF (marathonexcellence.com, imperial), cross-checked against Kindle screenshots; PDF wins on conflicts",
+ "distance": "half-marathon",
+ "duration_weeks": 18,
+ "variants": [
+  {
+   "id": "canyon-half-40",
+   "peak_mileage": 40,
+   "initial_mileage": 25
+  }
+ ],
+ "typical_goal_times": "1:35-2:15",
+ "recommended_for": "First-time half marathoners and developing runners building to 40 mpw; long runs capped at 13-14 mi, slightly over race distance. Derived from Canyon (Breeze) with John Davis principles: long run as a proportion of weekly volume, quality segments scaled to the shorter total, removed long-run miles redistributed to easy days so weekly load is preserved without extending the long run.",
+ "experience": "Little or no background in serious training; less than two years of running experience",
+ "phases": [
+  {
+   "name": "general",
+   "weeks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "supportive",
+   "weeks": [
+    11,
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "name": "specific",
+   "weeks": [
+    15,
+    16,
+    17,
+    18
+   ]
+  }
+ ],
+ "structural_features": [
+  "Single daily sessions only (no doubles); 7 running/off days per week",
+  "One variant: canyon-half-40, peak 40 mpw, initial 25 mpw",
+  "General phase uses % of 5k pace; supportive and specific phases use % of half-marathon pace (HMP)",
+  "Long runs capped at 13-14 mi in every week, including quality long runs and warm-up/cool-down mileage",
+  "Weeks 1-7 and 9 identical to Canyon-40 (long runs already at or under cap); weeks 8, 10, 11, 13, 15 long runs shortened to cap with removed miles redistributed to Monday/Friday easy days",
+  "Quality long-run segments scaled proportionally, preserving progression shape and finishing intensity",
+  "Down weeks at weeks 4, 8, and 12, preserved from Canyon",
+  "Peak mileage reached in week 7 (general); week 9 returns to peak before supportive phase",
+  "Specific phase uses mileage ranges so the athlete can adjust within the range to recover after big workouts",
+  "Race week authored for the half marathon: 13.1 mi race, reduced shakeout volume"
+ ],
+ "weeks": [
+  {
+   "week": 1,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "25"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–5 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n10 × 1.5 min at 100% 5k with 1 min jog\n0.5 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 3–5 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "3–5 mi easy progressing to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "10–11 mi easy through rolling hills",
+       "difficulty": "5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 1 is about learning the rhythm of Canyon without trying to prove anything. Monday's progression should start genuinely easy and build gradually, so the later miles feel purposeful rather than forced. That patience matters because you are teaching your body to change gears smoothly, not turning the first day into a race. Wednesday's short repetitions at 100% of 5k pace are for quick, relaxed mechanics. Run tall, keep your shoulders down, and jog the recoveries; if your form gets tense, you are pushing beyond the point of the session. Tuesday's strides serve the same purpose in a smaller dose. Keep Thursday and Sunday truly available as off days, especially if you are new to this volume. Saturday's rolling hills should stay easy by effort, with pace naturally slowing uphill and staying controlled downhill. Finishing week 1 feeling like you could have done a little more is exactly right."
+  },
+  {
+   "week": 2,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "29"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5 mi Kenyan-style progression run + 0.5 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–5 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n4 mi at 85% 5k\n0.5 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–5 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–5 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "11–12 mi easy through rolling hills",
+       "difficulty": "5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "This week adds a little volume while the work stays familiar, which lets you judge how you are absorbing the plan. Wednesday's 4 miles at 85% of 5k pace should feel steady and controlled, with breathing that is clearly elevated but not desperate. Settle in during the first mile instead of locking onto pace immediately, because a calm start usually produces the most even effort. Monday's progression and Saturday's rolling long run build durability from opposite directions: one teaches a gradual rise in effort, the other rewards patience on tired legs. Keep the easy days conversational and use Thursday off if soreness is lingering. This is also a fitness estimate review week. Look at whether the prescribed percentages have felt consistently manageable, consistently strained, or about right across several sessions. Make only a small adjustment based on that pattern. One unusually good or bad day is not enough evidence to move your estimate."
+  },
+  {
+   "week": 3,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "33"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6–7 × 3 min at 90% 5k with 1 min jog\n0.5 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n8 × 2 min at 100% 5k with 1.5 min jog\n0.5 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "3–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n9 mi at 70–75% 5k\nNo cool-down",
+       "difficulty": "7–8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 3 is denser, with quality on Monday and Wednesday and a substantial Saturday run, so your easy running has to protect the key work. Monday's repetitions at 90% of 5k pace should feel strong but repeatable, with the jog recoveries kept honest rather than turning into standing around. Wednesday moves to 100% of 5k pace in shorter repetitions. Think quick feet and relaxed arms, and let the pace come from rhythm instead of straining. Thursday is very easy for a reason: it sits between that session and the weekend, and running it too hard quietly steals from Saturday. Saturday's 9 miles at 70 to 75% of 5k pace is sustained aerobic work, so start at the conservative end and let the effort settle. Choose the low end of the easy ranges if your legs feel heavy. In Canyon, protecting the next quality day is usually smarter than adding miles."
+  },
+  {
+   "week": 4,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "30"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "3–5 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–6 mi easy to moderate with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n5 mi at 85% 5k\nNo cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–5 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6 mi Kenyan-style progression run + 1 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Mileage steps back this week so the first three weeks can actually sink in. That reduction is part of training, not lost fitness, because adaptation happens when stress and recovery are paired. Wednesday's 5 miles at 85% of 5k pace is the main sustained effort. Aim for a smooth, even rhythm and resist the urge to make the final mile a test. Saturday's progression run should also build gradually, finishing with purpose while still leaving you in control. Keep Monday and Friday easy, take Thursday off if you need it, and let Tuesday's strides remind your legs how to move quickly without adding fatigue. Review your fitness estimate again at the end of the week. Compare how the steady work and progression felt with week 2, and consider sleep, soreness, and how quickly you recovered. Adjust only if the same signal has shown up repeatedly."
+  },
+  {
+   "week": 5,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "34"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n7–8 × 3 min at 90–92% 5k with 45 sec jog\n1 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n3 × (3 min at 100% 5k, 1.5 min jog, 2 min at 102% 5k, 3 min jog)\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy progressing to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "13–14 mi easy through rolling hills",
+       "difficulty": "6/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The load builds again, and Wednesday is the session that asks the most of you. The mix of 100% and 102% of 5k pace is meant to challenge your ability to stay composed when the pace changes. Run the first repetition with restraint, because going out too hard makes the later pace changes feel chaotic instead of controlled. Monday's longer repetitions at 90 to 92% of 5k pace build the strength underneath that speed, so keep them even and use the short jog recoveries to reset your breathing and form. Saturday's 13 to 14 miles through rolling hills is long enough to practice taking in fluid and fuel before you feel depleted. Start early and use products you tolerate well, since race fueling is a skill you build gradually. Keep Thursday very easy or off, and let Friday progress only if your legs feel responsive."
+  },
+  {
+   "week": 6,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "37"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n2 sets of (6 × 500m at 95% 5k with 30 sec walk), with 4 min walk between sets\n1 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n6 mi at 85% 5k\n0.5 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7 mi Kenyan-style progression run + 1 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 6 combines short repetitions, sustained running, and a progression, so each quality day has a different job. Monday's 500 meter repetitions at 95% of 5k pace should feel brisk and smooth, with the walk recoveries giving you enough reset to keep your mechanics clean. Do not turn the short distance into an all-out sprint; controlled speed is what transfers. Wednesday's 6 miles at 85% of 5k pace asks for patience over a longer stretch. Settle into effort early and check that your breathing and stride stay steady rather than gradually tightening. Saturday's progression run then teaches you to raise effort on legs that already carry the week. Build gradually and finish strong without sprinting. The surrounding easy days are not filler. Keep them easy enough that you arrive at each key session ready to execute it well."
+  },
+  {
+   "week": 7,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "40"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n4–5 × 5 min at 90–92% 5k with 1 min jog\n1 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n7 × 1 km at 95% 5k with 2 min jog\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–7 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6–8 mi easy progressing to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n11–12 mi at 75–80% 5k\nNo cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "This is the first week at peak Canyon mileage, so respect the total load even when individual sessions look manageable. Monday's 5 minute repetitions at 90 to 92% of 5k pace reward even pacing. Start the first one slightly conservatively, because repeatability across the set matters more than one fast repetition. Wednesday's kilometer repetitions at 95% of 5k pace are sharper, so use the jog recoveries to relax your shoulders and restore your rhythm. Saturday's 11 to 12 miles at 75 to 80% of 5k pace is a serious sustained effort after a full week. Begin patiently, fuel and drink as you would on a long run, and keep the effort steady rather than chasing pace on every rise. Friday can progress toward moderate only if you feel good. If fatigue is accumulating, use the low end of ranges and keep Thursday very easy."
+  },
+  {
+   "week": 8,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "36"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi very easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n3 sets of: (3 min at 98% 5k, 1 min jog, 3 min at 100–102% 5k, 4 min walk/jog)\n1 mi easy cool-down",
+       "difficulty": "8.5–9/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–5 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "7–8 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "13–14 mi easy through rolling hills",
+       "difficulty": "6/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Total mileage drops this week, but Tuesday is one of the hardest sessions so far. The two paces inside each set ask you to stay organized as effort rises, so run the opening 3 minutes with discipline and keep your form together when the pace moves to 100 to 102% of 5k pace. The longer recovery between sets is there to help you repeat quality, not to invite a harder start. Wednesday off or very easy is important after that work. Saturday's 13 to 14 miles through rolling hills then shifts the focus back to durability. Keep it easy by effort, take fuel and fluid early, and let the hills slow you naturally. Review your fitness estimate this week with Tuesday and the long run in mind. Ask whether hard efforts are repeatable and whether easy days still feel easy. Small, evidence-based changes are enough."
+  },
+  {
+   "week": 9,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "40"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n4–5 sets of (1200m at 90–92% 5k, 400m at 75% 5k)\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6 mi Kenyan-style progression run + 1 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–8 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n5–6 × 2 km at 86–88% 5k with 2 min walk\n1 mi easy cool-down",
+       "difficulty": "7.5–8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 9 returns to peak mileage and introduces float recoveries that keep you moving between faster segments. On Tuesday, the 400 meter portions at 75% of 5k pace are not a collapse into shuffling. Stay tall, keep your cadence up, and let your breathing come down while you continue to run with purpose. That skill matters in a half marathon, where you need to recover without fully stopping your rhythm. Thursday's progression run should build gradually and stay controlled, especially with Saturday ahead. Saturday's 2 kilometer repetitions at 86 to 88% of 5k pace are sustained and demanding, so pace the first one carefully and use the walk recoveries to reset. Keep Monday, Wednesday, and Friday genuinely easy. At this mileage, adding extra running because you feel good one afternoon can compromise the sessions that drive adaptation."
+  },
+  {
+   "week": 10,
+   "phase": "general",
+   "goal_mileage": {
+    "canyon-half-40": "40"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–8 mi very easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n4 × 1.5 km at 95% 5k with 3–4 min jog\n1 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 3–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n7–8 mi at 85% 5k\nNo cool-down",
+       "difficulty": "7.5–8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "13–14 mi easy through rolling hills",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 10 closes the general phase at peak mileage, with durability as the main theme. Tuesday's 1.5 kilometer repetitions at 95% of 5k pace should feel strong and controlled, with generous jog recoveries that let each repetition look similar. Avoid turning the last one into a race; leaving a small reserve protects Thursday and Saturday. Thursday's 7 to 8 miles at 85% of 5k pace is sustained work on legs that are not completely fresh, so settle in gradually and judge effort as much as pace, especially when conditions are tough. Saturday's 13 to 14 miles through rolling hills is the longest run yet. Start conservatively, fuel and drink early, and keep downhill running controlled to limit muscle damage. Take Wednesday off or very easy without guilt. You are preparing to shift toward half marathon pace work, and arriving healthy matters more than squeezing in miles."
+  },
+  {
+   "week": 11,
+   "phase": "supportive",
+   "goal_mileage": {
+    "canyon-half-40": "40"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n3–4 sets of: (1600m at 90–92% 5k, 400m at 75% 5k)\n1 mi easy cool-down",
+       "difficulty": "8–8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6 mi Kenyan-style progression run with optional fast finish + 1 mi easy cool-down",
+       "difficulty": "7–8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "6–8 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n11–12 mi at 86–88% HMP\nNo cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The supportive phase begins, and Saturday brings your first long run anchored to half marathon pace. The 11 to 12 miles at 86 to 88% of half marathon pace should feel purposeful but sustainable, clearly below race effort yet more focused than an easy long run. Start patiently, practice your fueling and drinking routine, and notice how your shoes and clothing feel over the full distance. Tuesday's float session keeps some faster running in the week. Keep the 400 meter floats active and relaxed so you learn to recover while still moving well. Thursday's progression has an optional fast finish, and optional means exactly that. Use it only if your form is strong and the earlier miles stayed controlled. Review your fitness estimate now that half marathon pace is becoming central. Judge it by sustained effort and recovery, not by whether one segment felt exciting. Practice fueling at 30 to 45 grams of carbohydrate per hour on this long run."
+  },
+  {
+   "week": 12,
+   "phase": "supportive",
+   "goal_mileage": {
+    "canyon-half-40": "36"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n2 sets of (2 km at 103% HMP, 1 km at 107% HMP) with 3 min jog within sets and 4 min jog between sets\n1 mi easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–5 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy progressing to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n6–7 × (1 km at 95–97% HMP, 1 km at 81% HMP)\n1 mi very easy cool-down",
+       "difficulty": "8/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Mileage steps back, but the half marathon pace work becomes more varied. Wednesday's segments at 103% and 107% of half marathon pace are well above race pace, so precision and restraint matter. Run them smoothly, use the jog recoveries fully, and do not let the faster kilometer become a sprint. The goal is to make half marathon pace feel more manageable by comparison while building strength at higher speeds. Saturday's alternating kilometers pair 95 to 97% of half marathon pace with 81% of half marathon pace. Treat the faster kilometers as controlled race rhythm and the slower kilometers as active recovery, not as a chance to surge or shut down completely. Keep your cadence and posture consistent through both. Thursday off or very easy helps you absorb the week. If the faster work feels ragged, choose the conservative end of future ranges rather than forcing pace."
+  },
+  {
+   "week": 13,
+   "phase": "supportive",
+   "goal_mileage": {
+    "canyon-half-40": "40"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy progressing to moderate with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n7 × (1 km at 100% HMP, 1 km at 76% HMP)\n1 mi easy cool-down",
+       "difficulty": "8–8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n12–13 mi at 88–90% HMP\nNo cool-down",
+       "difficulty": "8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 13 returns to peak mileage with a long run that closely supports half marathon demands. Saturday's 12 to 13 miles at 88 to 90% of half marathon pace should be steady, fueled, and patient. Because the effort is below race pace, you should finish feeling worked but not emptied. Practice the timing of gels or other fuel and fluids you plan to use on race day, and pay attention to any shoe or clothing issues while there is still time to address them. Wednesday's alternating kilometers at 100% and 76% of half marathon pace teach a bigger change of gears. Run the faster kilometer with control, then truly ease into the slower one so the next repetition can be quality. Keep the easy days easy and take Thursday off if needed. Review your fitness estimate after Saturday, weighing sustained control and next-day recovery more than a single split. Practice fueling at 30 to 45 grams of carbohydrate per hour, building toward race intake."
+  },
+  {
+   "week": 14,
+   "phase": "supportive",
+   "goal_mileage": {
+    "canyon-half-40": "40"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–7 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy progressing to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n(3 × 2 km at 103% HMP with 4 min jog); then at the end, 1 km at 105–107% HMP\n1 mi easy cool-down",
+       "difficulty": "8–8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–8 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n4–5 × (2 km at 95% HMP, 1 km at 81% HMP)\n0.5 mi easy cool-down",
+       "difficulty": "8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 3–4 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "This is another peak week, and Saturday is a major half-marathon-specific endurance session. The repeated 2 kilometer segments at 95% of half marathon pace, separated by 1 kilometer at 81% of half marathon pace, ask you to return to race rhythm again and again on accumulating fatigue. Start the first segment conservatively, fuel early, and keep the recovery kilometers honest but relaxed. If you surge to prove fitness early, the later segments will expose it. Wednesday's 2 kilometer repetitions at 103% of half marathon pace build strength above race pace, with a final kilometer at 105 to 107% of half marathon pace that should stay smooth rather than desperate. Protect Thursday and Friday so Saturday can be executed well. Sunday is off or very easy; choose off if soreness or fatigue is significant. In Canyon, recovery is how peak weeks become progress."
+  },
+  {
+   "week": 15,
+   "phase": "specific",
+   "goal_mileage": {
+    "canyon-half-40": "35–40"
+   },
+   "revise_fitness_estimate": true,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–7 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy to moderate",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n3.5–5 mi at 100% HMP\n1 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–6 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive + 4 strides\n3 mi at 85% HMP, 3 mi at 87% HMP,\n3 mi at 89% HMP, 2–3 mi at 92% HMP\nNo cool-down",
+       "difficulty": "9–9.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The specific phase starts with the biggest race simulation of the plan. Saturday builds from 85% of half marathon pace through 87% and 89%, finishing with 2 to 3 miles at 92% of half marathon pace. That gradual rise is the point, so do not rush the early miles to bank time. Treat the day like a rehearsal: use your planned race shoes, clothing, fuel, and fluids, start fueling early, and notice what needs adjusting while you still have time. Wednesday's 3.5 to 5 miles at 100% of half marathon pace should feel controlled and leave you ready for Saturday, not compete with it. Keep the other days easy and take Thursday off if needed. Review your fitness estimate after Saturday with fresh eyes. Base any change on how the full progression unfolded and how you recovered, not on the final miles alone. This is a time for clarity, not wishful thinking. Rehearse race fueling at 50 to 60 grams of carbohydrate per hour."
+  },
+  {
+   "week": 16,
+   "phase": "specific",
+   "goal_mileage": {
+    "canyon-half-40": "35–40"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n10–12 × 500m at 103–105% HMP with 30–45 sec walk\n1 mi easy cool-down",
+       "difficulty": "7/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n5 km at 98% HMP, 1 km easy (65–75% HMP)\n4 km at 100% HMP, 1 km easy\n3 km at 100% HMP, 1 km easy\n2 km at 100–102% HMP, 1 km easy\n1 km at 101–102% HMP\n0.5 mi easy cool-down",
+       "difficulty": "8.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Week 16 keeps the focus on half marathon pace while reducing the sense of grinding through one continuous block. Saturday's descending segments at around 100% of half marathon pace, separated by easy kilometers, practice returning to race rhythm after brief relief. Each time you come back to half marathon pace, settle in over the first part of the segment instead of surging to make up for the easy kilometer. That calm re-entry is valuable on race day after aid stations, turns, or hills. Use your planned fueling routine and race shoes again so the details become familiar. Wednesday's short 500 meter repetitions at 103 to 105% of half marathon pace are for leg speed and form, with walk recoveries that keep them crisp. Keep the easy days truly easy. You are close enough to the race that freshness and confidence matter as much as fitness."
+  },
+  {
+   "week": 17,
+   "phase": "specific",
+   "goal_mileage": {
+    "canyon-half-40": "30–35"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n5 × (1 km at 98% HMP, 1 km at 82% HMP)\n1 mi easy cool-down",
+       "difficulty": "7.5/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–7 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\n3–4 × 2 mi at 100% HMP with 2–3 min jog\n0.5 mi easy cool-down",
+       "difficulty": "5–6/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "The taper is underway, even though the week still contains meaningful half marathon pace work. Saturday's 3 to 4 repetitions of 2 miles at 100% of half marathon pace should feel like a reminder of race rhythm, not a final exam. Run them smoothly, use the jog recoveries, and finish knowing you could have done more. That reserve is intentional, because fitness is built and now you are letting fatigue fall away. Wednesday's alternating kilometers at 98% and 82% of half marathon pace keep your legs responsive without creating deep tiredness. Keep the faster kilometers controlled and the slower ones relaxed. Use this week for final practical checks: race shoes you trust, clothing you have tested, and fuel you know you tolerate. Do not add miles to calm nerves. Extra running now is more likely to dull you than help you."
+  },
+  {
+   "week": 18,
+   "phase": "specific",
+   "goal_mileage": {
+    "canyon-half-40": "n/a"
+   },
+   "revise_fitness_estimate": false,
+   "days": [
+    {
+     "day": "M",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–7 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "5–6 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "W",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1.5 mi progressive warm-up + 4 strides\n5–6 × 3 min at 100–103% HMP with 1 min jog\n1 mi easy cool-down",
+       "difficulty": "6/10",
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "T",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "Off or 4–6 mi very easy to easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "F",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "4–6 mi easy",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "3–4 mi easy with 4 × 20 sec strides",
+       "difficulty": null,
+       "optional": false
+      }
+     ]
+    },
+    {
+     "day": "S",
+     "sessions": [
+      {
+       "slot": "single",
+       "workout": "1 mi progressive warm-up + 4 strides\nHalf marathon race",
+       "difficulty": "10/10",
+       "optional": false
+      }
+     ]
+    }
+   ],
+   "notes": "Race week is about arriving fresh, organized, and calm. Monday and Tuesday stay easy, Wednesday's short repetitions at 100 to 103% of half marathon pace simply remind your legs how to turn over, and Thursday can be off if that helps you feel rested. Friday is easy, Saturday is a short shakeout with strides, and Sunday is the half marathon. If your race is on Saturday instead, shift the whole week one day earlier so the shakeout falls on Friday and the spacing stays the same. Do not squeeze missed running into the final days. Sleep, regular meals, and familiar foods matter more than any last workout, and nothing new should appear in your shoes, clothing, or fueling plan. On race day, start more conservatively than feels necessary, take fuel and fluid early, and let the effort build gradually. Patience early gives you the chance to run strongly late."
+  }
+ ],
+ "conflicts_resolved": [
+  "Half variant designed Dec 31, 2026 from canyon.json supplied by Brody. Pace basis: HMP in supportive/specific. Removed long-run miles redistributed to easy days; weekly goal mileage unchanged from canyon-40."
+ ]
+}

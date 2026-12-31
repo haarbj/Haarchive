@@ -14,9 +14,14 @@ import { FormError } from "@/components/ui/form-error";
 
 const fieldClass = `w-full ${baseFieldClass}`;
 
-export type FitnessEstimateRow = { referenceKey: "5k" | "marathon"; estimatedTimeS: number; updatedAt: string };
+// Widened to include "half" (Half-Marathon backend work, Dec 2026) --
+// Supportive/Specific phase workouts on a half-marathon program resolve
+// their percent-of-pace prescriptions against this exact estimate, the
+// same way marathon programs already resolve against the "marathon" row.
+export type FitnessEstimateKey = "5k" | "marathon" | "half";
+export type FitnessEstimateRow = { referenceKey: FitnessEstimateKey; estimatedTimeS: number; updatedAt: string };
 
-const DISTANCE_LABELS: Record<"5k" | "marathon", string> = { "5k": "5K", marathon: "Marathon" };
+const DISTANCE_LABELS: Record<FitnessEstimateKey, string> = { "5k": "5K", marathon: "Marathon", half: "Half Marathon" };
 
 function EstimateForm({
   referenceKey,
@@ -24,7 +29,7 @@ function EstimateForm({
   suggestion,
   onSaved,
 }: {
-  referenceKey: "5k" | "marathon";
+  referenceKey: FitnessEstimateKey;
   existing: FitnessEstimateRow | undefined;
   suggestion?: FitnessEstimateSuggestion | null;
   onSaved: () => void;
@@ -83,7 +88,7 @@ function EstimateRow({
   suggestion,
   readOnly,
 }: {
-  referenceKey: "5k" | "marathon";
+  referenceKey: FitnessEstimateKey;
   existing: FitnessEstimateRow | undefined;
   suggestion?: FitnessEstimateSuggestion | null;
   readOnly?: boolean;
@@ -168,6 +173,7 @@ export function FitnessEstimatesSection({
   return (
     <div className="space-y-3">
       <EstimateRow referenceKey="5k" existing={byKey.get("5k")} suggestion={suggestions?.["5k"]} readOnly={readOnly} />
+      <EstimateRow referenceKey="half" existing={byKey.get("half")} readOnly={readOnly} />
       <EstimateRow referenceKey="marathon" existing={byKey.get("marathon")} suggestion={suggestions?.marathon} readOnly={readOnly} />
       {!readOnly ? (
         <p className="text-xs text-zinc-600 dark:text-zinc-300">

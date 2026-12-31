@@ -155,6 +155,24 @@ describe("getWorkoutGlossaryEntry", () => {
     expect(getWorkoutGlossaryEntry("Hill Sprints")?.coachAssignOnly).toBe(true);
     expect(getWorkoutGlossaryEntry("Strides")?.coachAssignOnly).toBeUndefined();
   });
+
+  // Half-marathon support (Dec 2026): the Supportive/Specific race-pace
+  // entries each get a "half" counterpart at the same thresholds as their
+  // marathon equivalent, with dedicated HMP-correct copy (not a text
+  // substitution on the marathon entry) -- see each new entry's own
+  // comment in workout-glossary.ts for why.
+  it("resolves half-marathon-basis Supportive/Specific stimuli to their own entries", () => {
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "half", min: 86, max: 88 })?.id).toBe("long-fast-90-half");
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "half", min: 88, max: 90 })?.id).toBe("long-fast-90-half");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "half", min: 103, max: 107 })?.id).toBe("alternating-km-105-half");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "half", min: 95, max: 100 })?.id).toBe("alternating-km-100-half");
+    expect(getWorkoutGlossaryEntry("Steady State", { basis: "half", min: 100, max: 100 })?.id).toBe("fast-continuous-100-half");
+  });
+
+  it("keeps half-basis entries from leaking into the marathon-basis rules at the same labels/thresholds, and vice versa", () => {
+    expect(getWorkoutGlossaryEntry("Quality LR", { basis: "marathon", min: 88, max: 90 })?.id).toBe("long-fast-90");
+    expect(getWorkoutGlossaryEntry("Intervals", { basis: "marathon", min: 103, max: 107 })?.id).toBe("alternating-km-105");
+  });
 });
 
 describe("WORKOUT_GLOSSARY", () => {

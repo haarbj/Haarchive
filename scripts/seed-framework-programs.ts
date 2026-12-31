@@ -39,12 +39,12 @@ import {
   type RawCrashCourse,
   type RawFramework,
 } from "@/lib/private-coaching/framework-seed";
-import { attachFrameworkStructure, type WorksheetEntry } from "@/lib/private-coaching/framework-structure";
+import { attachFrameworkStructure, raceBasisFor, type WorksheetEntry } from "@/lib/private-coaching/framework-structure";
 import { enrichSeedDaysWithEasyPacePercentages } from "@/lib/private-coaching/easy-pace-seed-enrichment";
 import { MILE_METERS } from "@/lib/race-distances";
 import { writeLabelingWorksheet } from "./labeling-worksheet";
 
-const FRAMEWORK_KEYS = ["canyon", "mesa", "ridge", "peak", "summit"] as const;
+const FRAMEWORK_KEYS = ["canyon", "canyon-half", "mesa", "ridge", "peak", "summit"] as const;
 const SEED_DIR = path.join(process.cwd(), "scripts/data/framework-seeds");
 // Supabase rejects very large single inserts; the biggest framework
 // (Summit) is 211 day rows, so day/volume writes are chunked.
@@ -354,7 +354,7 @@ async function main() {
     // none (Very Easy/Easy/Easy+Strides/Moderate/Strong/Kenyan Progression),
     // see easy-pace-seed-enrichment.ts's own header. Runs after the parser
     // merge above so it never overrides a source-stated percent.
-    return { ...plan, days: enrichSeedDaysWithEasyPacePercentages(plan.days) };
+    return { ...plan, days: enrichSeedDaysWithEasyPacePercentages(plan.days, raceBasisFor(raw.distance)) };
   });
   if (flag("crash-course")) {
     plans.push(

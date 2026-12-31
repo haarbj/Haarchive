@@ -61,7 +61,10 @@ import { MILE_METERS } from "@/lib/race-distances";
 import type { FrameworkSeedPlan, RawFramework, RawFrameworkSession } from "@/lib/private-coaching/framework-seed";
 import { lookupHandOverride } from "@/lib/private-coaching/framework-structure-overrides";
 
-export type PaceBasis = "5k" | "marathon";
+// Widened from "5k" | "marathon" for Half-Marathon support (Dec 2026) --
+// flows straight into target_pace_percent_basis, the DB's own
+// public.pace_reference enum, which already allows "half"/"10k".
+export type PaceBasis = "5k" | "marathon" | "half";
 
 export type SeedDayStep = {
   stepOrder: number;
@@ -119,6 +122,30 @@ export type WorksheetEntry = {
 };
 
 const MARATHON_DISTANCE_MI = 26.2;
+const HALF_MARATHON_DISTANCE_MI = 13.1;
+
+// raw.distance's own value ("marathon", "half-marathon", ...) is what
+// decides which colloquial race distance a bare "<warmup> + <event> race"
+// day's total resolves to -- this was hardcoded to the marathon constant
+// before Half-Marathon support (Dec 2026), silently adding a full
+// marathon's distance onto a half marathon's race day. Defaults to the
+// marathon constant so every call site this predates (every seed that
+// never passed a distance, and any that passes an unrecognized one)
+// keeps its exact old behavior.
+function raceDistanceMiFor(distance: string | undefined): number {
+  if (distance === "half-marathon") return HALF_MARATHON_DISTANCE_MI;
+  return MARATHON_DISTANCE_MI;
+}
+
+// The Supportive/Specific race-pace anchor a seed's own raw.distance
+// implies -- the one place the seed pipeline (scripts/seed-framework-
+// programs.ts) and this module's own race-day distance resolve the same
+// "what event is this framework for" fact from the same source field, so
+// neither can drift from the other.
+export function raceBasisFor(distance: string | undefined): PaceBasis {
+  if (distance === "half-marathon") return "half";
+  return "marathon";
+}
 
 function mi(n: number): number {
   return Math.round(n * 100) / 100;
@@ -176,9 +203,14 @@ function isMarathonRaceDay(text: string): boolean {
 // Built via the RegExp constructor rather than a literal -- this project's
 // tsconfig target (ES2017) predates TS's support for named-group literal
 // regex syntax, though the runtime itself handles named groups fine.
-const PACE_BASIS_PATTERN = new RegExp("~?(?<pctLo>\\d[\\d.]*)(?:\\s*[-–—]\\s*(?<pctHi>\\d[\\d.]*))?%\\s*(?<basis>5k|mp|marathon)\\b", "i");
+const PACE_BASIS_PATTERN = new RegExp("~?(?<pctLo>\\d[\\d.]*)(?:\\s*[-–—]\\s*(?<pctHi>\\d[\\d.]*))?%\\s*(?<basis>5k|hmp|mp|marathon)\\b", "i");
 
+// "hmp" is checked first and matched exactly -- the literal substring
+// "hmp" also contains "mp", so the fall-through /mp|marathon/i check
+// below would otherwise misclassify a matched "HMP" token as basis
+// "marathon" instead of "half".
 function paceBasisOf(label: string): PaceBasis {
+  if (/^hmp$/i.test(label)) return "half";
   return /mp|marathon/i.test(label) ? "marathon" : "5k";
 }
 
@@ -439,7 +471,10 @@ function parseQualitySession(clauses: string[]): StructuredDay | null {
  * optional worksheet question when something about the day needs Brody's
  * own judgment.
  */
-export function structureSession(workout: string): { structured: StructuredDay; worksheetQuestion: string | null } {
+export function structureSession(
+  workout: string,
+  raceDistanceMi: number = MARATHON_DISTANCE_MI,
+): { structured: StructuredDay; worksheetQuestion: string | null } {
   const text = workout.trim();
 
   if (isOff(text)) return { structured: { distanceMiMin: null, distanceMiMax: null, steps: null }, worksheetQuestion: null };
@@ -458,8 +493,8 @@ export function structureSession(workout: string): { structured: StructuredDay; 
     if (isMarathonRaceDay(text)) {
       const others = text.replace(/marathon race/i, "");
       const rest = sumDistanceTokens(others);
-      const min = mi((rest?.min ?? 0) + MARATHON_DISTANCE_MI);
-      const max = mi((rest?.max ?? 0) + MARATHON_DISTANCE_MI);
+      const min = mi((rest?.min ?? 0) + raceDistanceMi);
+      const max = mi((rest?.max ?? 0) + raceDistanceMi);
       return { structured: { distanceMiMin: min, distanceMiMax: max, steps: null }, worksheetQuestion: null };
     }
     const sum = sumDistanceTokens(text);
@@ -499,6 +534,7 @@ export function structureFramework(raw: RawFramework): { structured: StructuredD
   const structured: StructuredDay[] = [];
   const worksheet: WorksheetEntry[] = [];
   const programName = raw.framework.trim();
+  const raceDistanceMi = raceDistanceMiFor(raw.distance);
 
   for (const week of raw.weeks) {
     week.days.forEach((day, dayIndex) => {
@@ -514,7 +550,7 @@ export function structureFramework(raw: RawFramework): { structured: StructuredD
           continue;
         }
 
-        const { structured: day1, worksheetQuestion } = structureSession(workoutText);
+        const { structured: day1, worksheetQuestion } = structureSession(workoutText, raceDistanceMi);
         structured.push(day1);
         if (worksheetQuestion) {
           worksheet.push({

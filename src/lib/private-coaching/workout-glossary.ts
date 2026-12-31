@@ -290,6 +290,17 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "Resilience, directly: glycogen-depletion resistance, muscle-damage resistance and central-fatigue resistance all at once. Resilience is the missing ingredient for runners who race a strong 5K and then fade badly over the last six miles of a marathon.",
   },
   {
+    id: "long-fast-90-half",
+    name: "Long fast run at 86-90% of half marathon pace",
+    phase: "supportive",
+    whatItIs:
+      "A long run with a large block of it in the high-80s percent of half marathon pace. This is the half-marathon equivalent of the single best race-prep session there is.",
+    howToExecute:
+      "It is deceptively comfortable early and genuinely demanding by the end, so the discipline is holding the early pace down to the prescribed one rather than drifting faster because it feels easy. Over the phase, progress by extending the fast portion before nudging the pace up.",
+    whatItBuilds:
+      "Resilience, directly: glycogen-depletion resistance, muscle-damage resistance and central-fatigue resistance all at once -- the missing ingredient for runners who race a strong 5K and then fade over the second half of a half marathon.",
+  },
+  {
     id: "long-fast-stepwise",
     name: "Stepwise long fast run",
     phase: "supportive",
@@ -318,6 +329,17 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "Control both halves. The temptation is to run the fast kilometers too fast and then limp through the recoveries, which turns a sustainable session into an unsustainable one. The recoveries are part of the workout.",
     whatItBuilds:
       "Lactate shuttling and resilience. The fast recoveries are the ingredient that makes this different from ordinary intervals: clearing and reusing lactate while still running quickly is the trainable skill here.",
+  },
+  {
+    id: "alternating-km-105-half",
+    name: "Alternating kilometers at 103-107% of half marathon pace",
+    phase: "supportive",
+    whatItIs:
+      "Repeats well above half marathon pace, alternating with recovery kilometers that are themselves run at a real pace rather than jogged.",
+    howToExecute:
+      "Control both halves. The temptation is to run the fast kilometers too fast and then limp through the recoveries, which turns a sustainable session into an unsustainable one. The recoveries are part of the workout.",
+    whatItBuilds:
+      "Lactate shuttling and resilience above race pace. The fast recoveries are the ingredient that makes this different from ordinary intervals: clearing and reusing lactate while still running quickly is the trainable skill here.",
   },
   {
     id: "fast-continuous-105",
@@ -364,6 +386,28 @@ export const WORKOUT_GLOSSARY: WorkoutGlossaryEntry[] = [
       "The progression holds the total volume constant while lengthening the blocks, for example eight sets of two kilometers plus one, then six sets of three plus one, then five sets of four plus one. It should be challenging but not exhausting. Visualizing the race while you run it is genuinely useful here, because the pace is the one you will be holding on the day.",
     whatItBuilds:
       "Resilience and economy exactly at race pace. It is also the honesty mechanism of the whole cycle: you cannot fake this session, so an optimistic marathon pace estimate gets exposed here rather than at mile 18.",
+  },
+  {
+    id: "alternating-km-100-half",
+    name: "Alternating kilometers at 95-100% of half marathon pace",
+    phase: "specific",
+    whatItIs:
+      "The bread-and-butter half-marathon-pace session: blocks at or near goal half marathon pace alternating with steady recovery kilometers.",
+    howToExecute:
+      "Keep the total volume constant while the blocks themselves lengthen as the phase goes on. It should be challenging but not exhausting. Visualizing the race while you run it is genuinely useful here, because the pace is the one you will be holding on the day.",
+    whatItBuilds:
+      "Resilience and economy exactly at race pace. It is also the honesty mechanism of the whole cycle: you cannot fake this session, so an optimistic half-marathon-pace estimate gets exposed here rather than mid-race.",
+  },
+  {
+    id: "fast-continuous-100-half",
+    name: "Fast continuous run at 100% of half marathon pace",
+    phase: "specific",
+    whatItIs:
+      "An uninterrupted run at goal half marathon pace. No repeats, no recoveries, nowhere to hide.",
+    howToExecute:
+      "Settle into the pace early and hold it. This session doubles as a reality check on your fitness estimate: being gassed early means the estimate is optimistic, and the right response is to revise the estimate rather than to tough out the rest.",
+    whatItBuilds:
+      "Resilience and economy at race pace, and a trustworthy basis for the race plan itself.",
   },
   {
     id: "fast-continuous-100",
@@ -478,12 +522,21 @@ const MATCH_RULES: MatchRule[] = [
   { entryId: "long-repeats-110", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 106.5 },
   { entryId: "alternating-km-105", labels: INTERVAL_LABELS, basis: "marathon", percentMin: 102.5, percentMax: 106.5 },
   { entryId: "alternating-km-100", labels: INTERVAL_LABELS, basis: "marathon", percentMax: 102.5 },
+  // Half-marathon counterparts, same thresholds as the marathon rules
+  // directly above -- Canyon Half states its own percentages against HMP
+  // at the same numeric bands Canyon Marathon uses against MP (e.g.
+  // 103-107% HMP, not some HMP-specific recalculation), so no new
+  // boundary math, just a parallel basis.
+  { entryId: "alternating-km-105-half", labels: INTERVAL_LABELS, basis: "half", percentMin: 102.5, percentMax: 106.5 },
+  { entryId: "alternating-km-100-half", labels: INTERVAL_LABELS, basis: "half", percentMax: 102.5 },
   { entryId: "cruise-intervals", labels: STEADY_LABELS, basis: "5k", percentMin: 87.5 },
   { entryId: "strong-run", labels: STEADY_LABELS, basis: "5k", percentMax: 87.5 },
   { entryId: "fast-continuous-105", labels: STEADY_LABELS, basis: "marathon", percentMin: 102.5 },
   { entryId: "fast-continuous-100", labels: STEADY_LABELS, basis: "marathon", percentMax: 102.5 },
+  { entryId: "fast-continuous-100-half", labels: STEADY_LABELS, basis: "half", percentMax: 102.5 },
   { entryId: "long-fast-95", labels: LONG_LABELS, basis: "marathon", percentMin: 92.5 },
   { entryId: "long-fast-90", labels: LONG_LABELS, basis: "marathon", percentMax: 92.5 },
+  { entryId: "long-fast-90-half", labels: LONG_LABELS, basis: "half", percentMax: 92.5 },
   // Scoped to the literal "quality lr" label only, NOT the full
   // LONG_LABELS set those two rules above use -- a bare "LR"/"Long Run"/
   // "MLR" that happens to carry a 5K pace-percent basis (seen in real

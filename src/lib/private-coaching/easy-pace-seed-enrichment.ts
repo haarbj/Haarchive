@@ -23,7 +23,7 @@
 import type { SeedDay } from "./framework-seed";
 import type { SeedDayStep } from "./framework-structure";
 import { classifyWorkoutTitle, type TitleStep } from "./workout-title";
-import { phaseBasisFor, tableEasyPacePercentForDayLabel } from "./easy-pace-table";
+import { phaseBasisFor, tableEasyPacePercentForDayLabel, type PaceBasis } from "./easy-pace-table";
 
 function toTitleSteps(steps: SeedDayStep[] | null | undefined): TitleStep[] | null {
   if (!steps || steps.length === 0) return null;
@@ -48,7 +48,7 @@ function nextStepOrder(steps: SeedDayStep[] | null | undefined): number {
   return Math.max(...steps.map((s) => s.stepOrder)) + 1;
 }
 
-export function enrichSeedDayWithEasyPacePercentage(day: SeedDay): SeedDay {
+export function enrichSeedDayWithEasyPacePercentage(day: SeedDay, raceBasis: PaceBasis = "marathon"): SeedDay {
   // A conditional-variant day has no single real steps/notes to classify
   // against (see framework-structure.ts's own ConditionalVariant comment)
   // -- out of scope here, same as it is for the automatic parser.
@@ -60,7 +60,7 @@ export function enrichSeedDayWithEasyPacePercentage(day: SeedDay): SeedDay {
     distanceMiMin: day.distanceMiMin ?? null,
     steps: toTitleSteps(day.steps),
   });
-  const table = tableEasyPacePercentForDayLabel(label, phaseBasisFor(day.phaseKey));
+  const table = tableEasyPacePercentForDayLabel(label, phaseBasisFor(day.phaseKey, raceBasis));
   if (!table) return day;
 
   const existingSteps = day.steps ?? [];
@@ -102,6 +102,6 @@ export function enrichSeedDayWithEasyPacePercentage(day: SeedDay): SeedDay {
   return { ...day, dayLabel: label, steps: newSteps };
 }
 
-export function enrichSeedDaysWithEasyPacePercentages(days: SeedDay[]): SeedDay[] {
-  return days.map(enrichSeedDayWithEasyPacePercentage);
+export function enrichSeedDaysWithEasyPacePercentages(days: SeedDay[], raceBasis: PaceBasis = "marathon"): SeedDay[] {
+  return days.map((day) => enrichSeedDayWithEasyPacePercentage(day, raceBasis));
 }
